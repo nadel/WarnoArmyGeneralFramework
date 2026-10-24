@@ -9,3 +9,5 @@ dist/
 warno_ag/vendor/
 editor/**/bin/
 editor/**/obj/
+**.png
+**.svg

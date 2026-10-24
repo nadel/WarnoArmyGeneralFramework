@@ -22,7 +22,7 @@ Run later commands from the repository root, using this environment.
 Use Steam's Installed Files → Browse, or locate the installation manually. Select the folder containing `WARNO.exe`, `Mods/ModData/base.zip` and `Tools/AssetCooker.exe`.
 
 ```powershell
-$game = 'C:/Program Files (x86)/Steam/steamapps/common/WARNO'
+$game = 'D:\SteamLibrary\steamapps\common\WARNO'
 ./.venv/Scripts/python.exe -B scripts/campaign.py prepare --game $game
 ```
 
@@ -32,6 +32,12 @@ The adapter remains pinned to the compatible **201602** layout and archive hashe
 
 ## 3. Create independent source
 
+New:
+```powershell
+./.venv/Scripts/python.exe -B scripts/campaign.py clone campaigns/dcs_template campaigns/my-campaign --id my_campaign
+```
+
+OLD: (used in initial setup, aiming to replace with a version made for DCS campaigns)
 ```powershell
 ./.venv/Scripts/python.exe -B scripts/campaign.py clone campaigns/kacha campaigns/my-campaign --id my_campaign
 ```
@@ -94,14 +100,14 @@ This validates references, rosters, translations, artwork and prepared scene inp
 Save files and close WARNO before official compilation.
 
 ```powershell
-./.venv/Scripts/python.exe -B scripts/campaign.py build campaigns/my-campaign --game $game --output artifacts/my-build-01
+./.venv/Scripts/python.exe -B scripts/campaign.py build campaigns/my-campaign --game $game --output artifacts/my-campaign-b01
 ```
 
 The helper prepares artwork/world inputs, creates an isolated official workspace, runs map baking and ModGen, cooks resources and verifies a complete bundle. A first map build can take time. Keep `artifacts/` out of Git.
 
 An existing bake with the same map name but different source is rejected. Set a matching **new** name in `world.yaml.map_name` and `profile.yaml.strategic_map.map_name`, such as `AGF_MyCampaignMap02`, then use a new output directory. Retain the old report rather than silently reusing stale geometry.
 
-`artifacts/my-build-01/build-result.json` contains:
+`artifacts/my-campaign-b01/build-result.json` contains:
 
 | `package` field | Meaning |
 | --- | --- |
@@ -116,7 +122,7 @@ Use your own result paths, not another author's bundle hash.
 Close WARNO first. For a first installation:
 
 ```powershell
-$result = Get-Content artifacts/my-build-01/build-result.json -Raw | ConvertFrom-Json
+$result = Get-Content artifacts/my-campaign-b01/build-result.json -Raw | ConvertFrom-Json
 ./.venv/Scripts/python.exe -B -m warno_ag full-install $result.package.bundle $result.package.config
 ./.venv/Scripts/python.exe -B -m warno_ag full-status $result.package.config
 ```
