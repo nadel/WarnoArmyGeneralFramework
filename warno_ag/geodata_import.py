@@ -5,12 +5,48 @@ rendered assets and a provenance report; OSMF tile servers are never scraped.
 """
 import json
 from pathlib import Path
+import re
 import sys
 import tempfile
 
 from .geodata_download import _bounds, download_copernicus_dem, download_osm_geopackage
 from .geotiff import crop_geotiff, inspect_geotiff
 from .osm_tiles import render_osm_tiles
+
+
+_CORNER = re.compile(
+    r"\s*([NS])\s*([0-9]{1,2})\s*°\s*([0-9]{1,2}(?:\.[0-9]+)?)\s*['′‘’]\s*,\s*"
+    r"([EW])\s*([0-9]{1,3})\s*°\s*([0-9]{1,2}(?:\.[0-9]+)?)\s*['′‘’]\s*",
+    re.IGNORECASE)
+
+
+def _parse_corner(value):
+    match = _CORNER.fullmatch(value)
+    if not match:
+        raise ValueError("Expected a latitude/longitude pair in degrees and decimal minutes, "
+                         "for example: N 43°42.257’, E 039°07.450’")
+    lat_hemisphere, lat_degrees, lat_minutes, lon_hemisphere, lon_degrees, lon_minutes = match.groups()
+    latitude_degrees, longitude_degrees = int(lat_degrees), int(lon_degrees)
+    latitude_minutes, longitude_minutes = float(lat_minutes), float(lon_minutes)
+    if not (0 <= latitude_minutes < 60 and 0 <= longitude_minutes < 60):
+        raise ValueError('Coordinate minutes must be at least 0 and less than 60')
+    latitude = latitude_degrees + latitude_minutes / 60
+    longitude = longitude_degrees + longitude_minutes / 60
+    if latitude > 90 or longitude > 180:
+        raise ValueError('Coordinate latitude must be within 90° and longitude within 180°')
+    if lat_hemisphere.upper() == 'S':
+        latitude = -latitude
+    if lon_hemisphere.upper() == 'W':
+        longitude = -longitude
+    return latitude, longitude
+
+
+def bounds_from_corners(first, second):
+    """Convert two opposite DDM corners to validated west/south/east/north bounds."""
+    lat_a, lon_a = _parse_corner(first)
+    lat_b, lon_b = _parse_corner(second)
+    return _bounds((min(lon_a, lon_b), min(lat_a, lat_b),
+                    max(lon_a, lon_b), max(lat_a, lat_b)))
 
 
 def import_geographic_map(bounds_wgs84, destination, cache, *, resolution=2048,

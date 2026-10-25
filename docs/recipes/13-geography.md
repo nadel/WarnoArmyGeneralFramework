@@ -12,6 +12,29 @@ Run from the repository root in the prepared Python environment:
 
 Replace the four coordinates with **west longitude, south latitude, east longitude, north latitude**. This example selects a rectangle only; it is not a campaign position. The output directory must be new. The cache can be reused for matching source downloads.
 
+### Import from two pasted corners
+
+For coordinates in **degrees and decimal minutes**, quote each latitude/longitude pair:
+
+```powershell
+./.venv/Scripts/python.exe -B -m warno_ag geodata-import-corners my-subregion "N 43°42.257’, E 039°07.450’" "N 42°00.991’, E 040°45.879’"
+```
+
+This converts degrees and minutes using `degrees + minutes / 60`, applies negative signs for `S` and `W`, and determines west/south/east/north from the two opposite corners. Either corner may come first; NW/SE and NE/SW pairs both work. Use latitude first, then a comma and longitude, with hemisphere prefixes `N`/`S` and `E`/`W`. Straight apostrophes (`'`), prime marks (`′`), and curly apostrophes (`‘` or `’`) are accepted as minute marks. Minutes must be at least 0 and less than 60.
+
+`my-subregion` names a new output directory under `artifacts/`. Start the name with a letter or digit and use only letters, digits, underscores and hyphens. The command implicitly uses these settings:
+
+```text
+destination:           artifacts/my-subregion
+--cache:               artifacts/geodata-cache
+--resolution:          2048
+--surface-size:        4096
+--elevation-ceiling-m: 1200
+--zoom:                12
+```
+
+The same importer performs the downloads and rendering, produces the same reports, and requires a new output directory. Coordinate format and rectangle bounds are validated before downloads. The rectangle must have nonzero width and height, span no more than **3° on either axis**, and stay within the coordinate limits below. For example, pairing the first corner above with `N 42°00.991’, E 042°45.879’` is rejected because the longitude span is approximately **3.640483°**. Use `geodata-import` when you need to choose different settings.
+
 The command downloads selected Copernicus elevation tiles and a Geofabrik OSM extract, then renders source assets locally. It does not install or create a complete campaign. Geographic generation needs the framework environment and network access; baking the result into a campaign also needs WARNO's supplied tools.
 
 Main outputs:

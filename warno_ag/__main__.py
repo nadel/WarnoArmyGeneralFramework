@@ -1,5 +1,6 @@
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from .archives import scan
@@ -128,6 +129,15 @@ def main():
     geodata.add_argument('--surface-size', type=int, default=4096)
     geodata.add_argument('--elevation-ceiling-m', type=float, default=1600)
     geodata.add_argument('--zoom', type=int, default=12)
+    geodata_corners = sub.add_parser(
+        'geodata-import-corners',
+        help='Import two pasted degrees/decimal-minutes corners using recommended settings')
+    geodata_corners.add_argument(
+        'subregion_name', help='New folder under artifacts; letters, digits, underscores and hyphens')
+    geodata_corners.add_argument('corner_a', help='Quoted latitude/longitude pair, e.g. N 43°42.257’, E 039°07.450’')
+    geodata_corners.add_argument('corner_b', help='Quoted opposite corner; either corner may come first')
+    geodata_corners.set_defaults(cache='artifacts/geodata-cache', resolution=2048,
+                                surface_size=4096, elevation_ceiling_m=1200, zoom=12)
     pack_options = sub.add_parser('editor-pack-options', help='Inspect verified game transport choices for a tactical unit')
     pack_options.add_argument('unit')
     pack_options.add_argument('--transport')
@@ -365,10 +375,22 @@ def main():
                                      args.resolution, args.destination,
                                      elevation_ceiling_m=args.elevation_ceiling_m), ensure_ascii=False, indent=2))
         return 0
-    if args.command == 'geodata-import':
-        from .geodata_import import import_geographic_map, cli_progress
+    if args.command in ('geodata-import', 'geodata-import-corners'):
+        from .geodata_import import bounds_from_corners, import_geographic_map, cli_progress
+        if args.command == 'geodata-import-corners':
+            if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', args.subregion_name):
+                parser.error('subregion_name must start with a letter or digit and contain only '
+                             'letters, digits, underscores and hyphens')
+            try:
+                bounds = bounds_from_corners(args.corner_a, args.corner_b)
+            except ValueError as error:
+                parser.error(str(error))
+            destination = Path('artifacts') / args.subregion_name
+        else:
+            bounds = [args.west, args.south, args.east, args.north]
+            destination = args.destination
         print(json.dumps(import_geographic_map(
-            [args.west, args.south, args.east, args.north], args.destination, args.cache,
+            bounds, destination, args.cache,
             resolution=args.resolution, surface_size=args.surface_size,
             elevation_ceiling_m=args.elevation_ceiling_m,
             zoom=args.zoom, progress=cli_progress), ensure_ascii=False, indent=2))
