@@ -1,5 +1,5 @@
 schema: 1
-id: dcs_template
+id: dcs_abkhazia_template
 registration: dynamic
 template:
   campaign_id: CampagneStrat_Bruderkrieg
@@ -41,16 +41,16 @@ script:
   - 299
   - 300
 strategic_map:
-  id: dcs_template_grid
-  map_name: AGF_dcs_template
+  id: dcs_abkhazia_template_grid
+  map_name: AGF_dcs_abkhazia_template
   dimensions:
-    width: 48
-    height: 55
+    width: 101
+    height: 101
   playable_bounds:
-  - 676000
-  - 387720
-  - 1300000
-  - 1102720
+  - 0.0
+  - 0.0
+  - 1310720.0
+  - 1310720.0
   render_cases:
     width: 2
     height: 2

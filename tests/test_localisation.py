@@ -1,4 +1,6 @@
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 from warno_ag.localisation import compile_localisation, field, translate
 
@@ -34,6 +36,96 @@ class LocalisationTests(unittest.TestCase):
                                   'translations': {'unknown': {}}}, {})
         with self.assertRaisesRegex(ValueError, 'translation entry'):
             compile_localisation(self.document({'Example': ''}), {})
+
+    def test_capture_victory_text_uses_configured_objective_names(self):
+        from warno_ag.bruderkrieg import _victory_text
+        compiled = {
+            'campaign': {'score_to_win': 170, 'victory': {
+                'nato_capture': 'red_town', 'pact_capture': 'blue_town', 'time_limit': 'pact'}},
+            'map': {'flags': [
+                {'id': 'red_town', 'name': {'en': 'Red town 1', 'ru': 'Город красных 1'}},
+                {'id': 'blue_town', 'name': {'en': 'Blue town', 'ru': 'Город синих'}},
+            ]},
+        }
+        self.assertEqual(_victory_text(compiled, 'en', 'nato'), 'NATO: capture Red town 1')
+        self.assertEqual(_victory_text(compiled, 'en', 'pact'), 'PACT: hold Red town 1')
+        self.assertEqual(_victory_text(compiled, 'ru', 'pact'), 'ОВД: удержать Город красных 1')
+        compiled['campaign']['victory']['time_limit'] = 'nato'
+        self.assertEqual(_victory_text(compiled, 'en', 'pact'), 'PACT: capture Blue town')
+
+    def test_oob_contract_checks_localized_company_and_platoon_names(self):
+        from warno_ag.bruderkrieg import authored_oob_contract
+        company_key, platoon_key = '0102030405060708', '1112131415161718'
+        def prop(name, value):
+            return {'property_name': name, 'value': value}
+        graph = {'exports': {0: '$/GFX/Deck/Descriptor_Test'}, 'objects': [
+            {'properties': [prop('DeckPackList', {'items': []}),
+                            prop('DeckCombatGroupList', {'items': [{'object_id': 1}]})]},
+            {'properties': [prop('Name', {'value_hex': company_key}),
+                            prop('SmartGroupList', {'items': [{'object_id': 2}]})]},
+            {'properties': [prop('Name', {'value_hex': platoon_key}),
+                            prop('PackIndexUnitNumberList', {'items': []})]},
+        ]}
+        platoon = {'name': 'Base platoon', 'localized_name': {'ru': 'NA', 'en': 'Platoon'}, 'packs': []}
+        company = {'name': 'Base company', 'localized_name': {'ru': 'NA', 'en': 'Company'}, 'platoons': [platoon]}
+        compiled = {'battalions': [{'id': 'test', 'oob': {
+            'deck_export': 'Descriptor_Test', 'companies': [company]}}]}
+        texts = {bytes.fromhex(company_key): 'NA', bytes.fromhex(platoon_key): 'NA'}
+        with patch.object(Path, 'read_bytes', return_value=b''), \
+                patch('warno_ag.bruderkrieg.decode', return_value=(None, graph)), \
+                patch('warno_ag.bruderkrieg.authored_build_name', return_value='TestBuild'), \
+                patch('warno_ag.bruderkrieg._trad_data', return_value=texts):
+            self.assertEqual(authored_oob_contract('.', compiled)['test']['companies'], 1)
+            for key, kind in ((company_key, 'company'), (platoon_key, 'platoon')):
+                with self.subTest(kind=kind):
+                    texts[bytes.fromhex(key)] = 'Wrong name'
+                    with self.assertRaisesRegex(ValueError, 'Authored ' + kind + ' name mismatch'):
+                        authored_oob_contract('.', compiled)
+                    texts[bytes.fromhex(key)] = 'NA'
+            del company['localized_name']
+            del platoon['localized_name']
+            texts.update({bytes.fromhex(company_key): company['name'],
+                          bytes.fromhex(platoon_key): platoon['name']})
+            self.assertEqual(authored_oob_contract('.', compiled)['test']['companies'], 1)
+
+    def test_standalone_division_uses_localized_organization_name(self):
+        from warno_ag.authoring import _compile_oob
+
+        definition = {
+            'name': '1st Armor Battalion', 'organization': '1st Armor Regiment',
+            'organization_text': {'en': '1st Armor Regiment', 'ru': 'NA'},
+            'strategic': {'type': 'mechanized', 'battle_role': 'fighter',
+                          'visual': 'west_german_armor'},
+            'companies': [{'id': 'c1', 'name': 'Company', 'hq': False,
+                           'platoons': [{'id': 'p1', 'name': 'Platoon', 'hq': False,
+                                         'units': [{'type': 'tank', 'count': 1}]}]}],
+        }
+        row = {'id': 'armor', 'side': 'nato', 'definition': definition}
+
+        def compile_oob():
+            return _compile_oob(row, 'example', {'country': 'US', 'side': 'nato'},
+                                {'Descriptor_StrategicPack_tank': {}})
+
+        oob = compile_oob()
+        division = oob['division_definition']
+        self.assertEqual(division['name_token'], oob['organization']['name_token'])
+        self.assertEqual(field({}, division['localized_name'], 'RU'), 'NA')
+        self.assertEqual(field({}, division['localized_name'], 'US'), '1st Armor Regiment')
+
+        # An explicit formation owns its division name independently of the regiment.
+        definition['formation'] = {
+            'division_id': 'division', 'regiment_id': 'regiment',
+            'division_text': {'en': 'Armor Division', 'ru': 'NA'},
+        }
+        division = compile_oob()['division_definition']
+        self.assertEqual(field({}, division['localized_name'], 'US'), 'Armor Division')
+
+        # Legacy names without bilingual fields keep the original text.
+        del definition['formation']
+        del definition['organization_text']
+        division = compile_oob()['division_definition']
+        self.assertNotIn('localized_name', division)
+        self.assertEqual(division['name'], '1st Armor Regiment')
 
 
 if __name__ == '__main__':

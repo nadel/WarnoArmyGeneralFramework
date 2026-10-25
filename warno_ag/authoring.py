@@ -18,7 +18,7 @@ import yaml
 
 from .storage import sha256
 from .strategic_grid import StrategicGrid
-from .strategic_map_contract import StrategicMapContract
+from .strategic_map_contract import StrategicMapContract, validate_campaign_grid
 
 
 SCHEMA = 1
@@ -215,6 +215,8 @@ def _compile_oob(row, campaign_id, catalog, pack_signatures):
         'emblem': ('Texture_Division_Emblem_RFA_TerrKdo_Sud' if row['side'] == 'nato'
                    else 'Texture_Division_Emblem_RDA_KDA_Erfurt'),
     }
+    if 'organization_text' in definition:
+        result['division_definition']['localized_name'] = copy.deepcopy(definition['organization_text'])
     if 'formation' in definition:
         formation = definition['formation']
         division_id = 'AGF_' + hashlib.sha256(
@@ -415,6 +417,9 @@ def compile_campaign(source, profile_path, destination=None):
     _exact(map_doc, {"schema", "influence_sources", "flags", "labels"} | ({"strategic_grid", "markers", "waypoints"} & set(map_doc)), "map.yaml")
     if map_doc["schema"] != SCHEMA:
         raise ValueError("Unsupported schema in map.yaml")
+    profile = _load_profile(profile_path)
+    if 'strategic_map' in profile:
+        validate_campaign_grid(profile['strategic_map'], map_doc.get('strategic_grid'))
     if 'markers' in map_doc:
         if not isinstance(map_doc['markers'], list):
             raise ValueError('Map markers must be a list')
@@ -473,7 +478,6 @@ def compile_campaign(source, profile_path, destination=None):
         **({'cinematics': cinematics_doc} if cinematics_doc is not None else {}),
     }
     _validate_public_surface(public_docs)
-    profile = _load_profile(profile_path)
     from .cinematics import compile_cinematics
     cinematics = compile_cinematics(cinematics_doc, profile['event_images'])
     from .division_emblems import declared_emblems

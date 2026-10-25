@@ -10,7 +10,7 @@ from unittest.mock import patch
 from shapely.geometry import box, mapping
 
 from warno_ag.geodata_download import _bounds, _download, _geofabrik_region
-from warno_ag.geodata_import import fit_grid_to_bounds, import_geographic_map
+from warno_ag.geodata_import import bounds_from_nw_corner, import_geographic_map
 
 
 class _Response:
@@ -71,13 +71,13 @@ class GeodataImportTests(unittest.TestCase):
     def test_pipeline_reports_aligned_outputs_and_keeps_source_receipts(self):
         self._check_pipeline()
 
-    def test_metric_pipeline_uses_trimmed_bounds_for_every_asset_and_reports_grid(self):
-        self._check_pipeline(cell_size_m=1500)
+    def test_northwest_pipeline_uses_derived_bounds_for_every_asset(self):
+        self._check_pipeline(requested_bounds=bounds_from_nw_corner('N 43°10.047’, E 040°26.556’'))
 
-    def test_single_cell_coordinates_keep_south_and_west_signs(self):
-        self._check_pipeline(cell_size_m=1500, requested_bounds=(-.014, -.014, 0, 0))
+    def test_small_rectangle_keeps_fixed_grid_and_south_and_west_signs(self):
+        self._check_pipeline(requested_bounds=(-.001, -.001, 0, 0))
 
-    def _check_pipeline(self, cell_size_m=None, requested_bounds=(32, 44, 34, 45)):
+    def _check_pipeline(self, requested_bounds=(32, 44, 34, 45)):
         seen_bounds = []
         render_options = {}
 
@@ -122,8 +122,7 @@ class GeodataImportTests(unittest.TestCase):
              patch('warno_ag.geodata_import.render_osm_tiles', rendered):
             updates = []
             report = import_geographic_map(requested_bounds, self.root / 'result',
-                                           self.root / 'cache', progress=lambda *p: updates.append(p),
-                                           cell_size_m=cell_size_m)
+                                           self.root / 'cache', progress=lambda *p: updates.append(p))
         destination = self.root / 'result'
         self.assertEqual(report['surface'], 'surface/surface.png')
         self.assertEqual(report['raster_origin'], 'northwest')
@@ -142,6 +141,7 @@ class GeodataImportTests(unittest.TestCase):
         self.assertEqual(coordinates['index_base'], 0)
         self.assertEqual(coordinates['bounds_wgs84'], report['bounds_wgs84'])
         self.assertEqual(coordinates['dimensions'], report['render']['grid_dimensions'])
+        self.assertEqual(coordinates['dimensions'], {'width': 101, 'height': 101})
         width, height = coordinates['dimensions']['width'], coordinates['dimensions']['height']
         self.assertEqual(len(coordinates['cells']), height)
         self.assertTrue(all(len(row) == width for row in coordinates['cells']))
@@ -155,18 +155,11 @@ class GeodataImportTests(unittest.TestCase):
                 centre = coordinates['cells'][row][column]
                 self.assertAlmostEqual(centre['latitude'], latitude, places=12)
                 self.assertAlmostEqual(centre['longitude'], longitude, places=12)
-        if cell_size_m is not None:
-            grid = fit_grid_to_bounds(requested_bounds, cell_size_m)
-            self.assertEqual(report['strategic_grid'], grid)
-            self.assertEqual(report['bounds_wgs84'], grid['bounds_wgs84'])
-            self.assertEqual(render_options['grid_dimensions'],
-                             (grid['dimensions']['width'], grid['dimensions']['height']))
-        else:
-            self.assertEqual(report['bounds_wgs84'], list(requested_bounds))
-            self.assertNotIn('strategic_grid', report)
-            self.assertNotIn('grid_dimensions', render_options)
+        self.assertEqual(report['bounds_wgs84'], list(requested_bounds))
+        self.assertNotIn('strategic_grid', report)
+        self.assertEqual(render_options['grid_dimensions'], (101, 101))
         with self.assertRaises(FileExistsError):
-            import_geographic_map(requested_bounds, destination, self.root / 'cache', cell_size_m=cell_size_m)
+            import_geographic_map(requested_bounds, destination, self.root / 'cache')
 
 
 if __name__ == '__main__':

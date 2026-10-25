@@ -26,7 +26,7 @@ URBAN_BUILDINGS = ('Big_Building_01_A_Steelman', 'Big_Building_01_B_Steelman',
                    'Church_Fulda_Steelman', 'HLM_10_L_Steelman',
                    'HLM_10_Size_2_Steelman', 'HLM_10_V_Steelman',
                    'HLM_15_Size_1_Steelman', 'Office_01_Steelman',
-                   'Office_02_Steelman', 'Office_03_Steelman',
+                   'Office_02_Steelman', 'Office_03_A_Steelman',
                    'Supermarket_Industrial_01_Steelman')
 SEMIURBAN_BUILDINGS = ('Farm_Animal_01_Steelman', 'Farm_Barn_01_Steelman',
                        'Farm_Habitation_01_Steelman', 'Farm_Habitation_02_Steelman',
@@ -68,6 +68,7 @@ class TerrainProject:
         self.world = copy.deepcopy(world)
         self.map = copy.deepcopy(map_data)
         self.source_pair = source_pair
+        self.campaign_units = None
         self.grid = StrategicGrid.from_config(self.map['strategic_grid'])
         if self.grid.default_terrain not in TERRAIN_COLORS:
             raise ValueError('Unsupported default terrain')
@@ -241,7 +242,11 @@ class TerrainProject:
                 elif layer == 'flags':
                     entry.setdefault('id', self._new_id(f'flag_r{row}c{column}', ('flags', 'waypoints')))
                     entry.setdefault('name', {'en': f'Flag r{row}c{column}', 'ru': 'NA'})
+                    if text:
+                        entry['name'] = {'en': text, 'ru': 'NA'}
                     entry.update(initial_owner=side, capture_score=capture_score, hold_score=hold_score)
+                    self._replace('influence', cell, {
+                        'position': list(entry['position']), 'side': side, 'value': 0.3})
                 elif layer == 'labels':
                     entry.setdefault('id', self._new_id(f'label_r{row}c{column}', ('labels',)))
                     entry.setdefault('size', 'medium')
@@ -351,3 +356,8 @@ class TerrainProject:
                     path.unlink()
                 raise
             return paths, len(world['objects'])
+
+    def export_to_campaign(self, folder, objectives=None):
+        """Update an existing campaign using the current terrain snapshot."""
+        from .terrain_campaign import export_to_campaign
+        return export_to_campaign(self, folder, objectives=objectives)

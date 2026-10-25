@@ -40,7 +40,8 @@ def _victory_text(compiled, language, side):
     name = {'nato': 'НАТО', 'pact': 'ОВД'}[side] if language == 'ru' else side.upper()
     if 'victory' in compiled['campaign']:
         if side=='pact' and compiled['campaign']['victory']['time_limit']=='pact':
-            return 'ОВД: удержать Севастополь' if language=='ru' else 'PACT: hold Sevastopol'
+            flag = next(row for row in flags if row['id'] == compiled['campaign']['victory']['nato_capture'])
+            return f'{name}: удержать {flag["name"][language]}' if language == 'ru' else f'{name}: hold {flag["name"][language]}'
         flag = next(row for row in flags if row['id'] == compiled['campaign']['victory'][side + '_capture'])
         return f'{name}: захватить {flag["name"][language]}' if language == 'ru' else f'{name}: capture {flag["name"][language]}'
     all_flags = (sum(flag['capture_score'] for flag in flags) == score
@@ -3478,14 +3479,16 @@ def authored_oob_contract(root, compiled):
         index = 0
         for company_ref, company in zip(companies, oob["companies"]):
             obj = graph["objects"][company_ref["object_id"]]
-            if texts.get(bytes.fromhex(_property(obj, "Name")["value_hex"])) != company["name"]:
+            company_name = company.get('localized_name', {}).get('ru', company['name'])
+            if texts.get(bytes.fromhex(_property(obj, "Name")["value_hex"])) != company_name:
                 raise ValueError("Authored company name mismatch")
             platoons = _property(obj, "SmartGroupList")["items"]
             if len(platoons) != len(company["platoons"]):
                 raise ValueError("Authored platoon count mismatch")
             for platoon_ref, platoon in zip(platoons, company["platoons"]):
                 obj = graph["objects"][platoon_ref["object_id"]]
-                if texts.get(bytes.fromhex(_property(obj, "Name")["value_hex"])) != platoon["name"]:
+                platoon_name = platoon.get('localized_name', {}).get('ru', platoon['name'])
+                if texts.get(bytes.fromhex(_property(obj, "Name")["value_hex"])) != platoon_name:
                     raise ValueError("Authored platoon name mismatch")
                 expected = []
                 for pack in platoon["packs"]:

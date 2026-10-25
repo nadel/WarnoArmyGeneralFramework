@@ -2,6 +2,8 @@
 
 [Recipe index](../RECIPES.md) · [Русская версия](01-identity.ru.md) · [File reference](../YAML_REFERENCE.md#1-campaignyaml)
 
+For a desktop form with coordinated identity updates and backup saves, use the [campaign identity editor](../IDENTITY_EDITOR.md).
+
 ## Basic procedure: give your copied campaign a new title
 
 First create an independent source with `clone` as shown in [Getting started](../GETTING_STARTED.md#3-create-independent-source). Work in `campaigns/my-campaign`, not the supplied example.

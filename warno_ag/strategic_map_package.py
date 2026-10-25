@@ -6,6 +6,7 @@ from pathlib import Path
 from .archives import read_directory, repack
 from .cndf import decode, empty_objects
 from .strategic_grid_binary import DEFAULT_TERRAIN, TERRAIN_CODES, read_grid, write_grid, write_uniform_grid
+from .strategic_map_contract import NATIVE_ACTION_POINT_STEP
 
 
 GRID_PATH = 'Output\\StrategicGridData.ndfbin'
@@ -22,9 +23,6 @@ RUNTIME_TEXTURES = frozenset({
     'Preview.tgv', 'Splat_map.tgv', 'WaterFlow.tgv',
 })
 MAP_DEFINITION_KINDS = ('MapConstante', 'MapDefinition', 'MapLoader', 'MapTextures')
-
-NATIVE_ACTION_POINT_STEP = 13000
-
 
 def native_raster_dimensions(contract):
     left, bottom, right, top = contract['bounds']

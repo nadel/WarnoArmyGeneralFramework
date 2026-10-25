@@ -12,3 +12,7 @@ emblems:
   image: artwork/emblems/Crimea_Army.png
 - token: Texture_Division_Emblem_AGF_Air_Defence_60
   image: artwork/emblems/Air_Defence_60.png
+- token: Texture_Division_Emblem_AGF_Flight_Night
+  image: artwork/emblems/FlightNight_round_512.png
+- token: Texture_Division_Emblem_AGF_DFCP
+  image: artwork/emblems/dfcp_512.png

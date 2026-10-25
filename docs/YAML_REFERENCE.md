@@ -216,6 +216,8 @@ Cell required: row, column. Optional terrain (default), road boolean (false), id
 
 Grid terrain/road affect movement; a painted road on surface.png does not. Forest/urban cells do not generate trees/buildings. Configure both world appearance and strategic rules.
 
+Campaign compilation requires 101×101 dimensions in both the authored grid and the profile's strategic map. It also checks that each AI-zone center remains inside that zone when sampled onto the native movement grid. Other dimensions or a playable rectangle too small for these zones can crash native AI initialization and are rejected before catalog loading. Use the terrain editor's **Export to campaign…** action to synchronize campaign geometry and assets.
+
 Kacha's native AP step is 13,000 game units. Cell center is `min_x + (column + 0.5) * cell_width`, likewise for y. Align dimensions, playable/grid bounds and profile when changing scale; these are not geographic longitude/latitude.
 
 ## 5. deployments.yaml

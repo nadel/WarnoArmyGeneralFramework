@@ -2,6 +2,8 @@ __pycache__/
 *.pyc
 .venv/
 artifacts/
+.terrain-export-*/
+campaigns/**/backups/backup-*/
 local.json
 *.egg-info/
 build/

@@ -8,6 +8,29 @@ from typing import Any
 
 
 NAME = re.compile(r'[A-Za-z][A-Za-z0-9_]*\Z')
+NATIVE_ACTION_POINT_STEP = 13000
+CAMPAIGN_GRID_DIMENSIONS = {'width': 101, 'height': 101}
+
+
+def validate_campaign_grid(config, grid=None):
+    """Reject campaign geometry that can overflow native AI adjacency buffers."""
+    contract = StrategicMapContract.from_config(config)
+    if (contract.width, contract.height) != (101, 101):
+        raise ValueError('Campaign strategic_map.dimensions must be 101 x 101; '
+                         'other dimensions can crash native AI-zone initialization')
+    if grid is not None and grid.get('dimensions') != CAMPAIGN_GRID_DIMENSIONS:
+        raise ValueError('Campaign map strategic_grid.dimensions must be 101 x 101')
+    bounds = contract.playable_bounds or contract.bounds
+    for axis in (0, 1):
+        start, stop = bounds[axis], bounds[axis + 2]
+        size = (stop - start) / 101
+        for index in range(101):
+            low, high = start + index * size, start + (index + 1) * size
+            center = (low + high) / 2
+            sample = (math.floor(center / NATIVE_ACTION_POINT_STEP) + .5) * NATIVE_ACTION_POINT_STEP
+            if not low <= sample < high:
+                raise ValueError('Campaign AI zones must contain their native movement-cell centers; '
+                                 'expand the playable bounds to fit the 101 x 101 grid')
 
 
 @dataclass(frozen=True)

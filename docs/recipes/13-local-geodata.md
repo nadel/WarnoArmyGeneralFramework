@@ -81,7 +81,7 @@ Contrast is multiplied by 1.12 and brightness by 0.84 for strategic lighting. Th
 
 ## Preliminary terrain classification
 
-The renderer produces a whole-rectangle classification from averaged masks. Its default is **101×101**. `geodata-import-corners` trims the requested rectangle to whole **1,500 m** cells and supplies the calculated column/row counts instead. Read `grid_dimensions` in `osm-tiles.json` or `render.grid_dimensions` in `geodata.json`; the corner import also records the measurement and trimming details in `geodata.json.strategic_grid`. For direct Python calls, pass `grid_dimensions=(columns, rows)` to `render_osm_tiles`; each dimension must be an integer from 1 to 8192.
+The renderer produces a whole-rectangle classification from averaged masks. All geographic import commands use **101×101** cells. `geodata-import-corners` preserves the supplied rectangle; `geodata-import-nw-corner` derives a **151.5 km × 151.5 km** rectangle from the northwest corner using **1,500 m** cells. Read `grid_dimensions` in `osm-tiles.json` or `render.grid_dimensions` in `geodata.json`. Imports no longer trim bounds or emit `geodata.json.strategic_grid`. The lower-level `render_osm_tiles` function still accepts `grid_dimensions=(columns, rows)` for direct Python calls; each dimension must be an integer from 1 to 8192.
 
 Terrain classification thresholds are:
 

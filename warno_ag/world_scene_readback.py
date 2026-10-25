@@ -1,4 +1,6 @@
 """Read inspected LBH v10 point layouts; reject unsupported geometry encodings."""
+from collections import defaultdict
+from itertools import product
 import math
 import struct
 
@@ -49,20 +51,24 @@ def read_point_lbh(raw):
     bounded(cell_offset, cell_bytes, 'cell table')
     if not cell_bytes or cell_bytes % 52:
         raise ValueError('Unsupported point-scene LBH cell layout')
+    group_offset, group_bytes = struct.unpack_from('<II', raw, 44)
+    bounded(group_offset, group_bytes, 'group table')
+    if group_bytes % 52 or group_bytes and group_offset < cell_offset + cell_bytes:
+        raise ValueError('Unsupported point-scene LBH group layout')
     point_ranges = []
-    points = []
-    point_cells = []
-    for offset in range(cell_offset, cell_offset + cell_bytes, 52):
+
+    def read_cell(offset, lower, upper, groups=None):
         origin_x, origin_y = struct.unpack_from('<2f', body, offset)
         start, size = struct.unpack_from('<II', body, offset + 36)
         bounded(start, size, 'point records')
-        if size and (start < 112 or start + size > cell_offset):
+        if size and (start < lower or start + size > upper):
             raise ValueError('Point-scene LBH records overlap metadata')
         if size:
             if any(start < previous_end and previous_start < start + size
                    for previous_start, previous_end in point_ranges):
                 raise ValueError('Overlapping point-scene LBH records')
             point_ranges.append((start, start + size))
+        points = []
         cursor = start
         while cursor < start + size:
             if cursor + 4 > start + size:
@@ -70,7 +76,14 @@ def read_point_lbh(raw):
             flags = struct.unpack_from('<I', body, cursor)[0]
             symbol = flags >> 12
             layout = flags & 0xfff
-            if symbol >= len(names) or layout not in (0x40, 0x80, 0x50, 0x90):
+            # Official bakes can replace many direct points with a translated
+            # reference into the second cell table. Its low bit identifies a
+            # group index rather than a scenery-symbol index.
+            grouped = layout in (0x41, 0x81)
+            if grouped:
+                if groups is None or symbol >= len(groups):
+                    raise ValueError('Invalid point-scene LBH group reference')
+            elif symbol >= len(names) or layout not in (0x40, 0x80, 0x50, 0x90):
                 raise ValueError('Unsupported point-scene LBH transform flags')
             transformed = bool(layout & 0x10)
             stride = 28 if transformed else 16
@@ -89,10 +102,26 @@ def read_point_lbh(raw):
             position = [origin_x + horizontal, origin_y + vertical, height]
             if not all(math.isfinite(value) for value in position + [scale, rotation]):
                 raise ValueError('Nonfinite point-scene LBH transform')
-            points.append({'asset': names[symbol], 'native_position': position,
-                           'rotation_degrees': rotation, 'scale': scale})
-            point_cells.append([origin_x, origin_y])
+            if grouped:
+                for point in groups[symbol]:
+                    points.append({**point, 'native_position': [
+                        a + b for a, b in zip(position, point['native_position'])]})
+            else:
+                points.append({'asset': names[symbol], 'native_position': position,
+                               'rotation_degrees': rotation, 'scale': scale})
             cursor += stride
+        return points, [origin_x, origin_y]
+
+    groups = []
+    for offset in range(group_offset, group_offset + group_bytes, 52):
+        group, _ = read_cell(offset, cell_offset + cell_bytes, group_offset)
+        groups.append(group)
+    points = []
+    point_cells = []
+    for offset in range(cell_offset, cell_offset + cell_bytes, 52):
+        cell_points, origin = read_cell(offset, 112, cell_offset, groups)
+        points.extend(cell_points)
+        point_cells.extend([origin] * len(cell_points))
     return {'format': 'agf-point-lbh-readback-v1', 'symbols': names, 'points': points,
             'point_cells': point_cells,
             'ground_adaptation_verified': False}
@@ -104,23 +133,48 @@ def verify_point_lbh(raw, placements):
     if len(result['points']) < len(placements):
         raise ValueError('Baked point scene has fewer instances than declared')
 
-    def same(actual, expected):
+    def same(actual, expected, origin):
         angle_difference = (actual['rotation_degrees'] - expected['rotation_degrees'] + 180) % 360 - 180
+        # Cell-relative float32 storage loses precision when a large origin
+        # cancels a negative offset, even if the final world coordinate is small.
+        tolerances = [max(1e-5, abs(value) * 2**-23) for value in origin] + [1e-5]
         return (actual['asset'] == expected['asset']
                 and len(expected['native_position']) == 3
-                and all(math.isclose(value, target, rel_tol=2**-23, abs_tol=1e-5)
-                        for value, target in zip(actual['native_position'], expected['native_position']))
+                and all(math.isclose(value, target, rel_tol=2**-23, abs_tol=tolerance)
+                        for value, target, tolerance in zip(actual['native_position'], expected['native_position'], tolerances))
                 and math.isclose(actual['scale'], expected['scale'], rel_tol=1e-5, abs_tol=1e-6)
-                and abs(angle_difference) < 1e-4)
+                and (abs(angle_difference) < 1e-4
+                     # The baker omits the rotation matrix when its basis is
+                     # within 0.005 of identity (about 0.286 degrees).
+                     or actual['rotation_degrees'] == 0
+                     and abs(angle_difference) < math.degrees(math.asin(0.005))))
 
-    unmatched = list(range(len(result['points'])))
-    matched = []
+    # Match nearby instances rather than scanning an entire dense forest for
+    # every declaration. Adjacent buckets cover the float32 tolerance above.
+    bucket_width = max(1.0, max((abs(value) * 2**-22
+        for point, origin in zip(result['points'], result['point_cells'])
+        for value in point['native_position'] + origin), default=0.0))
+    buckets = defaultdict(list)
+    def bucket(point):
+        return tuple(math.floor(value / bucket_width) for value in point['native_position'])
+    for index, point in enumerate(result['points']):
+        buckets[(point['asset'], *bucket(point))].append(index)
+
+    def nearby(point):
+        cell = bucket(point)
+        for delta in product((-1, 0, 1), repeat=3):
+            key = (point['asset'], *(a + b for a, b in zip(cell, delta)))
+            yield from buckets.get(key, ())
+
+    unmatched = set(range(len(result['points'])))
+    matched = set()
     for expected in placements:
-        match = next((index for index in unmatched if same(result['points'][index], expected)), None)
+        match = next((index for index in nearby(expected) if index in unmatched
+                      and same(result['points'][index], expected, result['point_cells'][index])), None)
         if match is None:
             raise ValueError('Baked point scene transform or asset differs from declaration')
         unmatched.remove(match)
-        matched.append(match)
+        matched.add(match)
     if unmatched:
         origins = result['point_cells']
         dimensions = []
@@ -133,21 +187,24 @@ def verify_point_lbh(raw, placements):
             raise ValueError('Baked point scene contains undeclared duplicate instances')
         cell_step = min(dimensions)
         duplicate_cells = set()
-        for extra in unmatched:
+        for extra in sorted(unmatched):
             point = result['points'][extra]
             origin = origins[extra]
-            previous = next((index for index in matched
-                             if same(point, result['points'][index])
-                             and sum(not math.isclose(origin[axis], origins[index][axis],
-                                     rel_tol=0, abs_tol=1e-4) for axis in (0, 1)) == 1
+            previous = next((index for index in nearby(point) if index in matched
+                             and same(point, result['points'][index], origin)
+                             and all(math.isclose(abs(origin[axis] - origins[index][axis]),
+                                     cell_step, rel_tol=0, abs_tol=1e-3)
+                                     or math.isclose(origin[axis], origins[index][axis],
+                                                     rel_tol=0, abs_tol=1e-4) for axis in (0, 1))
                              and any(math.isclose(abs(origin[axis] - origins[index][axis]),
                                      cell_step, rel_tol=0, abs_tol=1e-3) for axis in (0, 1))), None)
             if previous is None:
                 raise ValueError('Baked point scene contains an undeclared extra instance')
-            axis = 0 if origin[0] != origins[previous][0] else 1
-            boundary = (origin[axis] + origins[previous][axis]) / 2
-            if abs(point['native_position'][axis] - boundary) > cell_step / 80:
-                raise ValueError('Baked point scene duplicate is away from a cell boundary')
+            for axis in (0, 1):
+                if origin[axis] != origins[previous][axis]:
+                    boundary = (origin[axis] + origins[previous][axis]) / 2
+                    if abs(point['native_position'][axis] - boundary) > cell_step / 80:
+                        raise ValueError('Baked point scene duplicate is away from a cell boundary')
             key = (previous, tuple(origin))
             if key in duplicate_cells:
                 raise ValueError('Baked point scene repeats one cell instance')

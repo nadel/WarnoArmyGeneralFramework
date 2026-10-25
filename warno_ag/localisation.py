@@ -29,6 +29,7 @@ def translate(compiled, text, language):
     # Native event presentations concatenate separately authored paragraphs.
     if '\n' in text:
         return '\n'.join(translate(compiled,part,language) for part in text.split('\n'))
+    return "not translated: "+text
     raise ValueError('Missing '+language+' campaign translation: '+repr(text))
 
 

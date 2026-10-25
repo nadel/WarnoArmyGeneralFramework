@@ -10,11 +10,13 @@ import re
 import sys
 import tempfile
 
-from rasterio.warp import transform
-
 from .geodata_download import _bounds, download_copernicus_dem, download_osm_geopackage
 from .geotiff import crop_geotiff, inspect_geotiff
 from .osm_tiles import EARTH_RADIUS, render_osm_tiles
+
+
+GRID_DIMENSIONS = (101, 101)
+GRID_CELL_SIZE_M = 1500
 
 
 _CORNER = re.compile(
@@ -52,47 +54,19 @@ def bounds_from_corners(first, second):
                     max(lon_a, lon_b), max(lat_a, lat_b)))
 
 
-def fit_grid_to_bounds(bounds_wgs84, cell_size_m=1500):
-    """Trim east/south to whole cells in a local equidistant cylindrical projection.
+def bounds_from_nw_corner(corner):
+    """Extend a DDM northwest corner by 101 cells of 1,500 m east and south.
 
-    This projection is linear in longitude/latitude, keeping all generated
-    rasters and cells aligned. Its horizontal reference is the requested
-    rectangle's centre latitude; ground distances vary with projection scale.
+    Use a spherical equidistant cylindrical measurement, with the completed
+    rectangle's centre as its reference latitude. Ground distances vary slightly
+    across the rectangle, keeping the grid aligned with latitude/longitude.
     """
-    west, south, east, north = _bounds(bounds_wgs84)
-    if (type(cell_size_m) not in (int, float) or not math.isfinite(cell_size_m)
-            or cell_size_m <= 0):
-        raise ValueError('Grid cell size must be a finite positive number of metres')
-    reference_latitude = (south + north) / 2
-    # An explicit sphere keeps this transform linear in latitude as well as
-    # longitude, including on PROJ versions with ellipsoidal EQC support.
-    crs = (f'+proj=eqc +lat_ts={reference_latitude} +lat_0={north} '
-           f'+lon_0={west} +R={EARTH_RADIUS} +units=m +no_defs')
-    xs, ys = transform('EPSG:4326', crs, [west, east], [north, south])
-    width_m, height_m = xs[1] - xs[0], ys[0] - ys[1]
-    # Allow a micrometre of transform round-off at an exact cell boundary.
-    columns = math.floor((width_m + 1e-6) / cell_size_m)
-    rows = math.floor((height_m + 1e-6) / cell_size_m)
-    if columns < 1 or rows < 1:
-        raise ValueError(f'Rectangle must fit at least one {cell_size_m:g} m cell on each axis')
-    if columns > 8192 or rows > 8192:
-        raise ValueError('Terrain grid dimensions must be 1..8192 cells per axis')
-    fitted_width, fitted_height = columns * cell_size_m, rows * cell_size_m
-    lons, lats = transform(crs, 'EPSG:4326', [xs[0] + fitted_width], [ys[0] - fitted_height])
-    bounds = _bounds((west, lats[0], lons[0], north))
-    return {
-        'dimensions': {'width': columns, 'height': rows},
-        'cell_size_m': cell_size_m,
-        'extent_m': {'width': fitted_width, 'height': fitted_height},
-        'requested_extent_m': {'width': width_m, 'height': height_m},
-        'trimmed_m': {'east': max(0, width_m - fitted_width),
-                      'south': max(0, height_m - fitted_height)},
-        'requested_bounds_wgs84': [west, south, east, north],
-        'bounds_wgs84': list(bounds),
-        'measurement_crs': crs,
-        'reference_latitude': reference_latitude,
-        'anchor': 'northwest',
-    }
+    north, west = _parse_corner(corner)
+    extent_m = GRID_DIMENSIONS[0] * GRID_CELL_SIZE_M
+    south = north - math.degrees(extent_m / EARTH_RADIUS)
+    reference_latitude = math.radians((north + south) / 2)
+    east = west + math.degrees(extent_m / (EARTH_RADIUS * math.cos(reference_latitude)))
+    return _bounds((west, south, east, north))
 
 
 def _grid_coordinates(bounds, dimensions):
@@ -114,11 +88,8 @@ def _grid_coordinates(bounds, dimensions):
 
 def import_geographic_map(bounds_wgs84, destination, cache, *, resolution=2048,
                           surface_size=4096, elevation_ceiling_m=1600, zoom=12,
-                          progress=None, cell_size_m=None):
+                          progress=None):
     bounds = _bounds(bounds_wgs84)
-    grid = fit_grid_to_bounds(bounds, cell_size_m) if cell_size_m is not None else None
-    if grid is not None:
-        bounds = tuple(grid['bounds_wgs84'])
     destination = Path(destination).resolve()
     cache = Path(cache).resolve()
     if destination.exists():
@@ -160,11 +131,10 @@ def import_geographic_map(bounds_wgs84, destination, cache, *, resolution=2048,
         rewrite_report(stage / 'dem-preview' / 'geotiff.json',
                        {'source': '../dem/dem-source.tif'})
         update(78, 'Rendering OpenStreetMap tiles, map surface and cells')
-        grid_options = ({'grid_dimensions': (grid['dimensions']['width'], grid['dimensions']['height'])}
-                        if grid is not None else {})
         rendered = render_osm_tiles(osm_dir / 'source.gpkg', dem_dir / 'dem-source.tif',
                                     bounds, stage / 'surface', zoom=zoom,
-                                    surface_size=surface_size, render_labels=False, **grid_options)
+                                    surface_size=surface_size, render_labels=False,
+                                    grid_dimensions=GRID_DIMENSIONS)
         rendered = rewrite_report(stage / 'surface' / 'osm-tiles.json',
                                   {'source': '../osm/source.gpkg',
                                    'dem': '../dem/dem-source.tif'})
@@ -187,8 +157,6 @@ def import_geographic_map(bounds_wgs84, destination, cache, *, resolution=2048,
                             'Map data © OpenStreetMap contributors (ODbL)'],
             'tile_server_bulk_downloaded': False, 'runtime_verified': False,
         }
-        if grid is not None:
-            report['strategic_grid'] = grid
         (stage / 'geodata.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n',
                                            encoding='utf-8')
         stage.rename(destination)

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Campaign AI"
+  short_description: "Plan plausible orders for starting campaign forces"
+  default_prompt: "Use $campaign-ai to rebuild ai.yaml for the specified campaign with militarily plausible orders for both sides and map waypoints where needed."

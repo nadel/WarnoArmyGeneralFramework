@@ -1,0 +1,944 @@
+"""Roster integrity, safe campaign saves and desktop editor interactions."""
+import copy
+import csv
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import yaml
+
+from warno_ag.pawn_project import PawnProject, UnitCatalog, battalion_id, display_name, set_name
+
+
+class PawnFixture(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.folder = Path(temporary.name)
+        self.campaign = self.folder / 'campaign'
+        self.catalog_folder = self.folder / 'catalog'
+        (self.campaign / 'battalions').mkdir(parents=True)
+        self.catalog_folder.mkdir()
+        with (self.catalog_folder / 'units.csv').open('w', encoding='utf-8-sig', newline='') as stream:
+            writer = csv.writer(stream)
+            writer.writerow(('id', 'name_en', 'category', 'tags'))
+            writer.writerows((('Tank_US', 'ABRAMS', 'vehicle', 'Armor,GroundUnits'),
+                              ('Rifle_US', 'RIFLES', 'infantry', 'Infanterie,GroundUnits'),
+                              ('Truck_US', 'TRUCK', 'vehicle', ''),
+                              ('Howitzer_US', 'TOWED HOWITZER', 'vehicle', 'Artillerie,Unite_transportable'),
+                              ('Jet_US', 'FIGHTER', 'airplane', 'AirUnits'),
+                              ('Tank_SOV', 'TANK', 'vehicle', 'Armor,GroundUnits'),
+                              ('Jet_SOV', 'FIGHTER', 'airplane', 'AirUnits'),
+                              ('Mystery_XX', 'UNKNOWN COALITION', 'vehicle', '')))
+        with (self.catalog_folder / 'packs.csv').open('w', encoding='utf-8-sig', newline='') as stream:
+            writer = csv.writer(stream)
+            writer.writerow(('id', 'unit', 'transport', 'experience', 'number'))
+            writer.writerows((('tank_us', 'Tank_US', '', 1, 1), ('rifle_us', 'Rifle_US', 'Truck_US', 1, 1),
+                              ('tank_sov', 'Tank_SOV', '', 1, 1), ('jet_us', 'Jet_US', '', 1, 1),
+                              ('jet_sov', 'Jet_SOV', '', 1, 1), ('fob_us', 'FOB_US', '', 1, 1)))
+        def battalion(identifier, side='nato', air=False):
+            unit = ('Jet_' if air else 'Tank_') + ('US' if side == 'nato' else 'SOV')
+            pack = ('jet_' if air else 'tank_') + ('us' if side == 'nato' else 'sov')
+            strategy = {'type': 'airplane' if air else 'mechanized',
+                        'battle_role': 'air_support' if air else 'fighter', 'visual': {'unit': unit}}
+            if air:
+                strategy['aircraft_role'] = 'fighter'
+            return {'id': identifier, 'side': side, 'definition': {
+                'country': 'US' if side == 'nato' else 'SOV', 'name': identifier,
+                'name_text': {'en': identifier, 'ru': 'NA'}, 'organization': 'Brigade',
+                'organization_text': {'en': 'Brigade', 'ru': 'NA'}, 'strategic': strategy,
+                'companies': [{'id': 'c1', 'name': 'Company', 'hq': False,
+                               'platoons': [{'id': 'p1', 'name': 'Platoon', 'hq': False,
+                                             'units': [{'type': pack, 'count': 3}]}]}]}}
+        self.write('campaign.yaml', {'schema': 1, 'turns': 20})
+        self.write('battalions/forces.yaml', {'schema': 1, 'battalions': [
+            battalion('blue'), battalion('blue_two'), battalion('red', 'pact'),
+            battalion('blue_air', air=True), battalion('red_air', 'pact', True)]})
+        self.write('packs.yaml', {'schema': 1, 'packs': []})
+        self.write('aviation.yaml', {'schema': 1, 'airfields': [
+            {'id': 'blue_base', 'side': 'nato', 'country': 'US', 'position': [1, 2], 'name': {'en': 'Blue', 'ru': 'NA'}},
+            {'id': 'red_base', 'side': 'pact', 'country': 'SOV', 'position': [3, 4], 'name': {'en': 'Red', 'ru': 'NA'}}],
+            'wings': [{'battalion': 'blue_air', 'airfield': 'blue_base', 'available': {'turn': 1}},
+                      {'battalion': 'red_air', 'airfield': 'red_base', 'available': {'turn': 1}}]})
+        self.write('deployments.yaml', {'schema': 1, 'deployments': [
+            {'id': 'dep_blue', 'battalion': 'blue', 'side': 'nato', 'position': [4, 5], 'fatigue': 2},
+            {'id': 'dep_blue_two', 'battalion': 'blue_two', 'side': 'nato', 'position': [6, 7]},
+            {'id': 'dep_red', 'battalion': 'red', 'side': 'pact', 'position': [8, 9]}]})
+        self.write('ai.yaml', {'schema': 1, 'orders': [{'unit': 'dep_blue', 'type': 'defend'},
+                                                      {'unit': 'other', 'type': 'hold'}]})
+        self.write('events.yaml', {'schema': 1, 'events': [
+            {'id': 'blue_choice', 'side': 'nato', 'trigger': {'turn': 3}, 'choices': [{}, {}]},
+            {'id': 'red_choice', 'side': 'pact', 'trigger': {'turn': 3}, 'choices': [{}]}]})
+        self.write('localization.yaml', {'schema': 1, 'source_language': 'en',
+                                         'translations': {'fr': {'Brigade': 'Existing'}, 'de': {}}})
+        self.catalog = UnitCatalog(self.catalog_folder)
+        self.project = PawnProject(self.campaign, self.catalog)
+
+    def write(self, filename, value):
+        (self.campaign / filename).write_text(yaml.safe_dump(value, sort_keys=False), encoding='utf-8')
+
+    def extend_nation_catalog(self):
+        with (self.catalog_folder / 'units.csv').open('a', encoding='utf-8', newline='') as stream:
+            csv.writer(stream).writerows((
+                ('Rifles_Dragon_NL', 'DRAGON RIFLES', 'infantry', 'Infanterie'),
+                ('Truck_NL', 'DUTCH TRUCK', 'vehicle', ''),
+                ('A6E_Intruder_NL', 'INTRUDER', 'airplane', 'AirUnits'),
+                ('Tank_DDR', 'EAST GERMAN TANK', 'vehicle', 'Armor'),
+                ('Truck_DDR', 'EAST GERMAN TRUCK', 'vehicle', '')))
+        with (self.catalog_folder / 'packs.csv').open('a', encoding='utf-8', newline='') as stream:
+            csv.writer(stream).writerows((
+                ('rifle_nl', 'Rifles_Dragon_NL', 'Truck_NL', 1, 1),
+                ('tank_ddr', 'Tank_DDR', 'Truck_DDR', 1, 1)))
+        return UnitCatalog(self.catalog_folder)
+
+
+class PawnProjectTests(PawnFixture):
+    def test_emblem_tokens_are_optional_and_loaded_without_rewriting_the_recipe(self):
+        self.assertEqual(self.project.emblem_tokens, ())
+        self.write('emblems.yaml', {'schema': 1, 'emblems': [
+            {'token': 'Texture_Division_Emblem_AGF_Test', 'image': 'artwork/test.png'},
+            {'token': 'Texture_Division_Emblem_Stock', 'image': 'artwork/stock.png'}]})
+        original = (self.campaign / 'emblems.yaml').read_bytes()
+        project = PawnProject(self.campaign, self.catalog)
+        self.assertEqual(project.emblem_tokens, (
+            'Texture_Division_Emblem_AGF_Test', 'Texture_Division_Emblem_Stock'))
+        set_name(project.node((0,))['definition'], 'New name')
+        project.save()
+        self.assertEqual((self.campaign / 'emblems.yaml').read_bytes(), original)
+
+    def test_invalid_emblem_recipes_report_the_source_file(self):
+        entry = {'token': 'Texture_Division_Emblem_AGF_Test', 'image': 'artwork/test.png'}
+        for document in (
+                {'schema': 2, 'emblems': []}, {'schema': 1, 'emblems': {}},
+                {'schema': 1, 'emblems': [entry, entry]},
+                {'schema': 1, 'emblems': [{'token': '', 'image': 'test.png'}]}):
+            with self.subTest(document=document):
+                self.write('emblems.yaml', document)
+                with self.assertRaisesRegex(ValueError, 'emblems.yaml'):
+                    PawnProject(self.campaign, self.catalog)
+
+    def test_battalion_names_become_valid_ascii_snake_case_identifiers(self):
+        for name, expected in (
+                ('Naval Infantry Bn', 'naval_infantry_bn'),
+                ('1st / Tank Battalion', 'bn_1st_tank_battalion'),
+                ('Élite-Armour Bn.', 'elite_armour_bn'),
+                ('880-й обмп', 'bn_880_y_obmp'),
+                ('---', 'battalion')):
+            with self.subTest(name=name):
+                self.assertEqual(battalion_id(name), expected)
+
+    def test_id_migration_uses_raw_name_and_preserves_positions_orders_and_child_ids(self):
+        p = self.project
+        row = p.node((0,))
+        row['definition']['name'] = 'Naval Infantry Bn'
+        original_deployment = copy.deepcopy(p.documents['deployments.yaml']['deployments'][0])
+        original_order = copy.deepcopy(p.documents['ai.yaml']['orders'][0])
+        p.save()
+        self.assertEqual(row['id'], 'naval_infantry_bn')
+        self.assertEqual(row['definition']['name_text']['en'], 'blue')
+        self.assertEqual(row['definition']['companies'][0]['id'], 'c1')
+        self.assertEqual(row['definition']['companies'][0]['platoons'][0]['id'], 'p1')
+        self.assertEqual(p.documents['deployments.yaml']['deployments'][0], {
+            **original_deployment, 'id': 'dep_naval_infantry_bn', 'battalion': 'naval_infantry_bn'})
+        self.assertEqual(p.documents['ai.yaml']['orders'][0], {**original_order, 'unit': 'dep_naval_infantry_bn'})
+        self.assertIsNone(p.save())
+        self.assertIsNone(PawnProject(self.campaign, self.catalog).save())
+
+    def test_swapped_names_update_references_simultaneously_without_changing_ai_targets(self):
+        p = self.project
+        p.node((0,))['definition']['name'] = 'blue_two'
+        p.node((1,))['definition']['name'] = 'blue'
+        order = p.documents['ai.yaml']['orders'][0]
+        order.update(target='blue', route=['blue'])
+        p.save()
+        entries = p.documents['deployments.yaml']['deployments']
+        self.assertEqual((entries[0]['id'], entries[0]['battalion'], entries[0]['position']),
+                         ('dep_blue_two', 'blue_two', [4, 5]))
+        self.assertEqual((entries[1]['id'], entries[1]['battalion'], entries[1]['position']),
+                         ('dep_blue', 'blue', [6, 7]))
+        self.assertEqual(order['unit'], 'dep_blue_two')
+        self.assertEqual(order['target'], 'blue')
+        self.assertEqual(order['route'], ['blue'])
+        self.assertIsNone(p.save())
+
+    def test_duplicate_names_reserve_natural_suffix_names_and_stay_stable_after_reordering(self):
+        p = self.project
+        for index, name in enumerate(('Echo', 'Echo', 'Echo 2')):
+            p.node((index,))['definition']['name'] = name
+        rows = p.battalions[:3]
+        p.save()
+        self.assertEqual([row['id'] for row in rows], ['echo', 'echo_3', 'echo_2'])
+        p.documents['battalions/forces.yaml']['battalions'].reverse()
+        p.save()
+        self.assertEqual([row['id'] for row in rows], ['echo', 'echo_3', 'echo_2'])
+        self.assertIsNone(p.save())
+
+    def test_all_force_files_share_the_same_id_namespace(self):
+        p = self.project
+        row = p.documents['battalions/forces.yaml']['battalions'].pop(1)
+        row['definition']['name'] = 'blue'
+        self.write('battalions/forces.yaml', p.documents['battalions/forces.yaml'])
+        self.write('battalions/extra.yaml', {'schema': 1, 'battalions': [row]})
+        p = PawnProject(self.campaign, self.catalog)
+        p.save()
+        self.assertEqual([r['id'] for r in p.battalions if r['definition']['name'] == 'blue'], ['blue_2', 'blue'])
+        deployment = next(r for r in p.documents['deployments.yaml']['deployments'] if r['position'] == [6, 7])
+        self.assertEqual(deployment['battalion'], 'blue_2')
+        self.assertEqual(deployment['id'], 'dep_blue_2')
+
+    def test_air_wing_reinforcement_event_and_production_references_are_updated(self):
+        p = self.project
+        p.node((0,))['definition']['name'] = 'Naval Infantry'
+        p.node((3,))['definition']['name'] = 'Fighter Wing'
+        self.write('battalions/forces.yaml', p.documents['battalions/forces.yaml'])
+        self.write('reinforcements.yaml', {'schema': 1, 'reinforcements': [
+            {'id': 'arrival', 'battalion': 'blue', 'position': [10, 20]}]})
+        self.write('production.yaml', {'schema': 1, 'groups': [
+            {'id': 'reserves', 'battalions': ['blue', 'blue_two'],
+             'member_ai': {'blue': {'type': 'defend', 'target': 'blue'}}}]})
+        events = p.documents['events.yaml']
+        events['events'][0].update(title={'en': 'blue', 'ru': 'NA'}, effects=[
+            {'spawn': 'blue'}, {'action_points': 2, 'battalion': 'blue'},
+            {'spawn': {'battalion': 'blue'}}])
+        events['events'][0]['choices'][0]['effects'] = [{'casualties': 1, 'battalion': 'blue'}]
+        self.write('events.yaml', events)
+        p = PawnProject(self.campaign, self.catalog)
+        p.save()
+        self.assertEqual(p.aviation['wings'][0]['battalion'], 'fighter_wing')
+        self.assertEqual(p.documents['reinforcements.yaml']['reinforcements'][0]['battalion'], 'naval_infantry')
+        group = p.documents['production.yaml']['groups'][0]
+        self.assertEqual(group['battalions'], ['naval_infantry', 'blue_two'])
+        self.assertEqual(group['member_ai'], {'naval_infantry': {'type': 'defend', 'target': 'blue'}})
+        event = p.documents['events.yaml']['events'][0]
+        self.assertEqual(event['effects'], [
+            {'spawn': 'naval_infantry'}, {'action_points': 2, 'battalion': 'naval_infantry'},
+            {'spawn': {'battalion': 'naval_infantry'}}])
+        self.assertEqual(event['choices'][0]['effects'][0]['battalion'], 'naval_infantry')
+        self.assertEqual(event['title']['en'], 'blue')
+        self.assertIsNone(p.save())
+
+    def test_failed_id_migration_restores_all_files_and_retry_keeps_references_consistent(self):
+        p = self.project
+        set_name(p.node((0,))['definition'], 'Naval Infantry')
+        originals = {name: (self.campaign / name).read_bytes() for name in p.documents}
+        real_replace = os.replace
+        calls = []
+        def fail_third(source, destination):
+            calls.append(destination)
+            if len(calls) == 3:
+                raise OSError('simulated replacement failure')
+            real_replace(source, destination)
+        with patch('warno_ag.terrain_campaign.os.replace', side_effect=fail_third):
+            with self.assertRaises(OSError):
+                p.save()
+        for name, raw in originals.items():
+            self.assertEqual((self.campaign / name).read_bytes(), raw)
+        p.save()
+        reopened = PawnProject(self.campaign, self.catalog)
+        self.assertEqual(reopened.node((0,))['id'], 'naval_infantry')
+        self.assertEqual(reopened.documents['deployments.yaml']['deployments'][0]['battalion'], 'naval_infantry')
+        self.assertEqual(reopened.documents['ai.yaml']['orders'][0]['unit'], 'dep_naval_infantry')
+        self.assertIsNone(reopened.save())
+
+    def test_catalog_filters_names_category_and_coalition(self):
+        self.assertEqual([r['id'] for r in self.catalog.search('nato', category='vehicle', text='abr')], ['Tank_US'])
+        self.assertEqual({r['id'] for r in self.catalog.search('pact')}, {'Tank_SOV', 'Jet_SOV'})
+        self.assertNotIn('Mystery_XX', [r['id'] for r in self.catalog.search('nato')])
+        self.assertIn('Truck_US', self.catalog.transports)
+        self.assertNotIn('Howitzer_US', self.catalog.transports)
+
+    def test_nation_suffix_filter_with_multiple_nations_empty_and_coalition(self):
+        catalog = self.extend_nation_catalog()
+        self.assertEqual(catalog.nations('nato'), ['NL', 'US'])
+        self.assertEqual(catalog.nations('pact'), ['DDR', 'SOV'])
+        self.assertEqual({r['id'] for r in catalog.search('nato', nations={'NL'})},
+                         {'Rifles_Dragon_NL', 'Truck_NL', 'A6E_Intruder_NL'})
+        self.assertEqual(catalog.search('nato', nations=set()), [])
+        self.assertEqual(catalog.search('nato', nations={'SOV', 'XX'}), [])
+        self.assertEqual(catalog.search('nato', nations={'NL', 'US'}), catalog.search('nato'))
+        self.assertEqual([r['id'] for r in catalog.search('nato', nations={'NL'}, category='infantry', text='dragon')],
+                         ['Rifles_Dragon_NL'])
+
+    def test_used_units_cover_live_army_and_air_rosters_but_not_unused_packs(self):
+        p = self.project
+        p.documents['packs.yaml']['packs'].append({
+            'id': 'unused_pack', 'unit': 'Rifle_US', 'transport': 'Truck_US', 'experience': 2, 'number': 1})
+        self.assertEqual(p.used_units, {'Tank_US', 'Tank_SOV', 'Jet_US', 'Jet_SOV'})
+        p.set_unit((1, 0, 0), 'Rifle_US', 'Truck_US', experience=2, index=0)
+        self.assertEqual(p.used_units, {'Tank_US', 'Tank_SOV', 'Jet_US', 'Jet_SOV', 'Rifle_US', 'Truck_US'})
+        p.remove((1,))
+        self.assertEqual(p.used_units, {'Tank_US', 'Tank_SOV', 'Jet_US', 'Jet_SOV'})
+
+    def test_cross_battalion_company_and_platoon_copies_are_independent(self):
+        p = self.project
+        p.copy((0, 0))
+        pasted = p.paste((1,), 'nato', 'army')
+        self.assertEqual(pasted['id'], 'c1_2')
+        pasted['platoons'][0]['units'][0]['count'] = 9
+        self.assertEqual(p.node((0, 0, 0))['units'][0]['count'], 3)
+        p.copy((0, 0, 0))
+        pasted = p.paste((1, 0), 'nato', 'army')
+        self.assertEqual(pasted['id'], 'p1_2')
+        self.assertEqual(len(p.node((1, 0))['platoons']), 2)
+        with self.assertRaises(ValueError):
+            p.paste((2, 0), 'pact', 'army')
+
+    def test_copy_wing_duplicates_assignment_with_new_battalion_id(self):
+        p = self.project
+        p.copy((3,))
+        row = p.paste((), 'nato', 'air')
+        self.assertEqual(row['id'], 'blue_air_2')
+        self.assertEqual(p.wing(row)['airfield'], 'blue_base')
+        p.wing(row)['available']['turn'] = 4
+        self.assertEqual(p.wing(p.node((3,)))['available']['turn'], 1)
+        p.validate(complete=True)
+
+    def test_add_rename_and_remove_hierarchy(self):
+        p = self.project
+        row = p.add((), 'pact', 'army', 'New pawn')
+        path = (p.battalions.index(row),)
+        company = p.add(path, 'pact', 'army', 'New company')
+        p.add((*path, 0), 'pact', 'army', 'New platoon')
+        set_name(company, 'Renamed company')
+        self.assertEqual(company['name_text'], {'en': 'Renamed company', 'ru': 'NA'})
+        p.remove((*path, 0, 0))
+        p.remove((*path, 0))
+        p.remove(path)
+        self.assertEqual(len(p.battalions), 5)
+        before = copy.deepcopy(p.documents)
+        with self.assertRaises(ValueError):
+            p.add((), 'nato', 'army', 'x' * 31)
+        self.assertEqual(p.documents, before)
+
+    def test_unit_edit_creates_pack_without_mutating_shared_pack(self):
+        p = self.project
+        p.set_unit((0, 0, 0), 'Rifle_US', 'Truck_US', experience=2, number=2, count=5, index=0)
+        entry = p.node((0, 0, 0))['units'][0]
+        self.assertEqual(p.packs[entry['type']]['unit'], 'Rifle_US')
+        self.assertEqual(p.packs[entry['type']]['number'], 2)
+        self.assertEqual(p.node((1, 0, 0))['units'][0], {'type': 'tank_us', 'count': 3})
+        p.set_unit((1, 0, 0), 'Rifle_US', 'Truck_US', experience=2, number=2, count=1)
+        self.assertEqual(len(p.documents['packs.yaml']['packs']), 1)
+        for options in ({'unit': 'Tank_SOV'}, {'unit': 'Rifle_US', 'transport': 'Tank_US'},
+                        {'unit': 'Rifle_US', 'transport': 'Howitzer_US'},
+                        {'unit': 'Tank_US', 'experience': 4}, {'unit': 'Tank_US', 'count': 0}):
+            before = copy.deepcopy(p.documents)
+            with self.assertRaises(ValueError):
+                p.set_unit((0, 0, 0), **options)
+            self.assertEqual(p.documents, before)
+
+    def test_infantry_and_transportable_vehicles_require_transport_without_partial_edits(self):
+        p = self.project
+        for unit in ('Rifle_US', 'Howitzer_US'):
+            for index in (None, 0):
+                with self.subTest(unit=unit, index=index):
+                    before = copy.deepcopy(p.documents)
+                    with self.assertRaisesRegex(ValueError, 'requires a transport'):
+                        p.set_unit((0, 0, 0), unit, index=index)
+                    self.assertEqual(p.documents, before)
+            p.set_unit((0, 0, 0), unit, 'Truck_US')
+            entry = p.node((0, 0, 0))['units'][-1]
+            self.assertEqual(p.packs[entry['type']]['transport'], 'Truck_US')
+
+    def test_other_units_ignore_even_stale_or_enemy_transport_selections(self):
+        p = self.project
+        for path, unit in (((0, 0, 0), 'Tank_US'), ((3, 0, 0), 'Jet_US')):
+            for transport in ('Truck_US', 'Tank_SOV', 'missing_transport'):
+                with self.subTest(unit=unit, transport=transport):
+                    p.set_unit(path, unit, transport, index=0)
+                    entry = p.node(path)['units'][0]
+                    self.assertIsNone(p.packs[entry['type']]['transport'])
+        self.assertEqual(p.documents['packs.yaml']['packs'], [])
+
+    def test_transportable_tag_only_requires_transport_for_vehicle_category(self):
+        self.catalog.units['Howitzer_US']['category'] = 'helicopter'
+        self.project.set_unit((0, 0, 0), 'Howitzer_US', 'Truck_US')
+        entry = self.project.node((0, 0, 0))['units'][-1]
+        self.assertIsNone(self.project.packs[entry['type']]['transport'])
+
+    def test_stock_fob_omitted_from_csv_survives(self):
+        self.project.node((0, 0, 0))['units'].append({'type': 'fob_us', 'count': 1})
+        self.project.validate(complete=True)
+        self.project.save()
+
+    def test_campaign_only_transport_remains_available(self):
+        self.project.documents['packs.yaml']['packs'].append({
+            'id': 'campaign_transport', 'unit': 'Rifle_US', 'transport': 'Tank_US',
+            'experience': 1, 'number': 1})
+        self.assertIn('Tank_US', self.project.transports)
+        self.project.set_unit((0, 0, 0), 'Rifle_US', transport='Tank_US', experience=2)
+        self.assertEqual(self.project.packs[self.project.node((0, 0, 0))['units'][-1]['type']]['transport'], 'Tank_US')
+
+    def test_delete_removes_arrivals_ai_and_wing_without_touching_other_orders(self):
+        self.project.remove((0,))
+        self.assertEqual([row['battalion'] for row in self.project.documents['deployments.yaml']['deployments']],
+                         ['blue_two', 'red'])
+        self.assertEqual(self.project.documents['ai.yaml']['orders'], [{'unit': 'other', 'type': 'hold'}])
+        air_index = next(i for i, r in enumerate(self.project.battalions) if r['id'] == 'blue_air')
+        self.project.remove((air_index,))
+        self.assertEqual([w['battalion'] for w in self.project.aviation['wings']], ['red_air'])
+
+    def test_delete_blocks_production_and_event_references(self):
+        for document in ({'groups': [{'battalions': ['blue']}]},
+                         {'groups': [{'member_ai': {'blue': {}}}]},
+                         {'events': [{'effects': [{'spawn': 'blue'}]}]},
+                         {'events': [{'effects': [{'spawn': {'battalion': 'blue'}}]}]}):
+            self.project.documents['production.yaml'] = document
+            with self.assertRaisesRegex(ValueError, 'references first'):
+                self.project.remove((0,))
+            self.assertEqual(self.project.node((0,))['id'], 'blue')
+
+    def test_numbered_backups_original_bytes_localization_and_only_changed_files(self):
+        p = self.project
+        force_path = self.campaign / 'battalions/forces.yaml'
+        original = force_path.read_bytes()
+        deployment = (self.campaign / 'deployments.yaml').read_bytes()
+        set_name(p.node((0,))['definition'], 'Renamed pawn')
+        self.assertEqual(p.save(), self.campaign / 'backups/backup-01')
+        self.assertEqual((self.campaign / 'backups/backup-01/battalions/forces.yaml').read_bytes(), original)
+        self.assertEqual((self.campaign / 'backups/backup-01/deployments.yaml').read_bytes(), deployment)
+        deployment_row = yaml.safe_load((self.campaign / 'deployments.yaml').read_text())['deployments'][0]
+        self.assertEqual(deployment_row['battalion'], 'renamed_pawn')
+        self.assertEqual(deployment_row['id'], 'dep_renamed_pawn')
+        self.assertEqual(deployment_row['position'], [4, 5])
+        self.assertEqual(p.documents['ai.yaml']['orders'][0]['unit'], 'dep_renamed_pawn')
+        self.assertIsNone(p.save())
+        translations = yaml.safe_load((self.campaign / 'localization.yaml').read_text())['translations']
+        self.assertEqual(translations['fr']['Brigade'], 'Existing')
+        self.assertEqual(translations['fr']['Renamed pawn'], 'NA')
+        self.assertEqual(translations['de']['Renamed pawn'], 'NA')
+        p.node((0, 0, 0))['units'][0]['count'] = 7
+        self.assertEqual(p.save(), self.campaign / 'backups/backup-02')
+        reopened = PawnProject(self.campaign, self.catalog)
+        self.assertEqual(display_name(reopened.node((0,))['definition']), 'Renamed pawn')
+        self.assertEqual(reopened.node((0, 0, 0))['units'][0]['count'], 7)
+        self.assertFalse(reopened.dirty)
+
+    def test_save_reconciles_all_existing_army_battalions_without_other_edits(self):
+        filename = 'deployments.yaml'
+        document = self.project.documents[filename]
+        document['deployments'] = document['deployments'][:1]
+        self.write(filename, document)
+        force_document = self.project.documents['battalions/forces.yaml']
+        moved = force_document['battalions'].pop(1)
+        self.write('battalions/forces.yaml', force_document)
+        self.write('battalions/extra.yaml', {'schema': 1, 'battalions': [moved]})
+        original = (self.campaign / filename).read_bytes()
+        forces = (self.campaign / 'battalions/forces.yaml').read_bytes()
+        p = PawnProject(self.campaign, self.catalog)
+        self.assertFalse(p.dirty)
+        backup = p.save()
+        entries = yaml.safe_load((self.campaign / filename).read_text())['deployments']
+        self.assertEqual(entries[0], document['deployments'][0])
+        self.assertEqual({row['battalion'] for row in entries}, {'blue', 'blue_two', 'red'})
+        for row in entries[1:]:
+            self.assertEqual(row['position'], [-1, -1])
+            self.assertEqual(row['side'], 'pact' if row['battalion'] == 'red' else 'nato')
+            self.assertEqual((row['fatigue'], row['action_points'], row['frozen_turns']), (0, 12, 0))
+        self.assertEqual((backup / filename).read_bytes(), original)
+        self.assertEqual((self.campaign / 'battalions/forces.yaml').read_bytes(), forces)
+        self.assertIsNone(p.save())
+        reopened = PawnProject(self.campaign, self.catalog)
+        self.assertIsNone(reopened.save())
+
+    def test_new_copied_and_helicopter_battalions_get_unique_deployments(self):
+        p = self.project
+        added = p.add((), 'pact', 'army', 'New battalion')
+        added['definition']['strategic']['type'] = 'helicopter'
+        added['definition']['initial_state'] = {'fatigue': 3, 'action_points': 5}
+        p.copy((0,))
+        copied = p.paste((), 'nato', 'army')
+        existing = p.documents['deployments.yaml']['deployments']
+        existing[2]['id'] = 'dep_' + copied['id']
+        p.save()
+        entries = {row['battalion']: row for row in existing}
+        self.assertEqual(entries[copied['id']]['id'], 'dep_' + copied['id'])
+        self.assertEqual(entries['red']['id'], 'dep_red')
+        self.assertEqual(entries[copied['id']]['position'], [-1, -1])
+        self.assertEqual(entries[added['id']]['position'], [-1, -1])
+        self.assertEqual(entries[added['id']]['fatigue'], 3)
+        self.assertEqual(entries[added['id']]['action_points'], 5)
+        self.assertNotIn('blue_air', entries)
+        self.assertNotIn('red_air', entries)
+
+    def test_save_creates_missing_deployment_document(self):
+        (self.campaign / 'deployments.yaml').unlink()
+        p = PawnProject(self.campaign, self.catalog)
+        backup = p.save()
+        document = yaml.safe_load((self.campaign / 'deployments.yaml').read_text())
+        self.assertEqual(document['schema'], 1)
+        self.assertEqual(len(document['deployments']), 3)
+        manifest = json.loads((backup / 'manifest.json').read_text())
+        self.assertIn('deployments.yaml', manifest['created'])
+
+    def test_new_deployment_appears_as_invalid_and_can_be_placed_in_terrain_editor(self):
+        from warno_ag.terrain_project import TerrainProject
+        from warno_ag.terrain_units import CampaignUnits
+        p = self.project
+        p.copy((0,))
+        copied = p.paste((), 'nato', 'army')
+        p.save()
+        units = CampaignUnits(self.campaign)
+        key = next(key for key, row in units.units.items() if row.get('battalion') == copied['id'])
+        terrain = TerrainProject(self.campaign, {'bounds': [0, 0, 100, 100]}, {
+            'schema': 1, 'strategic_grid': {'bounds': [0, 0, 100, 100],
+                'dimensions': {'width': 2, 'height': 2}, 'default_terrain': 'StrategicPlain'}})
+        self.assertEqual(units.placements(terrain)[key]['reasons'], ['Out of bounds'])
+        units.move(key, (1, 1), terrain)
+        self.assertEqual(units.placements(terrain)[key]['reasons'], [])
+
+    def test_failed_deployment_save_rolls_back_and_retry_does_not_duplicate(self):
+        p = self.project
+        p.copy((0,))
+        copied = p.paste((), 'nato', 'army')
+        originals = {name: (self.campaign / name).read_bytes() for name in p.documents}
+        real_replace = os.replace
+        calls = []
+        def fail_second(source, destination):
+            calls.append(destination)
+            if len(calls) == 2:
+                raise OSError('simulated replacement failure')
+            real_replace(source, destination)
+        with patch('warno_ag.terrain_campaign.os.replace', side_effect=fail_second):
+            with self.assertRaises(OSError):
+                p.save()
+        for name, raw in originals.items():
+            self.assertEqual((self.campaign / name).read_bytes(), raw)
+        p.save()
+        entries = p.documents['deployments.yaml']['deployments']
+        self.assertEqual(sum(row['battalion'] == copied['id'] for row in entries), 1)
+
+    def test_external_change_and_new_force_file_prevent_save(self):
+        self.project.node((0, 0, 0))['units'][0]['count'] = 8
+        force_path = self.campaign / 'battalions/forces.yaml'
+        original = force_path.read_bytes()
+        with (self.campaign / 'aviation.yaml').open('a') as stream:
+            stream.write('\n# external edit\n')
+        with self.assertRaisesRegex(ValueError, 'changed'):
+            self.project.save()
+        self.assertEqual(force_path.read_bytes(), original)
+        self.project = PawnProject(self.campaign, self.catalog)
+        self.project.node((0, 0, 0))['units'][0]['count'] = 9
+        self.write('battalions/extra.yaml', {'schema': 1, 'battalions': []})
+        with self.assertRaisesRegex(ValueError, 'file list changed'):
+            self.project.save()
+
+    def test_failed_save_rolls_back_the_whole_set(self):
+        p = self.project
+        p.node((0, 0, 0))['units'][0]['count'] = 8
+        set_name(p.node((0,))['definition'], 'Renamed')
+        originals = {name: (self.campaign / name).read_bytes() for name in p.documents}
+        real_replace = os.replace
+        calls = []
+        def fail_second(source, destination):
+            calls.append(destination)
+            if len(calls) == 2:
+                raise OSError('simulated replacement failure')
+            real_replace(source, destination)
+        with patch('warno_ag.terrain_campaign.os.replace', side_effect=fail_second):
+            with self.assertRaises(OSError):
+                p.save()
+        for name, raw in originals.items():
+            self.assertEqual((self.campaign / name).read_bytes(), raw)
+        self.assertTrue(p.dirty)
+
+    def test_multiple_force_files_keep_their_ownership(self):
+        extra = self.project.node((1,))
+        self.project.documents['battalions/forces.yaml']['battalions'].remove(extra)
+        self.write('battalions/extra.yaml', {'schema': 1, 'battalions': [extra]})
+        self.write('battalions/forces.yaml', self.project.documents['battalions/forces.yaml'])
+        p = PawnProject(self.campaign, self.catalog)
+        index = next(i for i, row in enumerate(p.battalions) if row['id'] == 'blue_two')
+        set_name(p.node((index,))['definition'], 'Extra file pawn')
+        p.save()
+        self.assertEqual(yaml.safe_load((self.campaign / 'battalions/extra.yaml').read_text())['battalions'][0]['definition']['name'], 'Extra file pawn')
+
+    def test_incomplete_drafts_save_but_check_requires_full_roster(self):
+        self.project.add((), 'nato', 'army', 'Draft')
+        self.project.save()
+        with self.assertRaisesRegex(ValueError, 'company'):
+            self.project.validate(complete=True)
+
+    def test_wing_availability_validation(self):
+        wing = self.project.wing(self.project.node((3,)))
+        wing['available'] = {'event': 'blue_choice', 'choice': 1}
+        wing['withdraw_turn'] = 5
+        self.project.validate(complete=True)
+        wing['available']['event'] = 'red_choice'
+        with self.assertRaisesRegex(ValueError, 'friendly event'):
+            self.project.validate()
+        wing['available'] = {'turn': 6}
+        with self.assertRaisesRegex(ValueError, 'dated arrival'):
+            self.project.validate()
+
+
+class PawnEditorDesktopTests(PawnFixture):
+    def setUp(self):
+        super().setUp()
+        import tkinter as tk
+        from warno_ag.pawn_editor import PawnEditor
+        try:
+            self.root = tk.Tk()
+        except tk.TclError as error:
+            self.skipTest(str(error))
+        self.root.withdraw()
+        self.addCleanup(self.root.destroy)
+        self.app = PawnEditor(self.root)
+        self.app.campaign_path.set(str(self.campaign))
+        self.app.catalog_path.set(str(self.catalog_folder))
+        self.app.open()
+        self.root.update()
+
+    def select(self, path):
+        self.app.tree.selection_set(self.app.iid(path))
+        self.app.select_node()
+        self.root.update()
+
+    def open_with_emblems(self):
+        self.write('emblems.yaml', {'schema': 1, 'emblems': [
+            {'token': 'Texture_Division_Emblem_AGF_Test', 'image': 'artwork/test.png'},
+            {'token': 'Texture_Division_Flight_Night', 'image': 'artwork/flight.png'}]})
+        self.app.open()
+        self.root.update()
+
+    def test_emblem_dropdown_creates_valid_formation_and_saves_on_selection_change(self):
+        self.open_with_emblems()
+        self.select((0,))
+        self.assertEqual(self.app.emblem_combo['values'], (
+            '', 'Texture_Division_Emblem_AGF_Test', 'Texture_Division_Flight_Night'))
+        self.assertEqual(str(self.app.emblem_combo['state']), 'readonly')
+        self.app.fields['emblem'].set('Texture_Division_Emblem_AGF_Test')
+        self.assertTrue(self.app.form_dirty)
+        self.select((1,))
+        formation = self.app.project.node((0,))['definition']['formation']
+        self.assertEqual(formation, {
+            'division_id': 'blue', 'regiment_id': 'blue',
+            'division_text': {'en': 'Brigade', 'ru': 'NA'},
+            'emblem': 'Texture_Division_Emblem_AGF_Test'})
+        self.assertTrue(self.app.save())
+        from warno_ag.authoring import _load_battalions
+        self.assertEqual(_load_battalions(self.campaign)[0]['definition']['formation'], formation)
+        self.app.open()
+        self.select((0,))
+        self.assertEqual(self.app.fields['emblem'].get(), 'Texture_Division_Emblem_AGF_Test')
+        self.assertEqual(self.app.project.node((0,))['definition']['formation'], formation)
+        self.assertEqual(self.app.project.documents['localization.yaml']['translations']['de']['Brigade'], 'NA')
+
+    def test_emblem_changes_preserve_formation_and_allow_clearing_existing_stock_token(self):
+        self.open_with_emblems()
+        definition = self.app.project.node((0,))['definition']
+        formation = {'division_id': 'shared_division', 'regiment_id': 'regiment',
+                     'division_text': {'en': 'Division', 'ru': 'NA'},
+                     'emblem': 'Texture_Division_Emblem_US_Stock'}
+        definition['formation'] = copy.deepcopy(formation)
+        self.select((0,))
+        self.assertEqual(self.app.fields['emblem'].get(), formation['emblem'])
+        self.assertIn(formation['emblem'], self.app.emblem_combo['values'])
+        self.app.fields['name'].set('Renamed')
+        self.assertTrue(self.app.apply())
+        self.assertEqual(self.app.project.node((0,))['definition']['formation'], formation)
+        self.app.fields['emblem'].set('Texture_Division_Emblem_AGF_Test')
+        self.assertTrue(self.app.apply())
+        self.assertEqual(self.app.project.node((0,))['definition']['formation'],
+                         {**formation, 'emblem': 'Texture_Division_Emblem_AGF_Test'})
+        self.app.fields['emblem'].set('')
+        self.assertTrue(self.app.apply())
+        self.assertEqual(self.app.project.node((0,))['definition']['formation'],
+                         {k: v for k, v in formation.items() if k != 'emblem'})
+
+    def test_emblems_support_air_battalions_and_are_disabled_for_children(self):
+        self.open_with_emblems()
+        self.select((0, 0))
+        self.assertEqual(str(self.app.emblem_combo['state']), 'disabled')
+        self.select((0, 0, 0))
+        self.assertEqual(str(self.app.emblem_combo['state']), 'disabled')
+        self.app.mode.set('air')
+        self.app.change_view()
+        self.select((3,))
+        wing = copy.deepcopy(self.app.project.wing(self.app.project.node((3,))))
+        self.app.fields['emblem'].set('Texture_Division_Emblem_AGF_Test')
+        self.assertTrue(self.app.save())
+        self.assertEqual(self.app.project.wing(self.app.project.node((3,))), wing)
+        self.assertEqual(PawnProject(self.campaign, self.catalog).node((3,))['definition']['formation']['emblem'],
+                         'Texture_Division_Emblem_AGF_Test')
+
+    def test_missing_emblem_recipe_and_invalid_selection_preserve_data(self):
+        self.select((0,))
+        self.assertEqual(self.app.emblem_combo['values'], ('',))
+        before = copy.deepcopy(self.app.project.documents)
+        self.app.fields['emblem'].set('Texture_Division_Emblem_AGF_Undeclared')
+        with patch('warno_ag.pawn_editor.messagebox.showerror'):
+            self.assertFalse(self.app.apply())
+        self.assertEqual(self.app.project.documents, before)
+        self.app.fields['emblem'].set('')
+        self.app.fields['name'].set('Renamed')
+        self.assertTrue(self.app.apply())
+        self.assertNotIn('formation', self.app.project.node((0,))['definition'])
+
+    def test_views_show_only_friendly_pawns_and_units(self):
+        self.assertEqual(len(self.app.tree.get_children()), 2)
+        self.app.side.set('pact')
+        self.app.change_view()
+        self.assertEqual(len(self.app.tree.get_children()), 1)
+        self.assertEqual(set(self.app.catalog_tree.get_children()), {'Tank_SOV', 'Jet_SOV'})
+        self.app.mode.set('air')
+        self.app.change_view()
+        self.assertEqual(self.app.tree.get_children(), ('4',))
+
+    def test_pending_name_is_applied_when_switching_selection_and_saved(self):
+        self.select((0,))
+        self.app.fields['name'].set('Blue renamed')
+        self.select((1,))
+        self.assertEqual(display_name(self.app.project.node((0,))['definition']), 'Blue renamed')
+        self.assertTrue(self.app.save())
+        self.select((0,))
+        self.assertEqual(self.app.project.node((0,))['id'], 'blue_renamed')
+        self.assertIn('[blue_renamed]', self.app.selection_label.cget('text'))
+        deployment = self.app.project.documents['deployments.yaml']['deployments'][0]
+        self.assertEqual(deployment['id'], 'dep_blue_renamed')
+        self.assertEqual(deployment['battalion'], 'blue_renamed')
+        self.assertEqual(self.app.project.documents['ai.yaml']['orders'][0]['unit'], 'dep_blue_renamed')
+        self.assertTrue((self.campaign / 'backups/backup-01').is_dir())
+
+    def test_save_creates_deployment_for_pasted_battalion(self):
+        self.select((0,))
+        self.app.copy()
+        self.app.paste()
+        copied = self.app.project.node(self.app.path)
+        self.assertTrue(self.app.save())
+        entries = yaml.safe_load((self.campaign / 'deployments.yaml').read_text())['deployments']
+        entry = next(row for row in entries if row['battalion'] == copied['id'])
+        self.assertEqual(entry['position'], [-1, -1])
+
+    def test_bad_name_keeps_selection_and_original_data(self):
+        self.select((0,))
+        self.app.fields['name'].set('x' * 31)
+        with patch('warno_ag.pawn_editor.messagebox.showerror'):
+            self.app.tree.selection_set('1')
+            self.app.select_node()
+            self.root.update()
+        self.assertEqual(self.app.path, (0,))
+        self.assertEqual(self.app.project.node((0,))['definition']['name'], 'blue')
+
+    def test_cross_battalion_paste_and_catalog_unit_edit(self):
+        self.select((0, 0, 0))
+        self.app.copy()
+        self.select((1, 0))
+        self.app.paste()
+        self.root.update()
+        self.assertEqual(self.app.path, (1, 0, 1))
+        self.app.catalog_tree.selection_set('Rifle_US')
+        self.app.fields['transport'].set(self.catalog.label('Truck_US'))
+        self.app.fields['count'].set('4')
+        self.app.add_unit()
+        units = self.app.project.node((1, 0, 1))['units']
+        self.assertEqual(len(units), 2)
+        self.assertEqual(units[1]['count'], 4)
+        self.assertEqual(self.app.project.packs[units[1]['type']]['transport'], 'Truck_US')
+
+    def test_catalog_filter_and_roster_edit_preserve_other_platoons(self):
+        self.app.category.set('infantry')
+        self.assertEqual(self.app.catalog_tree.get_children(), ('Rifle_US',))
+        self.app.category.set('')
+        self.app.search.set('abr')
+        self.assertEqual(self.app.catalog_tree.get_children(), ('Tank_US',))
+        self.app.search.set('')
+        self.select((0, 0, 0))
+        self.app.roster.selection_set('0')
+        self.app.select_roster()
+        self.app.fields['count'].set('8')
+        self.app.fields['name'].set('Renamed platoon')
+        self.app.add_unit(update=True)
+        self.assertEqual(self.app.project.node((0, 0, 0))['units'][0]['count'], 8)
+        self.assertEqual(self.app.project.node((1, 0, 0))['units'][0]['count'], 3)
+
+    def test_transport_search_matches_name_and_id_and_preserves_selection(self):
+        label = self.catalog.label('Truck_US')
+        self.app.fields['transport'].set(label)
+        self.app.transport_search.set('tRuCk')
+        self.assertEqual(self.app.transport_combo['values'], ('', label))
+        self.app.transport_search.set('truck_US')
+        self.assertEqual(self.app.transport_combo['values'], ('', label))
+        self.app.transport_search.set('no match')
+        self.assertEqual(self.app.transport_combo['values'], ('',))
+        self.assertEqual(self.app.fields['transport'].get(), label)
+        self.assertFalse(self.app.project.dirty)
+
+    def test_map_model_search_matches_name_and_id_without_changing_selected_model(self):
+        self.select((0,))
+        selected = self.app.fields['visual'].get()
+        self.app.map_model_search.set('aBrAmS')
+        self.assertEqual(self.app.visual_combo['values'], (self.catalog.label('Tank_US'),))
+        self.app.map_model_search.set('rifle_US')
+        self.assertEqual(self.app.visual_combo['values'], (self.catalog.label('Rifle_US'),))
+        self.app.map_model_search.set('no match')
+        self.assertEqual(self.app.visual_combo['values'], '')
+        self.assertEqual(self.app.fields['visual'].get(), selected)
+        self.assertFalse(self.app.form_dirty)
+        self.assertFalse(self.app.project.dirty)
+        self.app.fields['name'].set('Renamed pawn')
+        self.assertTrue(self.app.apply())
+        self.assertEqual(self.app.project.node((0,))['definition']['strategic']['visual'], {'unit': 'Tank_US'})
+        self.app.map_model_search.set('')
+        self.assertIn(self.catalog.label('Tank_US'), self.app.visual_combo['values'])
+        self.assertNotIn(self.catalog.label('Tank_SOV'), self.app.visual_combo['values'])
+
+    def test_nation_checkboxes_filter_both_lists_and_allow_none(self):
+        catalog = self.extend_nation_catalog()
+        self.app.open()
+        self.root.update()
+        self.assertEqual({widget.cget('text') for widget in self.app.nation_frame.winfo_children()}, {'NL', 'US'})
+        self.assertTrue(all(variable.get() for variable in self.app.nations['nato'].values()))
+        self.app.fields['transport'].set(catalog.label('Truck_US'))
+        self.app.nations['nato']['US'].set(False)
+        self.assertEqual(set(self.app.catalog_tree.get_children()), {'Rifles_Dragon_NL', 'Truck_NL', 'A6E_Intruder_NL'})
+        self.assertEqual(self.app.transport_combo['values'], ('', catalog.label('Truck_NL')))
+        self.assertEqual(self.app.fields['transport'].get(), catalog.label('Truck_US'))
+        self.app.nations['nato']['NL'].set(False)
+        self.assertEqual(self.app.catalog_tree.get_children(), ())
+        self.assertEqual(self.app.transport_combo['values'], ('',))
+        self.assertFalse(self.app.project.dirty)
+
+    def test_nation_checkboxes_change_with_side_and_remember_each_selection(self):
+        self.extend_nation_catalog()
+        self.app.open()
+        self.app.nations['nato']['US'].set(False)
+        self.app.side.set('pact')
+        self.app.change_view()
+        self.assertEqual({widget.cget('text') for widget in self.app.nation_frame.winfo_children()}, {'DDR', 'SOV'})
+        self.assertTrue(all(variable.get() for variable in self.app.nations['pact'].values()))
+        self.app.nations['pact']['SOV'].set(False)
+        self.assertEqual(set(self.app.catalog_tree.get_children()), {'Tank_DDR', 'Truck_DDR'})
+        self.app.side.set('nato')
+        self.app.change_view()
+        self.assertFalse(self.app.nations['nato']['US'].get())
+        self.assertTrue(self.app.nations['nato']['NL'].get())
+        self.app.mode.set('air')
+        self.app.change_view()
+        self.assertEqual(set(self.app.catalog_tree.get_children()), {'Rifles_Dragon_NL', 'Truck_NL', 'A6E_Intruder_NL'})
+        self.app.side.set('pact')
+        self.app.change_view()
+        self.assertFalse(self.app.nations['pact']['SOV'].get())
+
+    def test_nations_combine_with_force_category_and_search_filters(self):
+        catalog = self.extend_nation_catalog()
+        self.app.open()
+        self.app.project.set_unit((0, 0, 0), 'Rifles_Dragon_NL', 'Truck_NL')
+        self.app.only_force.set(True)
+        self.app.nations['nato']['US'].set(False)
+        self.assertEqual(set(self.app.catalog_tree.get_children()), {'Rifles_Dragon_NL', 'Truck_NL'})
+        self.app.category.set('infantry')
+        self.assertEqual(self.app.catalog_tree.get_children(), ('Rifles_Dragon_NL',))
+        self.app.transport_search.set('US')
+        self.assertEqual(self.app.transport_combo['values'], ('',))
+        self.app.transport_search.set('NL')
+        self.assertEqual(self.app.transport_combo['values'], ('', catalog.label('Truck_NL')))
+        self.app.category.set('')
+        self.app.search.set('A6E')
+        self.assertEqual(self.app.catalog_tree.get_children(), ())
+        self.app.only_force.set(False)
+        self.assertEqual(self.app.catalog_tree.get_children(), ('A6E_Intruder_NL',))
+
+    def test_required_transport_is_reported_and_add_is_rejected_without_changes(self):
+        self.select((0, 0, 0))
+        for unit in ('Rifle_US', 'Howitzer_US'):
+            with self.subTest(unit=unit):
+                self.app.catalog_tree.selection_set(unit)
+                self.app.select_catalog()
+                self.assertIn('Transport: required', self.app.unit_info.get())
+                self.app.fields['transport'].set('')
+                before = copy.deepcopy(self.app.project.documents)
+                with patch('warno_ag.pawn_editor.messagebox.showerror') as error:
+                    self.app.add_unit()
+                self.assertIn('requires a transport', error.call_args.args[1])
+                self.assertEqual(self.app.project.documents, before)
+        self.app.fields['transport'].set(self.catalog.label('Truck_US'))
+        self.app.add_unit()
+        entry = self.app.project.node((0, 0, 0))['units'][-1]
+        self.assertEqual(self.app.project.packs[entry['type']]['transport'], 'Truck_US')
+
+    def test_update_from_infantry_to_vehicle_omits_selected_transport(self):
+        self.select((0, 0, 0))
+        self.app.catalog_tree.selection_set('Rifle_US')
+        self.app.fields['transport'].set(self.catalog.label('Truck_US'))
+        self.app.add_unit()
+        self.app.roster.selection_set('1')
+        self.app.select_roster()
+        self.app.catalog_tree.selection_set('Tank_US')
+        self.app.select_catalog()
+        self.assertIn('Transport: not used', self.app.unit_info.get())
+        self.app.fields['transport'].set('stale transport label')
+        self.app.add_unit(update=True)
+        entry = self.app.project.node((0, 0, 0))['units'][1]
+        self.assertIsNone(self.app.project.packs[entry['type']]['transport'])
+
+    def test_force_checkbox_filters_both_lists_across_army_and_air(self):
+        self.app.only_force.set(True)
+        self.assertEqual(set(self.app.catalog_tree.get_children()), {'Tank_US', 'Jet_US'})
+        self.assertEqual(self.app.transport_combo['values'], ('',))
+        self.app.project.set_unit((1, 0, 0), 'Rifle_US', 'Truck_US')
+        self.app.refresh_unit_lists()
+        self.assertEqual(set(self.app.catalog_tree.get_children()), {'Tank_US', 'Jet_US', 'Rifle_US', 'Truck_US'})
+        self.assertEqual(self.app.transport_combo['values'], ('', self.catalog.label('Truck_US')))
+        self.app.category.set('infantry')
+        self.assertEqual(self.app.catalog_tree.get_children(), ('Rifle_US',))
+        self.assertEqual(self.app.transport_combo['values'], ('', self.catalog.label('Truck_US')))
+        self.app.transport_search.set('no match')
+        self.assertEqual(self.app.transport_combo['values'], ('',))
+        self.app.transport_search.set('')
+        self.app.category.set('')
+        self.app.side.set('pact')
+        self.app.change_view()
+        self.assertEqual(set(self.app.catalog_tree.get_children()), {'Tank_SOV', 'Jet_SOV'})
+        self.assertEqual(self.app.transport_combo['values'], ('',))
+        self.app.mode.set('air')
+        self.app.change_view()
+        self.assertEqual(set(self.app.catalog_tree.get_children()), {'Tank_SOV', 'Jet_SOV'})
+
+    def test_force_lists_update_when_last_roster_reference_is_removed(self):
+        self.select((0, 0, 0))
+        self.app.catalog_tree.selection_set('Rifle_US')
+        self.app.fields['transport'].set(self.catalog.label('Truck_US'))
+        self.app.add_unit()
+        self.app.only_force.set(True)
+        self.assertTrue(self.app.catalog_tree.exists('Rifle_US'))
+        self.assertIn(self.catalog.label('Truck_US'), self.app.transport_combo['values'])
+        self.app.roster.selection_set('1')
+        self.app.remove_unit()
+        self.assertFalse(self.app.catalog_tree.exists('Rifle_US'))
+        self.assertFalse(self.app.catalog_tree.exists('Truck_US'))
+        self.assertEqual(self.app.transport_combo['values'], ('',))
+        self.app.only_force.set(False)
+        self.assertTrue(self.app.catalog_tree.exists('Rifle_US'))
+        self.assertIn(self.catalog.label('Truck_US'), self.app.transport_combo['values'])
+
+    def test_invalid_strategic_properties_leave_original_intact(self):
+        self.select((0,))
+        original = copy.deepcopy(self.app.project.documents)
+        self.app.fields['battle_role'].set('air_support')
+        with patch('warno_ag.pawn_editor.messagebox.showerror'):
+            self.assertFalse(self.app.apply())
+        self.assertEqual(self.app.project.documents, original)
+
+    def test_strategic_and_wing_properties_preserve_existing_fields(self):
+        self.app.mode.set('air')
+        self.app.change_view()
+        self.select((3,))
+        self.app.fields['availability'].set('event')
+        self.app.fields['event'].set('blue_choice')
+        self.app.fields['choice'].set('1')
+        self.app.fields['withdraw_turn'].set('10')
+        self.app.fields['losses'].set('20')
+        self.assertTrue(self.app.apply())
+        wing = self.app.project.wing(self.app.project.node((3,)))
+        self.assertEqual(wing['available'], {'event': 'blue_choice', 'choice': 1})
+        self.assertEqual(wing['withdraw_turn'], 10)
+        self.assertEqual(wing['initial_losses'], {'max_percent': 20})
+        self.app.project.validate(complete=True)
+
+
+if __name__ == '__main__':
+    unittest.main()

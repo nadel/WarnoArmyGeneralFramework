@@ -1,12 +1,12 @@
 schema: 1
-id: dcs_template
-template: dcs_template
+id: dcs_abkhazia_template
+template: dcs_abkhazia_template
 title:
+  en: DCS Abkhazia template
   ru: NA
-  en: 'Kacha: Defense of Sevastopol'
 summary:
   ru: NA
-  en: 'NATO: take Sevastopol. USSR: retake Kacha.'
+  en: 'NATO: instruction. PACT: pact instruction.'
 turns: 20
 date:
 - 1989
@@ -29,49 +29,22 @@ ai_policy:
   refresh_each_turn: true
   continuous_route: true
 victory:
-  nato_capture: sevastopol
-  pact_capture: kacha_beach
+  nato_capture: flag_r4c8
+  pact_capture: flag_r66c89
   time_limit: pact
   pact_capture_immediate: true
 menu:
   header:
+    en: '#US #SOV #medium{ABKHAZIA} DCS Abkhazia template'
     ru: NA
-    en: '#US #SOV #medium{BLACK SEA — SEPTEMBER 1989} Kacha: Defense of Sevastopol'
   subtitle:
     ru: NA
-    en: Amphibious landing against the Black Sea Fleet base
+    en: Subtitle about the campaign
   description:
-    ru: 'Продолжительность: 20 ходов.
-
-
-      Все наземные части и авиация доступны с первого хода. Событий, выбора, подкреплений
-      и вывода авиации нет.
-
-
-      НАТО: захватить Севастополь для победы.
-
-      СССР: захватить Качу для победы или удержать Севастополь до конца кампании.
-
-
-      Бельбек, Балаклава и Симферополь — вспомогательные цели. Захват Симферополя
-      не вызывает и не блокирует подкрепления.'
-    en: 'Duration: 20 turns.
-
-
-      All ground forces and aircraft are available from turn 1. There are no events,
-      choices, reinforcements or aircraft withdrawals.
-
-
-      NATO: capture Sevastopol to win.
-
-      USSR: capture Kacha to win, or hold Sevastopol until the turn limit.
-
-
-      Belbek, Balaklava and Simferopol are supporting capture objectives. Capturing
-      Simferopol does not trigger or block reinforcements.'
+    en: This is a development campaign used as the basis for a real campaign.
+    ru: NA
   side_forces:
     nato:
-      ru: NA
       en: 'Principal forces:
 
 
@@ -79,14 +52,13 @@ menu:
 
         #US 6th and 8th Marines
 
-        #US 2nd Tank Battalion and attached M1A1s
+        #US 1st Tank Regiment
 
         #US 10th Marines artillery
 
-        #US Navy SEAL and helicopter groups
 
-
-        #US Carrier aviation and I-HAWK'
+        #US DFCP 1st Air Force'
+      ru: NA
     pact:
       ru: NA
       en: 'Principal forces:
@@ -104,5 +76,5 @@ menu:
 
 
         #SOV Soviet aviation'
-  image: artwork/menu/kacha-menu-original.png
+  image: artwork/menu/placeholder.png
   attacker: nato

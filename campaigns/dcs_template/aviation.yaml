@@ -4,50 +4,62 @@ airfields:
   side: nato
   country: US
   position:
-  - 778721.88
-  - 681161.57
+  - 421766.3366336634
+  - 486653.4653465347
   name:
     ru: NA
-    en: Landing Carrier Group
+    en: Blue Airbase
 - id: pact_rear_airbase
   side: pact
   country: SOV
   position:
-  - 1280500
-  - 420220
+  - 19466.13861386139
+  - 19466.13861386139
   name:
     ru: NA
-    en: Odessa MD Airbase
+    en: Red Airbase
 wings:
-- battalion: us_f14
+- battalion: f_14_aviakryla_cvw_8
   airfield: carrier_group
   available:
     turn: 1
-- battalion: us_av8b
+- battalion: av_8b_2_y_divizii_kmp
   airfield: carrier_group
   available:
     turn: 1
-- battalion: sov_mig29
+- battalion: mig_29_fighter_group
   airfield: pact_rear_airbase
   available:
     turn: 1
-- battalion: sov_su25
+- battalion: su_25_attack_group
   airfield: pact_rear_airbase
   available:
     turn: 1
-- battalion: us_sead
+- battalion: cvw_electronic_warfare
   airfield: carrier_group
   available:
     turn: 1
-- battalion: sov_mig27
+- battalion: mig_27_strike_group
   airfield: pact_rear_airbase
   available:
     turn: 1
-- battalion: sov_su24_front
+- battalion: su_24_bomber_group
   airfield: pact_rear_airbase
   available:
     turn: 1
-- battalion: sov_mig23_front
+- battalion: mig_23_fighter_group
   airfield: pact_rear_airbase
   available:
     turn: 1
+- airfield: carrier_group
+  available:
+    turn: 1
+  battalion: vfa_369
+- airfield: carrier_group
+  available:
+    turn: 1
+  battalion: vf_123
+- airfield: carrier_group
+  available:
+    turn: 1
+  battalion: vaq_42
