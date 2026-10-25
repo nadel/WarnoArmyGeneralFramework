@@ -64,7 +64,7 @@ flags:
   capture_score: 50
   hold_score: 0
   name:
-    ru: Севастополь
+    ru: "NA"
     en: Sevastopol
 - id: simferopol
   position: *id001
@@ -72,7 +72,7 @@ flags:
   capture_score: 0
   hold_score: 0
   name:
-    ru: Симферополь
+    ru: "NA"
     en: Simferopol
 - id: kacha_beach
   position: *id002
@@ -80,7 +80,7 @@ flags:
   capture_score: 50
   hold_score: 0
   name:
-    ru: Кача
+    ru: "NA"
     en: Kacha
 - id: belbek
   position: *id003
@@ -88,7 +88,7 @@ flags:
   capture_score: 25
   hold_score: 0
   name:
-    ru: Бельбек
+    ru: "NA"
     en: Belbek
 - id: balaklava
   position: *id004
@@ -96,7 +96,7 @@ flags:
   capture_score: 25
   hold_score: 0
   name:
-    ru: Балаклава
+    ru: "NA"
     en: Balaklava
 labels:
 - id: kalamita_bay
@@ -104,7 +104,7 @@ labels:
   - 717040.9411764721
   - 557314.0157480324
   text:
-    ru: Каламитский залив
+    ru: "NA"
     en: Kalamita Bay
   size: medium
 - id: crimean_mountains
@@ -112,7 +112,7 @@ labels:
   - 1225908.705882353
   - 1052704.251968503
   text:
-    ru: Крымские горы
+    ru: "NA"
     en: Crimean Mountains
   size: medium
 - id: town_sevastopol
@@ -120,7 +120,7 @@ labels:
   - 844257.88
   - 968075.0900000001
   text:
-    ru: Севастополь
+    ru: "NA"
     en: Sevastopol
   size: large
 - id: town_simferopol
@@ -128,7 +128,7 @@ labels:
   - 1287589.65
   - 606853.04
   text:
-    ru: Симферополь
+    ru: "NA"
     en: Simferopol
   size: large
 - id: town_saki
@@ -136,7 +136,7 @@ labels:
   - 902083.76
   - 421081.69999999995
   text:
-    ru: Саки
+    ru: "NA"
     en: Saky
   size: medium
 - id: town_bakhchysarai
@@ -144,7 +144,7 @@ labels:
   - 1102546.82
   - 813265.64
   text:
-    ru: Бахчисарай
+    ru: "NA"
     en: Bakhchysarai
   size: medium
 - id: town_kacha
@@ -152,7 +152,7 @@ labels:
   - 867388.24
   - 812233.5700000001
   text:
-    ru: Кача
+    ru: "NA"
     en: Kacha
   size: medium
 - id: town_orlovka
@@ -160,7 +160,7 @@ labels:
   - 895915.67
   - 828746.5800000001
   text:
-    ru: Орловка
+    ru: "NA"
     en: Orlovka
   size: small
 - id: town_belbek
@@ -168,7 +168,7 @@ labels:
   - 894373.65
   - 875189.4199999999
   text:
-    ru: Бельбек
+    ru: "NA"
     en: Belbek
   size: medium
 - id: town_inkerman
@@ -176,7 +176,7 @@ labels:
   - 909793.88
   - 957754.46
   text:
-    ru: Инкерман
+    ru: "NA"
     en: Inkerman
   size: medium
 - id: town_balaklava
@@ -184,7 +184,7 @@ labels:
   - 911335.91
   - 1067153.13
   text:
-    ru: Балаклава
+    ru: "NA"
     en: Balaklava
   size: medium
 - id: town_uglovoe
@@ -192,7 +192,7 @@ labels:
   - 917504.0
   - 753405.98
   text:
-    ru: Угловое
+    ru: "NA"
     en: Uglovoye
   size: small
 - id: town_vilino
@@ -200,7 +200,7 @@ labels:
   - 956054.59
   - 722444.09
   text:
-    ru: Вилино
+    ru: "NA"
     en: Vilino
   size: small
 - id: town_frontovoe
@@ -208,7 +208,7 @@ labels:
   - 1040865.88
   - 794688.5
   text:
-    ru: Фронтовое
+    ru: "NA"
     en: Frontovoye
   size: small
 - id: town_verkhnesadovoe
@@ -216,7 +216,7 @@ labels:
   - 963764.71
   - 908215.4299999999
   text:
-    ru: Верхнесадовое
+    ru: "NA"
     en: Verkhnesadovoye
   size: small
 - id: town_peschanoe
@@ -224,7 +224,7 @@ labels:
   - 840402.82
   - 464428.35
   text:
-    ru: Песчаное
+    ru: "NA"
     en: Peschanoe
   size: small
 - id: town_andreevka
@@ -232,7 +232,7 @@ labels:
   - 871243.29
   - 732764.72
   text:
-    ru: Андреевка
+    ru: "NA"
     en: Andreyevka
   size: small
 - id: place_kacha_landing
@@ -240,7 +240,7 @@ labels:
   - 824982.59
   - 794688.5
   text:
-    ru: Пляж высадки Кача
+    ru: "NA"
     en: Kacha Landing Beach
   size: small
 - id: place_carrier_group
@@ -248,7 +248,7 @@ labels:
   - 755591.53
   - 681161.57
   text:
-    ru: Авианосная группа
+    ru: "NA"
     en: Carrier Group
   size: small
 - id: place_simferopol_railhead
@@ -256,7 +256,7 @@ labels:
   - 1218198.59
   - 598596.54
   text:
-    ru: Железнодорожный узел
+    ru: "NA"
     en: Simferopol Railhead
   size: small
 - id: place_eastern_pass
@@ -264,7 +264,7 @@ labels:
   - 1256749.18
   - 846291.65
   text:
-    ru: Восточный перевал
+    ru: "NA"
     en: Eastern Mountain Pass
   size: small
 strategic_grid:

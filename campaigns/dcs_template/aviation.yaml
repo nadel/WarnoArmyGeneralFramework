@@ -7,7 +7,7 @@ airfields:
   - 778721.88
   - 681161.57
   name:
-    ru: Авиагруппа десанта
+    ru: "NA"
     en: Landing Carrier Group
 - id: pact_rear_airbase
   side: pact
@@ -16,7 +16,7 @@ airfields:
   - 1280500
   - 420220
   name:
-    ru: Аэродром ВВС ОдВО
+    ru: "NA"
     en: Odessa MD Airbase
 wings:
 - battalion: us_f14

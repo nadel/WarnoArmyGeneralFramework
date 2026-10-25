@@ -6,7 +6,7 @@ deployment_points:
   - 851500
   - 745220
   name:
-    ru: Плацдарм Качи
+    ru: "NA"
     en: Kacha Landing Pier
 - id: belbek_forward
   side: nato
@@ -14,7 +14,7 @@ deployment_points:
   - 929500
   - 862220
   name:
-    ru: Бельбекский узел
+    ru: "NA"
     en: Belbek Forward Depot
 - id: sevastopol_base
   side: pact
@@ -22,7 +22,7 @@ deployment_points:
   - 812500
   - 1005220
   name:
-    ru: Военно-морская база
+    ru: "NA"
     en: Sevastopol Naval Base
 - id: simferopol_depot
   side: pact
@@ -30,7 +30,7 @@ deployment_points:
   - 1267500
   - 615220
   name:
-    ru: Симферопольский вокзал
+    ru: "NA"
     en: Simferopol Railhead
 - id: eastern_pass
   side: pact
@@ -38,7 +38,7 @@ deployment_points:
   - 1254500
   - 836220
   name:
-    ru: Восточный резерв
+    ru: "NA"
     en: Eastern Reserve
 - id: odessa_saki
   side: pact
@@ -46,16 +46,16 @@ deployment_points:
   - 888000
   - 449720
   name:
-    ru: Десант у Сак
+    ru: "NA"
     en: Saky Air Landing
 divisions:
 - id: us_2md
   side: nato
   name:
-    ru: 2-я дивизия КМП
+    ru: "NA"
     en: 2nd Marine Division
   short_name:
-    ru: 2-я див. КМП
+    ru: "NA"
     en: 2nd Marines
   deployment_points:
   - belbek_forward
@@ -63,10 +63,10 @@ divisions:
 - id: sov_810
   side: pact
   name:
-    ru: 810-я обрмп
+    ru: "NA"
     en: 810th Naval Brigade
   short_name:
-    ru: 810-я обрмп
+    ru: "NA"
     en: 810th Naval
   deployment_points:
   - sevastopol_base
@@ -74,10 +74,10 @@ divisions:
 - id: sov_157
   side: pact
   name:
-    ru: 157-я мсд
+    ru: "NA"
     en: 157th Motor Rifle Div.
   short_name:
-    ru: 157-я мсд
+    ru: "NA"
     en: 157th MRD
   deployment_points:
   - simferopol_depot
@@ -85,10 +85,10 @@ divisions:
 - id: sov_odessa_airmobile
   side: pact
   name:
-    ru: Вертолётный десант ОдВО
+    ru: "NA"
     en: Odessa Airmobile Force
   short_name:
-    ru: Десант ОдВО
+    ru: "NA"
     en: Odessa Airmobile
   deployment_points:
   - odessa_saki
@@ -96,7 +96,7 @@ groups:
 - id: us_turn2
   division: us_2md
   name:
-    ru: '6-й полк: второй эшелон'
+    ru: "NA"
     en: 6th Marines Second Wave
   turn: 2
   battalions:
@@ -138,7 +138,7 @@ groups:
 - id: us_turn3
   division: us_2md
   name:
-    ru: '8-й полк: первый эшелон'
+    ru: "NA"
     en: 8th Marines First Wave
   turn: 3
   battalions:
@@ -168,7 +168,7 @@ groups:
 - id: us_turn4
   division: us_2md
   name:
-    ru: '8-й полк: второй эшелон'
+    ru: "NA"
     en: 8th Marines Second Wave
   turn: 4
   battalions:
@@ -211,7 +211,7 @@ groups:
 - id: us_turn5
   division: us_2md
   name:
-    ru: 2-й танковый и ПВО
+    ru: "NA"
     en: Marine Tanks and Air Defense
   turn: 5
   battalions:
@@ -253,7 +253,7 @@ groups:
 - id: us_turn5_hard_pact
   division: us_2md
   name:
-    ru: '2-й танковый: M1 и ПВО'
+    ru: "NA"
     en: Marine M1s and Air Defense
   turn: 5
   battalions:
@@ -295,7 +295,7 @@ groups:
 - id: us_turn5_hard_nato
   division: us_2md
   name:
-    ru: ПВО плацдарма
+    ru: "NA"
     en: Beachhead Air Defense
   turn: 5
   battalions:
@@ -321,7 +321,7 @@ groups:
 - id: us_turn7
   division: us_2md
   name:
-    ru: Штаб дивизии и M1A1
+    ru: "NA"
     en: Division HQ and M1A1
   turn: 7
   battalions:
@@ -357,7 +357,7 @@ groups:
 - id: us_turn7_hard_pact
   division: us_2md
   name:
-    ru: Штаб и тяжёлая бронегруппа
+    ru: "NA"
     en: HQ and Heavy Armor
   turn: 7
   battalions:
@@ -393,7 +393,7 @@ groups:
 - id: us_turn7_hard_nato
   division: us_2md
   name:
-    ru: Штаб и службы обеспечения
+    ru: "NA"
     en: HQ and Logistics
   turn: 7
   battalions:
@@ -421,7 +421,7 @@ groups:
 - id: sov_turn4_885
   division: sov_810
   name:
-    ru: 885-й батальон кадра
+    ru: "NA"
     en: 885th Cadre Battalion
   turn: 4
   battalions:
@@ -440,7 +440,7 @@ groups:
 - id: sov_turn7
   division: sov_810
   name:
-    ru: Сев. сводный резервный полк
+    ru: "NA"
     en: Sevastopol Reserve Regiment
   turn: 7
   battalions:
@@ -471,7 +471,7 @@ groups:
 - id: sov_turn9
   division: sov_157
   name:
-    ru: '91-й мсп: первый эшелон'
+    ru: "NA"
     en: 91st MRR First Echelon
   turn: 9
   battalions:
@@ -514,7 +514,7 @@ groups:
 - id: sov_turn11
   division: sov_157
   name:
-    ru: '520-й мсп: второй эшелон'
+    ru: "NA"
     en: 520th MRR Second Echelon
   turn: 10
   battalions:
@@ -557,7 +557,7 @@ groups:
 - id: sov_turn12
   division: sov_157
   name:
-    ru: Штаб и части 157-й мсд
+    ru: "NA"
     en: 157th Divisional Troops
   turn: 11
   battalions:
@@ -584,7 +584,7 @@ groups:
 - id: sov_turn14
   division: sov_157
   name:
-    ru: '524-й мсп: сводный бат.'
+    ru: "NA"
     en: 524th Composite Battalion
   turn: 13
   battalions:
@@ -607,7 +607,7 @@ groups:
 - id: sov_turn5_airassault
   division: sov_odessa_airmobile
   name:
-    ru: Два батальона десанта
+    ru: "NA"
     en: Two Air Assault Battalions
   turn: 5
   battalions:
