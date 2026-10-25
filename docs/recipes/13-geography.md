@@ -100,7 +100,7 @@ New imported images are **north-up**, with a **northwest** origin: columns incre
 | Height and buildings/trees | `world.heightmap`, `world.objects` | Rendered terrain and point scenery |
 | Movement terrain/roads | `map.strategic_grid` | Native terrain/road classification |
 
-A painted road does not speed units; a forest cell does not create trees. The importer renders/classifies data but does not provide a universal automatic building/tree-placement command. Source-derived point placement must be authored in `world.objects`; [local renderer details](13-local-geodata.md) explain what is and is not automatic.
+A painted road does not speed units; a forest cell does not create trees. The importer renders/classifies data. The [terrain editor](../TERRAIN_EDITOR.md) can edit the imported grid, roads, influence, flags, labels and waypoints over the surface image and export `world.yaml`/`map.yaml` with randomized cell-based scenery. Other point placement can be authored in `world.objects`; [local renderer details](13-local-geodata.md) explain the importer itself.
 
 ## Import command settings
 

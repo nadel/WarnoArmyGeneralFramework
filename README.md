@@ -11,6 +11,7 @@ Create and modify native **Army General campaigns for WARNO** using readable YAM
 | Create your first campaign | [Getting started](docs/GETTING_STARTED.md) · [Начало работы](docs/GETTING_STARTED_RU.md) |
 | Understand every campaign YAML file | [YAML reference](docs/YAML_REFERENCE.md) · [Справочник YAML](docs/YAML_REFERENCE_RU.md) |
 | Change forces, reinforcements, events or the map | [Practical recipes](docs/RECIPES.md) · [Практические примеры](docs/RECIPES_RU.md) |
+| Edit imported terrain on a map | [Terrain editor](docs/TERRAIN_EDITOR.md) |
 | Inspect a complete working source example | [Kacha source](campaigns/kacha/README.md) |
 | Play the finished example | [Kacha in Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3811284575) |
 
