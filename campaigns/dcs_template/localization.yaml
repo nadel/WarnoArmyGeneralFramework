@@ -35,6 +35,8 @@ translations:
     Komandnoe zveno: Command Flight
     Landing Security Battalion: Landing Security Battalion
   fr:
+    "Available in %1 turn(s)": "Disponible dans %1 tour(s)"
+    "Duration: 20 turns.\n\nAll ground forces and aircraft are available from turn 1. There are no events, choices, reinforcements or aircraft withdrawals.\n\nNATO: capture Sevastopol to win.\nUSSR: capture Kacha to win, or hold Sevastopol until the turn limit.\n\nBelbek, Balaklava and Simferopol are supporting capture objectives. Capturing Simferopol does not trigger or block reinforcements.": "Durée : 20 tours.\n\nToutes les forces terrestres et aériennes sont disponibles dès le premier tour. Aucun événement, choix, renfort ou retrait aérien.\n\nOTAN : capturer Sébastopol pour gagner.\nURSS : capturer Kacha pour gagner, ou tenir Sébastopol jusqu’à la limite de tours.\n\nBelbek, Balaklava et Simferopol sont des objectifs secondaires. La capture de Simferopol ne déclenche ni ne bloque aucun renfort."
     Landing Carrier Group: Groupe aéronaval du débarquement
     Odessa MD Airbase: Base aérienne du district d'Odessa
     Company Command: Commandement de compagnie
@@ -1037,6 +1039,8 @@ translations:
     3 Special Forces Platoon: 3. section Spetsnaz
     4 Special Forces Platoon: 4. section Spetsnaz
   de:
+    "Available in %1 turn(s)": "Verfügbar in %1 Runde(n)"
+    "Duration: 20 turns.\n\nAll ground forces and aircraft are available from turn 1. There are no events, choices, reinforcements or aircraft withdrawals.\n\nNATO: capture Sevastopol to win.\nUSSR: capture Kacha to win, or hold Sevastopol until the turn limit.\n\nBelbek, Balaklava and Simferopol are supporting capture objectives. Capturing Simferopol does not trigger or block reinforcements.": "Dauer: 20 Runden.\n\nAlle Boden- und Luftstreitkräfte sind ab Runde 1 verfügbar. Es gibt keine Ereignisse, Entscheidungen, Verstärkungen oder Flugzeugabzüge.\n\nNATO: Sewastopol erobern, um zu gewinnen.\nUdSSR: Katscha erobern oder Sewastopol bis zum Rundenlimit halten.\n\nBelbek, Balaklawa und Simferopol sind Nebenziele. Die Eroberung von Simferopol löst keine Verstärkungen aus und blockiert sie nicht."
     Landing Carrier Group: Luftgruppe der Landungsflotte
     Odessa MD Airbase: Luftwaffenbasis des Militärbezirks Odessa
     Company Command: Kompanieführung
@@ -2040,6 +2044,8 @@ translations:
     3 Special Forces Platoon: 3. Spezialkräftezug
     4 Special Forces Platoon: 4. Spezialkräftezug
   es:
+    "Available in %1 turn(s)": "Disponible en %1 turno(s)"
+    "Duration: 20 turns.\n\nAll ground forces and aircraft are available from turn 1. There are no events, choices, reinforcements or aircraft withdrawals.\n\nNATO: capture Sevastopol to win.\nUSSR: capture Kacha to win, or hold Sevastopol until the turn limit.\n\nBelbek, Balaklava and Simferopol are supporting capture objectives. Capturing Simferopol does not trigger or block reinforcements.": "Duración: 20 turnos.\n\nTodas las fuerzas terrestres y aéreas están disponibles desde el turno 1. No hay eventos, decisiones, refuerzos ni retiradas aéreas.\n\nOTAN: capturar Sebastopol para ganar.\nURSS: capturar Kacha para ganar, o defender Sebastopol hasta el límite de turnos.\n\nBelbek, Balaklava y Simferopol son objetivos secundarios. Capturar Simferopol no activa ni bloquea refuerzos."
     Landing Carrier Group: Grupo aeronaval de desembarco
     Odessa MD Airbase: Base aérea del distrito de Odesa
     Company Command: Mando de compañía
@@ -3040,6 +3046,8 @@ translations:
     3 Special Forces Platoon: 3. pelotón especial
     4 Special Forces Platoon: 4. pelotón especial
   pl:
+    "Available in %1 turn(s)": "Dostępne za %1 tur(y)"
+    "Duration: 20 turns.\n\nAll ground forces and aircraft are available from turn 1. There are no events, choices, reinforcements or aircraft withdrawals.\n\nNATO: capture Sevastopol to win.\nUSSR: capture Kacha to win, or hold Sevastopol until the turn limit.\n\nBelbek, Balaklava and Simferopol are supporting capture objectives. Capturing Simferopol does not trigger or block reinforcements.": "Czas trwania: 20 tur.\n\nWszystkie siły lądowe i lotnicze są dostępne od pierwszej tury. Brak wydarzeń, wyborów, posiłków i wycofywania lotnictwa.\n\nNATO: zdobyć Sewastopol, aby wygrać.\nZSRR: zdobyć Kaczę lub utrzymać Sewastopol do limitu tur.\n\nBelbek, Bałakława i Symferopol to cele pomocnicze. Zdobycie Symferopola nie uruchamia ani nie blokuje posiłków."
     Landing Carrier Group: Grupa lotnicza desantu
     Odessa MD Airbase: Baza lotnicza Odeskiego OW
     Company Command: Dowództwo kompanii
@@ -4025,6 +4033,8 @@ translations:
     3 Special Forces Platoon: 3. pluton specnazu
     4 Special Forces Platoon: 4. pluton specnazu
   zh:
+    "Available in %1 turn(s)": "%1回合后可用"
+    "Duration: 20 turns.\n\nAll ground forces and aircraft are available from turn 1. There are no events, choices, reinforcements or aircraft withdrawals.\n\nNATO: capture Sevastopol to win.\nUSSR: capture Kacha to win, or hold Sevastopol until the turn limit.\n\nBelbek, Balaklava and Simferopol are supporting capture objectives. Capturing Simferopol does not trigger or block reinforcements.": "持续时间：20回合。\n\n所有地面部队和飞机从第1回合起即可使用。没有事件、选项、增援或飞机撤离。\n\n北约：占领塞瓦斯托波尔以获胜。\n苏联：占领卡恰以获胜，或坚守塞瓦斯托波尔直到回合上限。\n\n别尔别克、巴拉克拉瓦和辛菲罗波尔为次要占领目标。占领辛菲罗波尔不会触发或阻止增援。"
     Landing Carrier Group: 登陆舰队航空群
     Odessa MD Airbase: 敖德萨军区航空基地
     Company Command: 连指挥组

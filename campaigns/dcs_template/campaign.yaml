@@ -2,10 +2,10 @@ schema: 1
 id: dcs_template
 template: dcs_template
 title:
-  ru: "NA"
+  ru: NA
   en: 'Kacha: Defense of Sevastopol'
 summary:
-  ru: "NA"
+  ru: NA
   en: 'NATO: take Sevastopol. USSR: retake Kacha.'
 turns: 20
 date:
@@ -27,77 +27,51 @@ ai_policy:
   attack_radius: 2120
   cooperate: true
   refresh_each_turn: true
-  phase_orders:
-    sov_882:
-    - from_turn: 11
-      type: counterattack
-      target: sevastopol_north
-      route:
-      - bakhchysarai
-      - inkerman
-      - sevastopol_north
-    sov_1616:
-    - from_turn: 11
-      type: move_to
-      target: sevastopol_north
-      route:
-      - inkerman
-      - sevastopol_north
-    usmc_beachhead_guard:
-    - from_turn: 6
-      type: attack
-      target: sevastopol
-      route:
-      - kacha_crossroads
-      - orlovka
-      - belbek
-      - inkerman
-      - sevastopol
   continuous_route: true
-  recapture_if_lost:
-    nato: kacha_beach
-  cooperate_by_side:
-    nato: false
 victory:
   nato_capture: sevastopol
   pact_capture: kacha_beach
   time_limit: pact
-  pact_capture_immediate: false
+  pact_capture_immediate: true
 menu:
   header:
-    ru: "NA"
+    ru: NA
     en: '#US #SOV #medium{BLACK SEA — SEPTEMBER 1989} Kacha: Defense of Sevastopol'
   subtitle:
-    ru: "NA"
+    ru: NA
     en: Amphibious landing against the Black Sea Fleet base
   description:
-    ru: "NA"
-    en: 'Date: 7 September 1989
-
-      Duration: 20 turns
-
-      Area: Kacha — Belbek — Sevastopol, Crimea
+    ru: 'Продолжительность: 20 ходов.
 
 
-      With both alliances committed in Central Europe, US command opens a new front on the Black Sea.
-      The 2nd Marine Division lands at Kacha to secure its beachhead, break through Belbek and seize Sevastopol.
+      Все наземные части и авиация доступны с первого хода. Событий, выбора, подкреплений
+      и вывода авиации нет.
 
 
-      The Black Sea Fleet is caught during mobilization. The 810th Naval Infantry Brigade faces the first
-      assault while local garrisons buy time. Incomplete regimental groups of the 157th Motor Rifle Division
-      assemble at Simferopol and enter the battle in successive waves.
+      НАТО: захватить Севастополь для победы.
+
+      СССР: захватить Качу для победы или удержать Севастополь до конца кампании.
 
 
-      NATO must capture Sevastopol; the USSR must retake Kacha and break the landing. Taking Simferopol
-      blocks Soviet divisional reinforcements. If neither decisive objective is achieved by turn 20, the
-      operation ends in failure for the American invasion.
+      Бельбек, Балаклава и Симферополь — вспомогательные цели. Захват Симферополя
+      не вызывает и не блокирует подкрепления.'
+    en: 'Duration: 20 turns.
 
 
-      Losing Kacha does not end the campaign immediately: US forces can retake the beachhead before the
-      operation deadline.'
+      All ground forces and aircraft are available from turn 1. There are no events,
+      choices, reinforcements or aircraft withdrawals.
+
+
+      NATO: capture Sevastopol to win.
+
+      USSR: capture Kacha to win, or hold Sevastopol until the turn limit.
+
+
+      Belbek, Balaklava and Simferopol are supporting capture objectives. Capturing
+      Simferopol does not trigger or block reinforcements.'
   side_forces:
     nato:
-      ru: "NA"
+      ru: NA
       en: 'Principal forces:
 
 
@@ -114,7 +88,7 @@ menu:
 
         #US Carrier aviation and I-HAWK'
     pact:
-      ru: "NA"
+      ru: NA
       en: 'Principal forces:
 
 
@@ -132,8 +106,3 @@ menu:
         #SOV Soviet aviation'
   image: artwork/menu/kacha-menu-original.png
   attacker: nato
-capture_deadline:
-  flag: simferopol
-  owner: nato
-  before_turn: 9
-  division: sov_157

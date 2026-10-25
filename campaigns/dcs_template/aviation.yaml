@@ -7,7 +7,7 @@ airfields:
   - 778721.88
   - 681161.57
   name:
-    ru: "NA"
+    ru: NA
     en: Landing Carrier Group
 - id: pact_rear_airbase
   side: pact
@@ -16,46 +16,38 @@ airfields:
   - 1280500
   - 420220
   name:
-    ru: "NA"
+    ru: NA
     en: Odessa MD Airbase
 wings:
 - battalion: us_f14
   airfield: carrier_group
   available:
     turn: 1
-  withdraw_turn: 15
 - battalion: us_av8b
   airfield: carrier_group
   available:
-    turn: 3
+    turn: 1
 - battalion: sov_mig29
   airfield: pact_rear_airbase
   available:
-    turn: 3
+    turn: 1
 - battalion: sov_su25
   airfield: pact_rear_airbase
   available:
-    event: sov_air_choice
-    choice: 1
+    turn: 1
 - battalion: us_sead
   airfield: carrier_group
   available:
-    turn: 3
-  withdraw_turn: 15
+    turn: 1
 - battalion: sov_mig27
   airfield: pact_rear_airbase
   available:
-    event: sov_air_choice
-    choice: 0
+    turn: 1
 - battalion: sov_su24_front
   airfield: pact_rear_airbase
   available:
-    turn: 12
-  initial_losses:
-    max_percent: 50
+    turn: 1
 - battalion: sov_mig23_front
   airfield: pact_rear_airbase
   available:
-    turn: 12
-  initial_losses:
-    max_percent: 50
+    turn: 1

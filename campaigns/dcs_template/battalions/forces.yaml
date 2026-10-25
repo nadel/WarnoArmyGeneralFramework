@@ -12617,7 +12617,7 @@ battalions:
       regiment_id: sov_su24_front_air_group
       emblem: Texture_Division_Emblem_SOV_AirForce
     initial_state:
-      fatigue: 7
+      fatigue: 0
 - id: sov_mig23_front
   side: pact
   definition:
@@ -12661,7 +12661,7 @@ battalions:
       regiment_id: sov_mig23_front_air_group
       emblem: Texture_Division_Emblem_SOV_AirForce
     initial_state:
-      fatigue: 7
+      fatigue: 0
 - id: sov_simf_at
   side: pact
   definition:

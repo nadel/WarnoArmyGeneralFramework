@@ -6,11 +6,9 @@ deployments:
   position:
   - 851500
   - 797220
-  fatigue: 1
+  fatigue: 0
   action_points: 12
   frozen_turns: 0
-  initial_losses:
-    max_percent: 10
 - id: dep_usmc_1st_landing
   battalion: usmc_1st_landing
   side: nato
@@ -44,8 +42,8 @@ deployments:
   position:
   - 890500
   - 771220
-  fatigue: 1
-  action_points: 7
+  fatigue: 0
+  action_points: 12
   frozen_turns: 0
 - id: dep_sov_belbek_guard
   battalion: sov_belbek_guard
@@ -54,7 +52,7 @@ deployments:
   - 903500
   - 862220
   fatigue: 0
-  action_points: 8
+  action_points: 12
   frozen_turns: 0
 - id: dep_sov_880
   battalion: sov_880
@@ -62,11 +60,9 @@ deployments:
   position:
   - 890500
   - 810220
-  fatigue: 2
-  action_points: 11
+  fatigue: 0
+  action_points: 12
   frozen_turns: 0
-  initial_losses:
-    max_percent: 25
 - id: dep_sov_882
   battalion: sov_882
   side: pact
@@ -74,7 +70,7 @@ deployments:
   - 1085500
   - 823220
   fatigue: 0
-  action_points: 11
+  action_points: 12
   frozen_turns: 0
 - id: dep_sov_881
   battalion: sov_881
@@ -83,7 +79,7 @@ deployments:
   - 890500
   - 888220
   fatigue: 0
-  action_points: 11
+  action_points: 12
   frozen_turns: 0
 - id: dep_sov_888
   battalion: sov_888
@@ -101,7 +97,7 @@ deployments:
   - 838500
   - 979220
   fatigue: 0
-  action_points: 10
+  action_points: 12
   frozen_turns: 0
 - id: dep_sov_1613
   battalion: sov_1613
@@ -128,8 +124,8 @@ deployments:
   - 877500
   - 446220
   fatigue: 0
-  action_points: 10
-  frozen_turns: 2
+  action_points: 12
+  frozen_turns: 0
 - id: dep_sov_simf_guard
   battalion: sov_simf_guard
   side: pact
@@ -137,8 +133,8 @@ deployments:
   - 1228500
   - 615220
   fatigue: 0
-  action_points: 10
-  frozen_turns: 2
+  action_points: 12
+  frozen_turns: 0
 - id: dep_sov_sev_guard_1
   battalion: sov_sev_guard_1
   side: pact
@@ -146,8 +142,8 @@ deployments:
   - 877500.0
   - 927220.0
   fatigue: 0
-  action_points: 10
-  frozen_turns: 2
+  action_points: 12
+  frozen_turns: 0
 - id: dep_sov_sev_guard_2
   battalion: sov_sev_guard_2
   side: pact
@@ -155,8 +151,8 @@ deployments:
   - 916500.0
   - 953220.0
   fatigue: 0
-  action_points: 10
-  frozen_turns: 3
+  action_points: 12
+  frozen_turns: 0
 - id: dep_sov_810_hq
   battalion: sov_810_hq
   side: pact
@@ -183,7 +179,7 @@ deployments:
   - 615220.0
   fatigue: 0
   action_points: 10
-  frozen_turns: 2
+  frozen_turns: 0
 - id: dep_usmc_beachhead_guard
   battalion: usmc_beachhead_guard
   side: nato
@@ -192,4 +188,418 @@ deployments:
   - 784220
   fatigue: 0
   action_points: 12
-  frozen_turns: 5
+  frozen_turns: 0
+- id: dep_usmc_reserve
+  battalion: usmc_reserve
+  side: nato
+  position:
+  - 851500
+  - 745220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_us_6_hq
+  battalion: us_6_hq
+  side: nato
+  position:
+  - 851500
+  - 758220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_usmc_artillery
+  battalion: usmc_artillery
+  side: nato
+  position:
+  - 864500
+  - 732220
+  fatigue: 0
+  action_points: 5
+  frozen_turns: 0
+- id: dep_usmc_engineers
+  battalion: usmc_engineers
+  side: nato
+  position:
+  - 864500
+  - 758220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_usmc_1_8
+  battalion: usmc_1_8
+  side: nato
+  position:
+  - 877500
+  - 745220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_usmc_artillery_2
+  battalion: usmc_artillery_2
+  side: nato
+  position:
+  - 864500
+  - 771220
+  fatigue: 0
+  action_points: 5
+  frozen_turns: 0
+- id: dep_usmc_2_8
+  battalion: usmc_2_8
+  side: nato
+  position:
+  - 877500
+  - 732220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_usmc_3_8
+  battalion: usmc_3_8
+  side: nato
+  position:
+  - 877500
+  - 758220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_us_8_hq
+  battalion: us_8_hq
+  side: nato
+  position:
+  - 877500
+  - 771220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_usmc_engineers_2
+  battalion: usmc_engineers_2
+  side: nato
+  position:
+  - 890500
+  - 745220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_usmc_armor
+  battalion: usmc_armor
+  side: nato
+  position:
+  - 890500
+  - 732220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_usmc_tank_reserve
+  battalion: usmc_tank_reserve
+  side: nato
+  position:
+  - 890500
+  - 758220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_usmc_aa
+  battalion: usmc_aa
+  side: nato
+  position:
+  - 890500
+  - 719220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_usmc_armor_hard_pact
+  battalion: usmc_armor_hard_pact
+  side: nato
+  position:
+  - 903500
+  - 745220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_usmc_tank_reserve_hard_pact
+  battalion: usmc_tank_reserve_hard_pact
+  side: nato
+  position:
+  - 903500
+  - 732220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_usmc_aa_hard_pact
+  battalion: usmc_aa_hard_pact
+  side: nato
+  position:
+  - 903500
+  - 758220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_usmc_aa_hard_nato
+  battalion: usmc_aa_hard_nato
+  side: nato
+  position:
+  - 903500
+  - 719220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_us_2md_hq
+  battalion: us_2md_hq
+  side: nato
+  position:
+  - 903500
+  - 771220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_usmc_supply
+  battalion: usmc_supply
+  side: nato
+  position:
+  - 903500
+  - 706220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_us_m1a1
+  battalion: us_m1a1
+  side: nato
+  position:
+  - 916500
+  - 745220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_us_2md_hq_hard_pact
+  battalion: us_2md_hq_hard_pact
+  side: nato
+  position:
+  - 916500
+  - 732220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_usmc_supply_hard_pact
+  battalion: usmc_supply_hard_pact
+  side: nato
+  position:
+  - 916500
+  - 758220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_us_m1a1_hard_pact
+  battalion: us_m1a1_hard_pact
+  side: nato
+  position:
+  - 916500
+  - 719220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_us_2md_hq_hard_nato
+  battalion: us_2md_hq_hard_nato
+  side: nato
+  position:
+  - 916500
+  - 771220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_usmc_supply_hard_nato
+  battalion: usmc_supply_hard_nato
+  side: nato
+  position:
+  - 916500
+  - 706220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_885
+  battalion: sov_885
+  side: pact
+  position:
+  - 812500
+  - 1005220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_7_naval
+  battalion: sov_7_naval
+  side: pact
+  position:
+  - 799500
+  - 1005220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_7_fleet
+  battalion: sov_7_fleet
+  side: pact
+  position:
+  - 812500
+  - 992220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_7_territorial
+  battalion: sov_7_territorial
+  side: pact
+  position:
+  - 812500
+  - 1018220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_91_1
+  battalion: sov_91_1
+  side: pact
+  position:
+  - 1254500
+  - 615220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_91_2
+  battalion: sov_91_2
+  side: pact
+  position:
+  - 1267500
+  - 602220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_91_tank
+  battalion: sov_91_tank
+  side: pact
+  position:
+  - 1267500
+  - 628220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_157_art1
+  battalion: sov_157_art1
+  side: pact
+  position:
+  - 1280500
+  - 615220
+  fatigue: 0
+  action_points: 5
+  frozen_turns: 0
+- id: dep_sov_520_1
+  battalion: sov_520_1
+  side: pact
+  position:
+  - 1254500
+  - 602220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_520_2
+  battalion: sov_520_2
+  side: pact
+  position:
+  - 1254500
+  - 628220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_520_tank
+  battalion: sov_520_tank
+  side: pact
+  position:
+  - 1280500
+  - 602220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_157_art2
+  battalion: sov_157_art2
+  side: pact
+  position:
+  - 1280500
+  - 628220
+  fatigue: 0
+  action_points: 5
+  frozen_turns: 0
+- id: dep_sov_157_hq
+  battalion: sov_157_hq
+  side: pact
+  position:
+  - 1241500
+  - 615220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_157_rockets
+  battalion: sov_157_rockets
+  side: pact
+  position:
+  - 1267500
+  - 589220
+  fatigue: 0
+  action_points: 5
+  frozen_turns: 0
+- id: dep_sov_157_aa
+  battalion: sov_157_aa
+  side: pact
+  position:
+  - 1267500
+  - 641220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_524
+  battalion: sov_524
+  side: pact
+  position:
+  - 1293500
+  - 615220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_odessa_airassault_1
+  battalion: sov_odessa_airassault_1
+  side: pact
+  position:
+  - 890500
+  - 446220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_odessa_airassault_2
+  battalion: sov_odessa_airassault_2
+  side: pact
+  position:
+  - 890500
+  - 459220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_us_seal_kacha
+  battalion: us_seal_kacha
+  side: nato
+  position:
+  - 851500
+  - 810220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_us_seal_balaklava
+  battalion: us_seal_balaklava
+  side: nato
+  position:
+  - 903500
+  - 1057220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_usmc_supercobra
+  battalion: usmc_supercobra
+  side: nato
+  position:
+  - 929500
+  - 745220
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0

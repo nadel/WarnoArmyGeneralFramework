@@ -87,23 +87,23 @@ orders:
 - unit: dep_sov_saki_guard_v5
   type: hold
   target: saki
-  start_turn: 3
+  start_turn: 1
   route:
   - saki
 - unit: dep_sov_simf_guard
   type: hold
   target: simferopol
-  start_turn: 3
+  start_turn: 1
   route:
   - simferopol
 - unit: dep_sov_sev_guard_1
   type: defend
   target: sevastopol_north
-  start_turn: 3
+  start_turn: 1
 - unit: dep_sov_sev_guard_2
   type: defend
   target: sevastopol_east
-  start_turn: 4
+  start_turn: 1
 - unit: dep_sov_810_hq
   type: support
   target: sevastopol
@@ -124,3 +124,299 @@ orders:
   start_turn: 1
   route:
   - kacha_beach
+- unit: dep_usmc_reserve
+  type: attack
+  target: sevastopol
+  route:
+  - belbek
+  - sevastopol_north
+  - sevastopol
+  start_turn: 1
+- unit: dep_us_6_hq
+  type: support
+  target: kacha_screen
+  start_turn: 1
+- unit: dep_usmc_artillery
+  type: support
+  target: landing_support
+  route:
+  - landing_support
+  start_turn: 1
+- unit: dep_usmc_engineers
+  type: attack
+  target: sevastopol
+  route:
+  - belbek
+  - sevastopol_north
+  - sevastopol
+  start_turn: 1
+- unit: dep_usmc_1_8
+  type: attack
+  target: sevastopol
+  route:
+  - belbek
+  - balaklava
+  - sevastopol
+  start_turn: 1
+- unit: dep_usmc_artillery_2
+  type: support
+  target: landing_support
+  route:
+  - landing_support
+  start_turn: 1
+- unit: dep_usmc_2_8
+  type: attack
+  target: sevastopol
+  route:
+  - belbek
+  - sevastopol_north
+  - sevastopol
+  start_turn: 1
+- unit: dep_usmc_3_8
+  type: attack
+  target: bakhchysarai
+  route:
+  - belbek
+  - bakhchysarai
+  start_turn: 1
+- unit: dep_us_8_hq
+  type: support
+  target: kacha_screen
+  start_turn: 1
+- unit: dep_usmc_engineers_2
+  type: attack
+  target: sevastopol
+  route:
+  - belbek
+  - sevastopol_north
+  - sevastopol
+  start_turn: 1
+- unit: dep_usmc_armor
+  type: attack
+  target: sevastopol
+  route:
+  - belbek
+  - sevastopol_north
+  - sevastopol
+  start_turn: 1
+- unit: dep_usmc_tank_reserve
+  type: attack
+  target: sevastopol
+  route:
+  - belbek
+  - sevastopol_north
+  - sevastopol
+  start_turn: 1
+- unit: dep_usmc_aa
+  type: move_to
+  target: kacha_crossroads
+  route:
+  - kacha_crossroads
+  start_turn: 1
+- unit: dep_usmc_armor_hard_pact
+  type: attack
+  target: sevastopol
+  route:
+  - belbek
+  - sevastopol_north
+  - sevastopol
+  start_turn: 1
+- unit: dep_usmc_tank_reserve_hard_pact
+  type: attack
+  target: sevastopol
+  route:
+  - belbek
+  - sevastopol_north
+  - sevastopol
+  start_turn: 1
+- unit: dep_usmc_aa_hard_pact
+  type: move_to
+  target: kacha_crossroads
+  route:
+  - kacha_crossroads
+  start_turn: 1
+- unit: dep_usmc_aa_hard_nato
+  type: move_to
+  target: kacha_crossroads
+  route:
+  - kacha_crossroads
+  start_turn: 1
+- unit: dep_us_2md_hq
+  type: support
+  target: kacha_screen
+  start_turn: 1
+- unit: dep_usmc_supply
+  type: support
+  target: kacha_screen
+  start_turn: 1
+- unit: dep_us_m1a1
+  type: attack
+  target: sevastopol
+  route:
+  - belbek
+  - sevastopol_north
+  - sevastopol
+  start_turn: 1
+- unit: dep_us_2md_hq_hard_pact
+  type: support
+  target: kacha_screen
+  start_turn: 1
+- unit: dep_usmc_supply_hard_pact
+  type: support
+  target: kacha_screen
+  start_turn: 1
+- unit: dep_us_m1a1_hard_pact
+  type: attack
+  target: sevastopol
+  route:
+  - belbek
+  - sevastopol_north
+  - sevastopol
+  start_turn: 1
+- unit: dep_us_2md_hq_hard_nato
+  type: support
+  target: kacha_screen
+  start_turn: 1
+- unit: dep_usmc_supply_hard_nato
+  type: support
+  target: kacha_screen
+  start_turn: 1
+- unit: dep_sov_885
+  type: hold
+  target: sevastopol
+  route:
+  - sevastopol
+  start_turn: 1
+- unit: dep_sov_7_naval
+  type: hold
+  target: sevastopol
+  route:
+  - sevastopol
+  start_turn: 1
+- unit: dep_sov_7_fleet
+  type: defend
+  target: balaklava
+  route:
+  - balaklava
+  start_turn: 1
+- unit: dep_sov_7_territorial
+  type: defend
+  target: balaklava
+  route:
+  - balaklava
+  start_turn: 1
+- unit: dep_sov_91_1
+  type: counterattack
+  target: sevastopol_north
+  route:
+  - bakhchysarai
+  - inkerman
+  - sevastopol_north
+  start_turn: 1
+- unit: dep_sov_91_2
+  type: counterattack
+  target: sevastopol_north
+  route:
+  - bakhchysarai
+  - inkerman
+  - sevastopol_north
+  start_turn: 1
+- unit: dep_sov_91_tank
+  type: counterattack
+  target: sevastopol_north
+  route:
+  - bakhchysarai
+  - inkerman
+  - sevastopol_north
+  start_turn: 1
+- unit: dep_sov_157_art1
+  type: support
+  target: simferopol
+  start_turn: 1
+- unit: dep_sov_520_1
+  type: counterattack
+  target: sevastopol_north
+  route:
+  - bakhchysarai
+  - inkerman
+  - sevastopol_north
+  start_turn: 1
+- unit: dep_sov_520_2
+  type: counterattack
+  target: sevastopol_north
+  route:
+  - bakhchysarai
+  - inkerman
+  - sevastopol_north
+  start_turn: 1
+- unit: dep_sov_520_tank
+  type: counterattack
+  target: sevastopol_north
+  route:
+  - bakhchysarai
+  - inkerman
+  - sevastopol_north
+  start_turn: 1
+- unit: dep_sov_157_art2
+  type: support
+  target: bakhchysarai
+  start_turn: 1
+- unit: dep_sov_157_hq
+  type: support
+  target: bakh_screen
+  start_turn: 1
+- unit: dep_sov_157_rockets
+  type: support
+  target: simferopol
+  route:
+  - simferopol
+  start_turn: 1
+- unit: dep_sov_157_aa
+  type: support
+  target: bakh_screen
+  start_turn: 1
+- unit: dep_sov_524
+  type: counterattack
+  target: sevastopol_north
+  route:
+  - bakhchysarai
+  - inkerman
+  - sevastopol_north
+  start_turn: 1
+- unit: dep_sov_odessa_airassault_1
+  type: attack
+  target: kacha_beach
+  route:
+  - kacha_crossroads
+  - kacha_beach
+  start_turn: 1
+- unit: dep_sov_odessa_airassault_2
+  type: attack
+  target: kacha_beach
+  route:
+  - kacha_crossroads
+  - kacha_beach
+  start_turn: 1
+- unit: dep_us_seal_kacha
+  type: attack
+  target: sevastopol
+  route:
+  - belbek
+  - inkerman
+  - sevastopol
+  start_turn: 1
+- unit: dep_us_seal_balaklava
+  type: attack
+  target: sevastopol
+  route:
+  - balaklava
+  - sevastopol
+  start_turn: 1
+- unit: dep_usmc_supercobra
+  type: attack
+  target: sevastopol
+  route:
+  - belbek
+  - inkerman
+  - sevastopol
+  start_turn: 1
