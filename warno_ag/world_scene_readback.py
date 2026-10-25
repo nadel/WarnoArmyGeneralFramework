@@ -103,7 +103,7 @@ def read_point_lbh(raw):
             if not all(math.isfinite(value) for value in position + [scale, rotation]):
                 raise ValueError('Nonfinite point-scene LBH transform')
             if grouped:
-                for point in groups[symbol]:
+                for point in groups[symbol]: # type: ignore
                     points.append({**point, 'native_position': [
                         a + b for a, b in zip(position, point['native_position'])]})
             else:
