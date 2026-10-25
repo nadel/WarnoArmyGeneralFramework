@@ -48,10 +48,24 @@ Main outputs:
 | `heightmap/heightmap.png` | 16-bit game-oriented height raster |
 | `surface/surface.png` | RGB map texture |
 | `surface/strategic-grid-cells.json` | Preliminary whole-rectangle terrain classification; measured 1,500 m grid for `geodata-import-corners`, 101×101 for `geodata-import` |
+| `grid_coordinates.json` | Decimal WGS84 latitude/longitude at each terrain cell's centre, indexed by row and column |
 | `osm/source.gpkg` | Downloaded vector features |
 | `dem/dem-source.tif` | Joined elevation source |
 | `surface/tile-mosaic.png` | Rendered map preview/mosaic |
 | `geodata.json` and component reports | Actual paths, bounds, source hashes and attribution |
+
+Both import commands write `grid_coordinates.json` in the output directory and record its relative path in `geodata.json.grid_coordinates`. It uses the actual grid dimensions and geographic bounds, including trimming for the corner command. Read `cells[row][column]` to retrieve an object with numeric `latitude` and `longitude` fields in decimal degrees:
+
+```python
+import json
+from pathlib import Path
+
+grid = json.loads(Path('artifacts/my-subregion/grid_coordinates.json').read_text(encoding='utf-8'))
+centre = grid['cells'][row][column]  # Supply zero-based row and column indices.
+latitude, longitude = centre['latitude'], centre['longitude']
+```
+
+Row 0 is the northernmost row, column 0 is the westernmost column, and coordinates refer to cell centres. Southern latitudes and western longitudes are negative. The file also contains `crs`, `bounds_wgs84`, `dimensions`, `raster_origin` and `index_base` metadata.
 
 ## Basic procedure: use the images in your campaign
 

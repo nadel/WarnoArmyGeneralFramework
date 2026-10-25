@@ -74,8 +74,10 @@ class GeodataImportTests(unittest.TestCase):
     def test_metric_pipeline_uses_trimmed_bounds_for_every_asset_and_reports_grid(self):
         self._check_pipeline(cell_size_m=1500)
 
-    def _check_pipeline(self, cell_size_m=None):
-        requested_bounds = (32, 44, 34, 45)
+    def test_single_cell_coordinates_keep_south_and_west_signs(self):
+        self._check_pipeline(cell_size_m=1500, requested_bounds=(-.014, -.014, 0, 0))
+
+    def _check_pipeline(self, cell_size_m=None, requested_bounds=(32, 44, 34, 45)):
         seen_bounds = []
         render_options = {}
 
@@ -108,6 +110,8 @@ class GeodataImportTests(unittest.TestCase):
             render_options.update(options)
             return output_report(destination, 'osm-tiles.json',
                                  {'source': 'staging', 'dem': 'staging', 'tile_count': 1,
+                                  'grid_dimensions': dict(zip(('width', 'height'),
+                                                             options.get('grid_dimensions', (101, 101)))),
                                   'raster_origin': 'northwest'},
                                  ['surface.png', 'strategic-grid-cells.json'])
 
@@ -130,6 +134,27 @@ class GeodataImportTests(unittest.TestCase):
         self.assertEqual(updates[-1][0], 100)
         self.assertEqual(json.loads((destination / 'geodata.json').read_text(encoding='utf-8')), report)
         self.assertEqual(seen_bounds, [tuple(report['bounds_wgs84'])] * 4)
+        self.assertEqual(report['grid_coordinates'], 'grid_coordinates.json')
+        coordinates = json.loads((destination / report['grid_coordinates']).read_text(encoding='utf-8'))
+        self.assertEqual(coordinates['format'], 'agf-grid-coordinates/v1')
+        self.assertEqual(coordinates['crs'], 'EPSG:4326')
+        self.assertEqual(coordinates['raster_origin'], 'northwest')
+        self.assertEqual(coordinates['index_base'], 0)
+        self.assertEqual(coordinates['bounds_wgs84'], report['bounds_wgs84'])
+        self.assertEqual(coordinates['dimensions'], report['render']['grid_dimensions'])
+        width, height = coordinates['dimensions']['width'], coordinates['dimensions']['height']
+        self.assertEqual(len(coordinates['cells']), height)
+        self.assertTrue(all(len(row) == width for row in coordinates['cells']))
+        # Read each exported row/column through the renderer's geographic
+        # transform, checking that centres (rather than corners) match it.
+        from rasterio.transform import from_bounds, xy
+        transform = from_bounds(*report['bounds_wgs84'], width, height)
+        for row in range(height):
+            for column in range(width):
+                longitude, latitude = xy(transform, row, column, offset='center')
+                centre = coordinates['cells'][row][column]
+                self.assertAlmostEqual(centre['latitude'], latitude, places=12)
+                self.assertAlmostEqual(centre['longitude'], longitude, places=12)
         if cell_size_m is not None:
             grid = fit_grid_to_bounds(requested_bounds, cell_size_m)
             self.assertEqual(report['strategic_grid'], grid)

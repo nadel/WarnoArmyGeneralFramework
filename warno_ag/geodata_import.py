@@ -95,6 +95,23 @@ def fit_grid_to_bounds(bounds_wgs84, cell_size_m=1500):
     }
 
 
+def _grid_coordinates(bounds, dimensions):
+    west, south, east, north = bounds
+    width, height = dimensions['width'], dimensions['height']
+    cell_width, cell_height = (east - west) / width, (north - south) / height
+    return {
+        'format': 'agf-grid-coordinates/v1',
+        'crs': 'EPSG:4326',
+        'bounds_wgs84': list(bounds),
+        'dimensions': dimensions,
+        'raster_origin': 'northwest',
+        'index_base': 0,
+        'cells': [[{'latitude': north - (row + 0.5) * cell_height,
+                    'longitude': west + (column + 0.5) * cell_width}
+                   for column in range(width)] for row in range(height)],
+    }
+
+
 def import_geographic_map(bounds_wgs84, destination, cache, *, resolution=2048,
                           surface_size=4096, elevation_ceiling_m=1600, zoom=12,
                           progress=None, cell_size_m=None):
@@ -153,6 +170,9 @@ def import_geographic_map(bounds_wgs84, destination, cache, *, resolution=2048,
                                    'dem': '../dem/dem-source.tif'})
         if cropped.get('raster_origin') != 'northwest' or rendered.get('raster_origin') != 'northwest':
             raise ValueError('Geographic import requires aligned north-up height and surface rasters')
+        coordinates = _grid_coordinates(bounds, rendered['grid_dimensions'])
+        (stage / 'grid_coordinates.json').write_text(
+            json.dumps(coordinates, indent=2, allow_nan=False) + '\n', encoding='utf-8')
         report = {
             'format': 'agf-geographic-map-import/v1',
             'raster_origin': 'northwest',
@@ -160,6 +180,7 @@ def import_geographic_map(bounds_wgs84, destination, cache, *, resolution=2048,
             'preview': 'dem-preview/preview.png',
             'surface': 'surface/surface.png',
             'strategic_grid_cells': 'surface/strategic-grid-cells.json',
+            'grid_coordinates': 'grid_coordinates.json',
             'dem_source_sha256': cropped['source_sha256'],
             'dem': dem, 'osm': osm, 'render': rendered,
             'attribution': ['Contains modified Copernicus DEM data (2021)',
