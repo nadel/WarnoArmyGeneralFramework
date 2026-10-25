@@ -18,6 +18,12 @@ from warno_ag.osm_tiles import render_osm_tiles
 
 class GeographicOrientationTests(unittest.TestCase):
     def test_surface_height_and_movement_cells_share_four_geographic_quadrants(self):
+        self._check_quadrants()
+
+    def test_rectangular_grid_preserves_landmarks_and_row_column_order(self):
+        self._check_quadrants((7, 5))
+
+    def _check_quadrants(self, grid_dimensions=None):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             bounds = [33, 44, 33.4, 44.4]
@@ -47,16 +53,21 @@ class GeographicOrientationTests(unittest.TestCase):
                 feature(box(33, 44, 33.2, 44.2), 'residential')
             db.close()
             crop = crop_geotiff(dem, bounds, 128, root / 'height', elevation_ceiling_m=200)
+            grid_options = {'grid_dimensions': grid_dimensions} if grid_dimensions else {}
             render = render_osm_tiles(gpkg, dem, bounds, root / 'surface',
-                                      zoom=8, surface_size=512, render_labels=False)
+                                      zoom=8, surface_size=512, render_labels=False, **grid_options)
+            grid_width, grid_height = grid_dimensions or (101, 101)
+            self.assertEqual(render['grid_dimensions'], {'width': grid_width, 'height': grid_height})
             self.assertEqual(crop['raster_origin'], 'northwest')
             self.assertEqual(render['raster_origin'], 'northwest')
             cells = {(c['row'], c['column']): c['terrain'] for c in
                      json.loads((root / 'surface/strategic-grid-cells.json').read_text())}
-            for row, column, expected in [(25, 25, 'StrategicWater'),
-                                          (25, 75, 'StrategicForest'),
-                                          (75, 25, 'StrategicUrban'),
-                                          (75, 75, 'StrategicPlain')]:
+            self.assertEqual(set(cells), {(row, column) for row in range(grid_height)
+                                         for column in range(grid_width)})
+            for row, column, expected in [(grid_height // 4, grid_width // 4, 'StrategicWater'),
+                                          (grid_height // 4, 3 * grid_width // 4, 'StrategicForest'),
+                                          (3 * grid_height // 4, grid_width // 4, 'StrategicUrban'),
+                                          (3 * grid_height // 4, 3 * grid_width // 4, 'StrategicPlain')]:
                 with self.subTest(row=row, column=column):
                     self.assertEqual(cells[row, column], expected)
             with Image.open(root / 'height/heightmap.png') as image:

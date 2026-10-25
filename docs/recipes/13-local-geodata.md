@@ -81,7 +81,9 @@ Contrast is multiplied by 1.12 and brightness by 0.84 for strategic lighting. Th
 
 ## Preliminary terrain classification
 
-The renderer produces a **101×101** whole-rectangle classification from averaged masks:
+The renderer produces a whole-rectangle classification from averaged masks. Its default is **101×101**. `geodata-import-corners` trims the requested rectangle to whole **1,500 m** cells and supplies the calculated column/row counts instead. Read `grid_dimensions` in `osm-tiles.json` or `render.grid_dimensions` in `geodata.json`; the corner import also records the measurement and trimming details in `geodata.json.strategic_grid`. For direct Python calls, pass `grid_dimensions=(columns, rows)` to `render_osm_tiles`; each dimension must be an integer from 1 to 8192.
+
+Terrain classification thresholds are:
 
 | Priority | Test | Terrain |
 | --- | --- | --- |
@@ -109,11 +111,13 @@ source = Path('campaigns/my-campaign')
 cells_file = Path('artifacts/my-geodata-01/surface/strategic-grid-cells.json')
 bounds = [0, 0, 1310720, 1310720]
 cells = json.loads(cells_file.read_text(encoding='utf-8'))
+report = json.loads((cells_file.parents[1] / 'geodata.json').read_text(encoding='utf-8'))
+dimensions = report['render'].get('grid_dimensions', {'width': 101, 'height': 101})
 
 map_file = source / 'map.yaml'
 map_data = yaml.safe_load(map_file.read_text(encoding='utf-8'))
 map_data['strategic_grid'] = {
-    'dimensions': {'width': 101, 'height': 101},
+    'dimensions': dimensions,
     'bounds': bounds, 'default_terrain': 'StrategicPlain', 'cells': cells,
 }
 profile_file = source / 'profile.yaml'
@@ -121,14 +125,14 @@ profile = yaml.safe_load(profile_file.read_text(encoding='utf-8'))
 profile['bounds'] = bounds
 profile['strategic_map'].update(
     bounds=bounds, playable_bounds=bounds,
-    dimensions={'width': 101, 'height': 101},
+    dimensions=dimensions,
 )
 for path, data in [(map_file, map_data), (profile_file, profile)]:
     path.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding='utf-8')
 '@ | ./.venv/Scripts/python.exe -B -
 ```
 
-This applies only when `world.bounds` is the same 2×2 extent, render_cases is 2×2, and you intend the full region to be playable. It does not move old entities or scene objects and does not add roads. Change matching map names before rebuilding a modified world.
+This applies only when `world.bounds` is the same 2×2 extent, render_cases is 2×2, and you intend the full region to be playable. The rectangle is stretched to those retained world bounds; this prototype does not preserve the corner import's 1,500 m geographic cell scale in native movement. Preserving that scale also requires matching native world/playable geometry. It does not move old entities or scene objects and does not add roads. Change matching map names before rebuilding a modified world.
 
 For a smaller playable region or another world size, do not reuse these constants blindly. Derive cell bounds/dimensions for that region and select/resample the original classification accordingly. The native movement step stays 13000; image resolution stays independent. The public interface has no general command for every possible crop/resample of this cells JSON.
 

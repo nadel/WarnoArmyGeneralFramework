@@ -158,12 +158,16 @@ def _world_copy(source, src_transform, src_shape, bounds, destination_size):
 
 
 def render_osm_tiles(geopackage, geotiff, bounds_wgs84, destination, *, zoom=12,
-                     surface_size=4096, render_labels=False):
+                     surface_size=4096, render_labels=False, grid_dimensions=(101, 101)):
     """Render an OSM web-tile mosaic and an aligned authored map surface."""
     geopackage, geotiff, destination = map(lambda value: Path(value).resolve(),
                                            (geopackage, geotiff, destination))
     if destination.exists():
         raise FileExistsError(destination)
+    if (not isinstance(grid_dimensions, (tuple, list)) or len(grid_dimensions) != 2
+            or any(type(value) is not int or not 1 <= value <= 8192 for value in grid_dimensions)):
+        raise ValueError('Terrain grid dimensions must be 1..8192 cells per axis')
+    grid_width, grid_height = grid_dimensions
     if (not geopackage.is_file() or not geotiff.is_file()
             or type(zoom) is not int or not 8 <= zoom <= 13
             or type(surface_size) is not int or not 512 <= surface_size <= 8192):
@@ -272,20 +276,20 @@ def render_osm_tiles(geopackage, geotiff, bounds_wgs84, destination, *, zoom=12,
                                            (west, south, east, north), surface_size))
         image.save(staged / 'surface.png')
         # Semantic masks use the same geo transform, so map cells and art agree.
-        target_transform = from_bounds(west, south, east, north, 101, 101)
+        target_transform = from_bounds(west, south, east, north, grid_width, grid_height)
         masks = {}
         for key, pixels in [('water', (dem <= 0.7).astype('float32')),
                             ('forest', np.asarray(forest).astype('float32') / 255),
                             ('urban', np.asarray(urban).astype('float32') / 255)]:
-            cells = np.zeros((101, 101), dtype='float32')
+            cells = np.zeros((grid_height, grid_width), dtype='float32')
             reproject(pixels, cells, src_transform=transform, src_crs='EPSG:3857',
                       dst_transform=target_transform, dst_crs='EPSG:4326',
                       resampling=Resampling.average)
             masks[key] = cells
         terrain = []
         counts_by_terrain = {}
-        for row in range(101):
-            for column in range(101):
+        for row in range(grid_height):
+            for column in range(grid_width):
                 kind = ('StrategicWater' if masks['water'][row, column] >= 0.60
                         else 'StrategicUrban' if masks['urban'][row, column] >= 0.36
                         else 'StrategicSemiUrban' if masks['urban'][row, column] >= 0.11
@@ -302,6 +306,7 @@ def render_osm_tiles(geopackage, geotiff, bounds_wgs84, destination, *, zoom=12,
                   'tile_count': (right_tile - left_tile) * (bottom_tile - top_tile),
                   'surface_size': [surface_size, surface_size],
                   'raster_origin': 'northwest',
+                  'grid_dimensions': {'width': grid_width, 'height': grid_height},
                   'labels_rendered': render_labels,
                   'source_attribution': 'Map data © OpenStreetMap contributors (ODbL)',
                   'feature_counts': counts, 'terrain_cells': counts_by_terrain,

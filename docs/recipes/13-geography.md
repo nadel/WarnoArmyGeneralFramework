@@ -33,6 +33,10 @@ destination:           artifacts/my-subregion
 --zoom:                12
 ```
 
+The corner command measures the requested rectangle in a local equidistant cylindrical projection, using its centre latitude as the horizontal reference. It rounds width and height **down to whole multiples of 1,500 m**. The northwest corner stays fixed; unused strips smaller than one cell are removed from the **east and south**. Both axes must fit at least one cell. For example, a measured area of 157.2 km × 108.7 km becomes 156 km × 108 km, with **104 columns × 72 rows**.
+
+The heightmap, surface and terrain cells all use the adjusted rectangle. `geodata.json.bounds_wgs84` records the adjusted bounds; `geodata.json.strategic_grid` records the original bounds, original and adjusted metre extents, removed strips, cell size, dimensions and measurement projection. The surface report also records `grid_dimensions`. Cells are zero-indexed, with row 0 at the north and column 0 at the west. The 1,500 m size is measured in this projection; ground distances vary slightly across the area. Campaign world/profile geometry still controls how the imported rectangle maps to native game units.
+
 The same importer performs the downloads and rendering, produces the same reports, and requires a new output directory. Coordinate format and rectangle bounds are validated before downloads. The rectangle must have nonzero width and height, span no more than **3° on either axis**, and stay within the coordinate limits below. For example, pairing the first corner above with `N 42°00.991’, E 042°45.879’` is rejected because the longitude span is approximately **3.640483°**. Use `geodata-import` when you need to choose different settings.
 
 The command downloads selected Copernicus elevation tiles and a Geofabrik OSM extract, then renders source assets locally. It does not install or create a complete campaign. Geographic generation needs the framework environment and network access; baking the result into a campaign also needs WARNO's supplied tools.
@@ -43,7 +47,7 @@ Main outputs:
 | --- | --- |
 | `heightmap/heightmap.png` | 16-bit game-oriented height raster |
 | `surface/surface.png` | RGB map texture |
-| `surface/strategic-grid-cells.json` | Preliminary 101×101 whole-rectangle terrain classification |
+| `surface/strategic-grid-cells.json` | Preliminary whole-rectangle terrain classification; measured 1,500 m grid for `geodata-import-corners`, 101×101 for `geodata-import` |
 | `osm/source.gpkg` | Downloaded vector features |
 | `dem/dem-source.tif` | Joined elevation source |
 | `surface/tile-mosaic.png` | Rendered map preview/mosaic |
@@ -147,7 +151,7 @@ With cells omitted this creates a uniform logical grid. This is a structural exa
 
 Supported terrain: `StrategicPlain`, `StrategicForest`, `StrategicSemiUrban`, `StrategicUrban`, `StrategicWater`. A complete cell entry can add `road: true`, except on blocking water. There is no public `StrategicMountain` or arbitrary per-edge road-cost field. Relief is a separate visible product.
 
-Native AP raster size follows full map extent and the fixed 13000-unit step. Authored logical cells are projected onto it. Import JSON is a 101×101 full-rectangle preliminary grid; it cannot be pasted unchanged into a 48×55 playable grid. Select/resample the intended region and renumber rows/columns, or deliberately adopt a whole-map grid and matching profile/playable geometry. [A copyable whole-map import procedure](13-local-geodata.md#use-the-generated-whole-map-cells) is provided for that case.
+Native AP raster size follows full map extent and the fixed 13000-unit step. Authored logical cells are projected onto it. `geodata-import` JSON is a 101×101 full-rectangle preliminary grid; `geodata-import-corners` instead calculates dimensions from its trimmed 1,500 m grid. Read the reported dimensions; neither grid can be pasted unchanged into an arbitrarily sized playable grid. Select/resample the intended region and renumber rows/columns, or deliberately adopt a whole-map grid and matching profile/playable geometry. [A copyable whole-map import procedure](13-local-geodata.md#use-the-generated-whole-map-cells) is provided for that case.
 
 ## Place buildings and trees
 

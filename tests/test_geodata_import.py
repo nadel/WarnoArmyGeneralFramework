@@ -10,7 +10,7 @@ from unittest.mock import patch
 from shapely.geometry import box, mapping
 
 from warno_ag.geodata_download import _bounds, _download, _geofabrik_region
-from warno_ag.geodata_import import import_geographic_map
+from warno_ag.geodata_import import fit_grid_to_bounds, import_geographic_map
 
 
 class _Response:
@@ -69,7 +69,18 @@ class GeodataImportTests(unittest.TestCase):
             _download(session, url, target, 100)
 
     def test_pipeline_reports_aligned_outputs_and_keeps_source_receipts(self):
+        self._check_pipeline()
+
+    def test_metric_pipeline_uses_trimmed_bounds_for_every_asset_and_reports_grid(self):
+        self._check_pipeline(cell_size_m=1500)
+
+    def _check_pipeline(self, cell_size_m=None):
+        requested_bounds = (32, 44, 34, 45)
+        seen_bounds = []
+        render_options = {}
+
         def downloaded(bounds, destination, _cache, **_):
+            seen_bounds.append(tuple(bounds))
             destination.mkdir()
             (destination / ('dem-source.tif' if destination.name == 'dem' else 'source.gpkg')).write_bytes(b'raw')
             return {'requested_bounds_wgs84': list(bounds)}
@@ -82,6 +93,7 @@ class GeodataImportTests(unittest.TestCase):
             return report
 
         def cropped(_source, bounds, _resolution, destination, **_):
+            seen_bounds.append(tuple(bounds))
             return output_report(destination, 'crop.json',
                                  {'source': 'staging', 'source_sha256': 'a' * 64,
                                   'raster_origin': 'northwest'},
@@ -91,7 +103,9 @@ class GeodataImportTests(unittest.TestCase):
             return output_report(destination, 'geotiff.json', {'source': 'staging'},
                                  ['preview.png'])
 
-        def rendered(_gpkg, _dem, _bounds, destination, **_):
+        def rendered(_gpkg, _dem, bounds, destination, **options):
+            seen_bounds.append(tuple(bounds))
+            render_options.update(options)
             return output_report(destination, 'osm-tiles.json',
                                  {'source': 'staging', 'dem': 'staging', 'tile_count': 1,
                                   'raster_origin': 'northwest'},
@@ -103,8 +117,9 @@ class GeodataImportTests(unittest.TestCase):
              patch('warno_ag.geodata_import.inspect_geotiff', inspected), \
              patch('warno_ag.geodata_import.render_osm_tiles', rendered):
             updates = []
-            report = import_geographic_map((32, 44, 34, 45), self.root / 'result',
-                                           self.root / 'cache', progress=lambda *p: updates.append(p))
+            report = import_geographic_map(requested_bounds, self.root / 'result',
+                                           self.root / 'cache', progress=lambda *p: updates.append(p),
+                                           cell_size_m=cell_size_m)
         destination = self.root / 'result'
         self.assertEqual(report['surface'], 'surface/surface.png')
         self.assertEqual(report['raster_origin'], 'northwest')
@@ -113,9 +128,20 @@ class GeodataImportTests(unittest.TestCase):
         self.assertEqual(json.loads((destination / 'heightmap/crop.json').read_text())['source'],
                          '../dem/dem-source.tif')
         self.assertEqual(updates[-1][0], 100)
-        self.assertTrue((destination / 'geodata.json').is_file())
+        self.assertEqual(json.loads((destination / 'geodata.json').read_text(encoding='utf-8')), report)
+        self.assertEqual(seen_bounds, [tuple(report['bounds_wgs84'])] * 4)
+        if cell_size_m is not None:
+            grid = fit_grid_to_bounds(requested_bounds, cell_size_m)
+            self.assertEqual(report['strategic_grid'], grid)
+            self.assertEqual(report['bounds_wgs84'], grid['bounds_wgs84'])
+            self.assertEqual(render_options['grid_dimensions'],
+                             (grid['dimensions']['width'], grid['dimensions']['height']))
+        else:
+            self.assertEqual(report['bounds_wgs84'], list(requested_bounds))
+            self.assertNotIn('strategic_grid', report)
+            self.assertNotIn('grid_dimensions', render_options)
         with self.assertRaises(FileExistsError):
-            import_geographic_map((32, 44, 34, 45), destination, self.root / 'cache')
+            import_geographic_map(requested_bounds, destination, self.root / 'cache', cell_size_m=cell_size_m)
 
 
 if __name__ == '__main__':

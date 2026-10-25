@@ -131,7 +131,7 @@ def main():
     geodata.add_argument('--zoom', type=int, default=12)
     geodata_corners = sub.add_parser(
         'geodata-import-corners',
-        help='Import two pasted degrees/decimal-minutes corners using recommended settings')
+        help='Trim two pasted degrees/decimal-minutes corners to whole 1500 m cells and import')
     geodata_corners.add_argument(
         'subregion_name', help='New folder under artifacts; letters, digits, underscores and hyphens')
     geodata_corners.add_argument('corner_a', help='Quoted latitude/longitude pair, e.g. N 43°42.257’, E 039°07.450’')
@@ -377,6 +377,7 @@ def main():
         return 0
     if args.command in ('geodata-import', 'geodata-import-corners'):
         from .geodata_import import bounds_from_corners, import_geographic_map, cli_progress
+        grid_options = {}
         if args.command == 'geodata-import-corners':
             if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', args.subregion_name):
                 parser.error('subregion_name must start with a letter or digit and contain only '
@@ -386,14 +387,21 @@ def main():
             except ValueError as error:
                 parser.error(str(error))
             destination = Path('artifacts') / args.subregion_name
+            grid_options['cell_size_m'] = 1500
         else:
             bounds = [args.west, args.south, args.east, args.north]
             destination = args.destination
-        print(json.dumps(import_geographic_map(
-            bounds, destination, args.cache,
-            resolution=args.resolution, surface_size=args.surface_size,
-            elevation_ceiling_m=args.elevation_ceiling_m,
-            zoom=args.zoom, progress=cli_progress), ensure_ascii=False, indent=2))
+        try:
+            report = import_geographic_map(
+                bounds, destination, args.cache,
+                resolution=args.resolution, surface_size=args.surface_size,
+                elevation_ceiling_m=args.elevation_ceiling_m,
+                zoom=args.zoom, progress=cli_progress, **grid_options)
+        except ValueError as error:
+            if args.command == 'geodata-import-corners':
+                parser.error(str(error))
+            raise
+        print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
     if args.command == 'editor-pack-options':
         from .strategic_pack_options import strategic_pack_options
