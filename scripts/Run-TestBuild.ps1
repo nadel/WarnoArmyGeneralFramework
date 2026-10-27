@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Build a campaign, then prompt before uninstalling and installing it.
+Build a campaign and its pawn reference, then prompt before installing it.
 .EXAMPLE
 .\scripts\Run-TestBuild.ps1 .\campaigns\dcs_template\ artifacts/dcs-abkhazia-manual-4
 
@@ -42,6 +42,12 @@ try {
     if ($LASTEXITCODE -ne 0) {
         throw "Campaign build failed with exit code $LASTEXITCODE."
     }
+
+    & $python -B scripts/export_campaign_pawn_reference.py $outputPath
+    if ($LASTEXITCODE -ne 0) {
+        throw "Campaign pawn reference export failed with exit code $LASTEXITCODE."
+    }
+    Write-Host "Pawn reference: $(Join-Path $outputPath 'campaign_pawn_reference.json')"
 
     Read-Host 'Ctrl+c to abort install, otherwise, ensure warno is closed and press enter' | Out-Null
 

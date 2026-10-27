@@ -1,0 +1,211 @@
+"""Build-specific pawn joins and publication, without running WARNO or ModGen."""
+import copy
+import json
+from pathlib import Path
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+import uuid
+
+from scripts import export_campaign_pawn_reference as exporter
+from warno_ag.full_campaign import _pack_trad
+from warno_ag.label_tokens import label_token_key
+
+
+UNIT = str(uuid.UUID(int=1))
+TRANSPORT = str(uuid.UUID(int=2))
+PAWN = str(uuid.UUID(int=3))
+AIRFIELD = str(uuid.UUID(int=4))
+DIVISION = str(uuid.UUID(int=5))
+
+
+def obj(**values):
+    return {'properties': [{'property_name': key, 'value': value} for key, value in values.items()]}
+
+
+def value(text):
+    return {'value': text}
+
+
+def refs(*indices):
+    return {'items': [{'type': 'obj_ref', 'object_id': index} for index in indices]}
+
+
+class CampaignPawnReferenceTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.build = self.root / 'build output'
+        self.workspace = self.root / 'compiler workspace'
+        self.workspace.mkdir()
+        self.config = self.build / 'build/package/compiled/campaign.compiled.json'
+        self.candidate = self.build / 'build/package/candidate'
+        self.compiled = {
+            'campaign': {'id': 'test_campaign', 'title': {'en': 'Test campaign'}},
+            'battalions': [{'id': 'battalion', 'side': 'pact', 'unit_export': 'Pawn',
+                'definition': {'strategic': {'type': 'armor'}},
+                'oob': {'localized_name': {'en': 'Built battalion'}, 'country': 'SOV',
+                        'deck_export': 'Deck', 'deck_id': 'built-deck'}}],
+            'aviation': {'airfields': [{'id': 'airfield', 'side': 'nato', 'country': 'US',
+                                       'name': {'en': 'Built airfield'}, 'unit_export': 'Airfield'}]}}
+        self.config.parent.mkdir(parents=True)
+        exporter.write_json(self.config, self.compiled)
+        deck_module = obj(DeckIdentifier=value('built-deck'))
+        deck_module['class'] = 'TDeckModuleDescriptor'
+        self.graphs = {
+            'Pawn': {'exports': {'0': 'GFX/Pawn', '1': 'GFX/Airfield'}, 'objects': [
+                obj(DescriptorId={'value_hex': uuid.UUID(PAWN).hex}, ModulesDescriptors=refs(2)),
+                obj(DescriptorId={'value_hex': uuid.UUID(AIRFIELD).hex}, ModulesDescriptors=refs()),
+                deck_module]},
+            'Deck': {'exports': {'0': 'GFX/Deck'}, 'objects': [
+                obj(DeckIdentifier=value('built-deck'), DeckDivision=value('GFX/Division'),
+                    DeckPackList=refs(1, 2), DeckCombatGroupList=refs(3)),
+                obj(UnitDescriptor=value('GFX/Unit'), TransporterDescriptor=value('GFX/Transport'),
+                    Number=value(3)),
+                obj(UnitDescriptor=value('GFX/Unit'), Number=value(1)),
+                obj(SmartGroupList=refs(4)),
+                obj(PackIndexUnitNumberList={'items': [
+                    {'key': value(0), 'value': value(1)}, {'key': value(1), 'value': value(1)}]})]},
+            'Division': {'exports': {'0': 'GFX/Division'}, 'objects': [
+                obj(DescriptorId={'value_hex': uuid.UUID(DIVISION).hex})]}}
+        for name in self.graphs:
+            path = self.candidate / ('Gen/NDF/GFX/' + name + '.ndfbin')
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(name.encode())
+        scenario = self.candidate / 'Scenarios/CampagneStrat_Test_Definition.dat'
+        scenario.parent.mkdir()
+        scenario.write_bytes(b'built scenario')
+        for member, descriptor, guid in zip(exporter.EQUIPMENT_MEMBERS,
+                                             ('Unit', 'Transport'), (UNIT, TRANSPORT)):
+            path = self.workspace / member
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f"export {descriptor} is TEntityDescriptor\n(\n"
+                            f"DescriptorId = GUID:{{{guid}}}\nNameToken = 'UNIT'\n)\n", encoding='utf-8')
+        version = self.workspace / 'GameData/System/CurrentSavingVersion.ndf'
+        version.parent.mkdir(parents=True)
+        version.write_text('// Default: VersionNum = 1\nVersionNum = 11\n', encoding='utf-8')
+        (self.workspace / 'base.zip').write_bytes(b'compiler archive')
+        exporter.write_json(self.workspace / 'agf-compiler-workspace.json',
+                            {'base_zip_sha256': exporter.file_sha256(self.workspace / 'base.zip')})
+        exporter.write_json(self.build / 'build/editor-package-report.json', {
+            'format': 'agf-editor-public-package/v1', 'compiler_workspace': str(self.workspace),
+            'game_root': str(self.root / 'game'), 'steps': {'verification': {'bundle_id': 'verified'}}})
+        exporter.write_json(self.build / 'build-result.json', {'package': {'config': str(self.config)}})
+        decode = patch.object(exporter, 'decode', side_effect=lambda raw: (None, self.graphs[raw.decode()]))
+        decode.start()
+        self.addCleanup(decode.stop)
+        names = patch.object(exporter, 'equipment_names', return_value=(
+            {bytes.fromhex(label_token_key('UNIT')): 'Equipment name'}, {'test-labels': 'hash'}))
+        self.names_mock = names.start()
+        self.addCleanup(names.stop)
+
+    def export(self):
+        metadata = exporter.export_reference(self.build)
+        return json.loads(Path(metadata['path']).read_text(encoding='utf-8'))
+
+    def test_exports_native_identities_multiplicity_transports_and_topology(self):
+        reference = self.export()
+        pawn, airfield = reference['definitions']
+        self.assertEqual(pawn['descriptor_guid'], PAWN)
+        self.assertEqual(pawn['division_guid'], DIVISION)
+        self.assertEqual(pawn['name'], 'Built battalion')
+        self.assertEqual(pawn['packs'], [
+            {'unit_guid': UNIT, 'transport_guid': TRANSPORT, 'quantity': 3},
+            {'unit_guid': UNIT, 'transport_guid': exporter.ZERO_GUID, 'quantity': 1}])
+        self.assertEqual(pawn['companies'], [[[[0, 1], [1, 1]]]])
+        self.assertEqual(airfield['kind'], 'airfield')
+        self.assertNotIn('packs', airfield)
+        self.assertEqual(reference['equipment'][UNIT]['name'], 'Equipment name')
+        self.assertEqual(reference['reference_id'], 'sha256:' + exporter.fingerprint(reference))
+        output = self.build / exporter.FILENAME
+        result = json.loads((self.build / 'build-result.json').read_text())
+        self.assertEqual(result['pawn_reference']['sha256'], exporter.file_sha256(output))
+        self.assertEqual(result['pawn_reference']['path'], str(output))
+        self.assertEqual(len(reference['provenance']['captured_files']), 5)
+        self.assertEqual(self.export(), reference)
+
+    def test_changed_native_build_produces_changed_reference(self):
+        first = self.export()
+        new_guid = uuid.UUID(int=123).hex
+        self.graphs['Pawn']['objects'][0]['properties'][0]['value']['value_hex'] = new_guid
+        second = self.export()
+        self.assertEqual(second['definitions'][0]['descriptor_guid'], str(uuid.UUID(hex=new_guid)))
+        self.assertNotEqual(first['reference_id'], second['reference_id'])
+
+    def test_mismatched_deck_preserves_previously_published_reference(self):
+        self.export()
+        before = (self.build / exporter.FILENAME).read_bytes()
+        self.graphs['Deck']['objects'][0]['properties'][0]['value']['value'] = 'wrong-deck'
+        with self.assertRaisesRegex(ValueError, 'pawn-to-deck mismatch'):
+            self.export()
+        self.assertEqual((self.build / exporter.FILENAME).read_bytes(), before)
+
+    def test_rejects_duplicate_native_identity_and_missing_equipment(self):
+        original = copy.deepcopy(self.graphs)
+        self.graphs['Pawn']['objects'][1]['properties'][0]['value']['value_hex'] = uuid.UUID(PAWN).hex
+        with self.assertRaisesRegex(ValueError, 'Ambiguous built entity descriptor_guid'):
+            self.export()
+        self.graphs = original
+        self.graphs['Deck']['objects'][1]['properties'][0]['value']['value'] = 'GFX/Missing'
+        with self.assertRaisesRegex(KeyError, 'Missing'):
+            self.export()
+
+    def test_equipment_requires_unique_guids_and_marks_missing_labels(self):
+        self.names_mock.return_value = ({}, {})
+        reference = self.export()
+        self.assertEqual(reference['equipment'][UNIT]['name'], 'Unit')
+        self.assertIn('name_source', reference['equipment'][UNIT])
+        path = self.workspace / exporter.EQUIPMENT_MEMBERS[1]
+        path.write_text(path.read_text().replace(TRANSPORT, UNIT))
+        with self.assertRaisesRegex(ValueError, 'Duplicate equipment'):
+            self.export()
+
+    def test_rejects_unverified_build_archive_mismatch_and_unknown_version(self):
+        report_path = self.build / 'build/editor-package-report.json'
+        original = report_path.read_bytes()
+        report = json.loads(original)
+        report['steps'] = {}
+        exporter.write_json(report_path, report)
+        with self.assertRaisesRegex(ValueError, 'successfully verified'):
+            self.export()
+        report_path.write_bytes(original)
+        archive = self.workspace / 'base.zip'
+        original_archive = archive.read_bytes()
+        archive.write_bytes(b'changed archive')
+        with self.assertRaisesRegex(ValueError, 'workspace receipt'):
+            self.export()
+        archive.write_bytes(original_archive)
+        (self.workspace / 'GameData/System/CurrentSavingVersion.ndf').write_text('VersionNum = 12\n')
+        with self.assertRaisesRegex(ValueError, 'serialization revision 11'):
+            self.export()
+
+    def test_cannot_overwrite_build_inputs(self):
+        before = self.config.read_bytes()
+        with self.assertRaisesRegex(ValueError, 'overwrite build/compiler inputs'):
+            exporter.export_reference(self.build, output=self.config)
+        self.assertEqual(self.config.read_bytes(), before)
+
+
+class EquipmentNamesTests(unittest.TestCase):
+    def test_build_dictionary_overrides_installed_labels_and_records_hashes(self):
+        key = bytes.fromhex(label_token_key('UNIT'))
+        base = _pack_trad({key: 'Base name'})
+        cooked = _pack_trad({key: 'Build name'})
+        with tempfile.TemporaryDirectory() as folder:
+            workspace = Path(folder)
+            path = workspace / 'Gen/Localisation/Localisation/Private/UNITS-US.dic'
+            path.parent.mkdir(parents=True)
+            path.write_bytes(cooked)
+            resources = SimpleNamespace(entries=[SimpleNamespace(
+                path='Localisation/Core/UNITS-US.dic', read=lambda: base)])
+            with patch.object(exporter, 'GameResources') as game:
+                game.return_value.shared.return_value = resources
+                names, sources = exporter.equipment_names('game', workspace)
+            self.assertEqual(names[key], 'Build name')
+            self.assertEqual(set(sources.values()), {exporter.sha256(base), exporter.sha256(cooked)})
+
+
+if __name__ == '__main__':
+    unittest.main()
