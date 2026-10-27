@@ -105,6 +105,57 @@ class CampaignPawnReferenceTests(unittest.TestCase):
         metadata = exporter.export_reference(self.build)
         return json.loads(Path(metadata['path']).read_text(encoding='utf-8'))
 
+    def geographic_world(self):
+        self.compiled['adapter'] = {'strategic_map': {'map_name': 'BuiltMap', 'bounds': [0, 0, 1000, 2000]}}
+        exporter.write_json(self.config, self.compiled)
+        world = {'format': 'agf-world-compiled-v1', 'map_name': 'BuiltMap',
+                 'bounds': [0, 0, 1000, 2000], 'raster_axes': 'columns_x_rows_y',
+                 'source_sha256': 'a' * 64,
+                 'georeference': {'crs': 'EPSG:4326', 'bounds_wgs84': [40, 42, 42, 44],
+                                  'raster_origin': 'northwest', 'source_sha256': 'b' * 64}}
+        world_path = self.build / 'world-source/compiled/world.compiled.json'
+        exporter.write_json(world_path, world)
+        exporter.write_json(self.build / 'world-source/world-source.json', {
+            'format': 'agf-world-source-v1', 'map_name': 'BuiltMap',
+            'compiled_world_sha256': exporter.file_sha256(world_path), 'source_inventory': {'HeightMap.png': 'c' * 64}})
+        report_path = self.build / 'build/editor-package-report.json'
+        report = json.loads(report_path.read_text())
+        report['steps']['world_bake'] = {'map_name': 'BuiltMap', 'bake_verified': True,
+                                        'prepared_source': 'missing/old-machine/world-source',
+                                        'source_inventory': {'HeightMap.png': 'c' * 64}}
+        exporter.write_json(report_path, report)
+        return world_path
+
+    def test_geography_comes_from_retained_matching_build_and_is_fingerprinted(self):
+        self.geographic_world()
+        reference = self.export()
+        geography = reference['georeference']
+        self.assertEqual(geography['native_bounds'], [0, 0, 1000, 2000])
+        self.assertEqual(geography['bounds_wgs84'], [40, 42, 42, 44])
+        self.assertEqual(geography['raster_origin'], 'northwest')
+        self.assertEqual(geography['coordinate_reference'], 'warno:CampagneStrat_Test')
+        self.assertIn('world-source/compiled/world.compiled.json', reference['provenance']['captured_files'])
+        self.assertEqual(reference['reference_id'], 'sha256:' + exporter.fingerprint(reference))
+        # The fixture has no authoring YAML and its recorded original-machine
+        # path is missing: the retained local build is sufficient.
+        self.assertEqual(self.export(), reference)
+
+    def test_changed_or_mismatched_geography_cannot_replace_a_reference(self):
+        path = self.geographic_world()
+        self.export()
+        before = (self.build / exporter.FILENAME).read_bytes()
+        original = path.read_bytes()
+        for field, value in (('bounds', [0, 0, 500, 1000]), ('map_name', 'AnotherMap'),
+                             ('georeference', {'crs': 'unknown'})):
+            with self.subTest(field=field):
+                changed = json.loads(original)
+                changed[field] = value
+                exporter.write_json(path, changed)
+                with self.assertRaisesRegex(ValueError, 'does not match'):
+                    self.export()
+                self.assertEqual((self.build / exporter.FILENAME).read_bytes(), before)
+        path.write_bytes(original)
+
     def test_exports_native_identities_multiplicity_transports_and_topology(self):
         reference = self.export()
         pawn, airfield = reference['definitions']

@@ -43,10 +43,6 @@ try {
         throw "Campaign build failed with exit code $LASTEXITCODE."
     }
 
-    & $python -B scripts/export_campaign_pawn_reference.py $outputPath
-    if ($LASTEXITCODE -ne 0) {
-        throw "Campaign pawn reference export failed with exit code $LASTEXITCODE."
-    }
     Write-Host "Pawn reference: $(Join-Path $outputPath 'campaign_pawn_reference.json')"
 
     Read-Host 'Ctrl+c to abort install, otherwise, ensure warno is closed and press enter' | Out-Null

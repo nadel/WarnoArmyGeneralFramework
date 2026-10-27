@@ -190,6 +190,8 @@ def main():
         result['package'] = {key: build['package'][key] for key in ('bundle', 'config', 'candidate')}
         result['installed'] = False
         (Path(args.output) / 'build-result.json').write_text(json.dumps(result, indent=2)+'\n', encoding='utf8')
+        from scripts.export_campaign_pawn_reference import export_reference
+        result['pawn_reference'] = export_reference(args.output)
     print(json.dumps(result, ensure_ascii=False, indent=2), flush=True)
 
 

@@ -6,6 +6,7 @@ build's compiler workspace, never the current campaign authoring directory.
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -166,6 +167,52 @@ def native_definitions(compiled, graphs, by_descriptor):
     return definitions
 
 
+def built_georeference(build_output, compiled, files):
+    """Use the retained, hash-checked world from this build, never authoring YAML."""
+    report_path = build_output / 'build/editor-package-report.json'
+    report = json.loads(report_path.read_text(encoding='utf-8'))
+    bake = report.get('steps', {}).get('world_bake')
+    if bake is None:
+        return None  # Stock/nongeographic campaigns remain usable by save IO.
+    prepared = build_output / 'world-source'
+    if not prepared.is_dir():
+        prepared = Path(bake['prepared_source'])
+    source_path = prepared / 'world-source.json'
+    world_path = prepared / 'compiled/world.compiled.json'
+    if not source_path.is_file() or not world_path.is_file():
+        raise ValueError('Retain this build\'s world-source folder to export its geographic reference')
+    source_raw, world_raw = source_path.read_bytes(), world_path.read_bytes()
+    source, world = json.loads(source_raw), json.loads(world_raw)
+    contract = compiled['adapter']['strategic_map']
+    if (not bake.get('bake_verified') or source.get('format') != 'agf-world-source-v1'
+            or world.get('format') != 'agf-world-compiled-v1'
+            or sha256(world_raw) != source.get('compiled_world_sha256')
+            or any(row.get('map_name') != contract['map_name'] for row in (source, world, bake))
+            or world.get('bounds') != contract['bounds']
+            or world.get('raster_axes') != 'columns_x_rows_y'
+            or source.get('source_inventory') != bake.get('source_inventory')):
+        raise ValueError('Retained world metadata does not match the verified campaign build')
+    files.update({'build/editor-package-report.json': sha256(report_path.read_bytes()),
+                  'world-source/world-source.json': sha256(source_raw),
+                  'world-source/compiled/world.compiled.json': sha256(world_raw)})
+    geo = world.get('georeference')
+    if geo is None:
+        return None
+    bounds, native = geo.get('bounds_wgs84'), world['bounds']
+    if (geo.get('crs') != 'EPSG:4326' or geo.get('raster_origin') not in ('northwest', 'southwest')
+            or any(not isinstance(v, list) or len(v) != 4 for v in (bounds, native))
+            or any(type(v) not in (int, float) or not math.isfinite(v) for v in bounds + native)
+            or not -180 <= bounds[0] < bounds[2] <= 180 or not -90 <= bounds[1] < bounds[3] <= 90
+            or not native[0] < native[2] or not native[1] < native[3]):
+        raise ValueError('Invalid geographic bounds/orientation in the retained compiled world')
+    return dict(format='warno-map-georeference', schema_version=1, crs='EPSG:4326',
+                map_name=contract['map_name'], native_bounds=native, bounds_wgs84=bounds,
+                raster_origin=geo['raster_origin'],
+                provenance=dict(compiled_world_sha256=sha256(world_raw),
+                                world_source_sha256=world['source_sha256'],
+                                geodata_source_sha256=geo['source_sha256']))
+
+
 def build_reference(build_output, workspace, game_root):
     build_output, workspace = Path(build_output).resolve(), Path(workspace).resolve()
     files = {}
@@ -195,6 +242,7 @@ def build_reference(build_output, workspace, game_root):
     if len(scenarios) != 1:
         raise ValueError('Expected exactly one built campaign scenario')
     read(scenarios[0].relative_to(build_output).as_posix())
+    geography = built_georeference(build_output, compiled, files)
     reference = dict(format='warno-captured-build-proof-reference', schema_version=1,
         campaign_id=compiled['campaign']['id'], campaign_name=compiled['campaign']['title']['en'],
         scenario=scenarios[0].name.removesuffix('_Definition.dat'),
@@ -204,6 +252,9 @@ def build_reference(build_output, workspace, game_root):
                         compiler_members=members, equipment_name_sources=name_sources),
         scope='Static pawn lookup data from the packaged campaign and its compiler inputs; '
               'save decoding remains bounded to the tested serialization profile.')
+    if geography is not None:
+        geography['coordinate_reference'] = 'warno:' + reference['scenario']
+        reference['georeference'] = geography
     reference['reference_id'] = 'sha256:' + fingerprint(reference)
     return reference
 
