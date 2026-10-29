@@ -11,11 +11,6 @@ influence_sources:
   side: nato
   value: 0.3
 - position:
-  - 319555.70247933886
-  - 158666.1052631579
-  side: pact
-  value: 0.3
-- position:
   - 110308.1188118812
   - 58398.41584158416
   side: pact
@@ -74,16 +69,6 @@ flags:
     en: Gudauta
     ru: NA
   initial_owner: pact
-  capture_score: 20
-  hold_score: 2
-- position:
-  - 525585.7425742574
-  - 330924.35643564357
-  id: flag_r25c40
-  name:
-    en: Flag r25c40
-    ru: NA
-  initial_owner: nato
   capture_score: 20
   hold_score: 2
 - position:
@@ -158,22 +143,6 @@ labels:
     en: Zugdidi
     ru: NA
 - position:
-  - 1161479.6039603963
-  - 862998.8118811882
-  id: label_r66c89
-  size: medium
-  text:
-    en: Senaki
-    ru: NA
-- position:
-  - 927885.9405940594
-  - 1018727.9207920793
-  id: label_r78c71
-  size: medium
-  text:
-    en: Big Old Lake
-    ru: NA
-- position:
   - 71375.84158415842
   - 6488.712871287129
   id: label_r0c5
@@ -188,6 +157,14 @@ labels:
   size: medium
   text:
     en: To Batumi
+    ru: NA
+- position:
+  - 1161479.6039603963
+  - 862998.8118811882
+  id: label_r66c89
+  size: medium
+  text:
+    en: Senaki
     ru: NA
 waypoints:
 - id: sukhumi_south_gate
@@ -15781,10 +15758,12 @@ strategic_grid:
     row: 37
     column: 92
     terrain: StrategicSemiUrban
+    road: true
   - id: r37c93
     row: 37
     column: 93
     terrain: StrategicForest
+    road: true
   - id: r37c94
     row: 37
     column: 94
@@ -16156,6 +16135,7 @@ strategic_grid:
     row: 38
     column: 84
     terrain: StrategicSemiUrban
+    road: true
   - id: r38c85
     row: 38
     column: 85
@@ -16181,14 +16161,17 @@ strategic_grid:
     row: 38
     column: 90
     terrain: StrategicPlain
+    road: true
   - id: r38c91
     row: 38
     column: 91
     terrain: StrategicPlain
+    road: true
   - id: r38c92
     row: 38
     column: 92
     terrain: StrategicSemiUrban
+    road: true
   - id: r38c93
     row: 38
     column: 93
@@ -16197,6 +16180,7 @@ strategic_grid:
     row: 38
     column: 94
     terrain: StrategicSemiUrban
+    road: true
   - id: r38c95
     row: 38
     column: 95
@@ -16585,10 +16569,12 @@ strategic_grid:
     row: 39
     column: 89
     terrain: StrategicPlain
+    road: true
   - id: r39c90
     row: 39
     column: 90
     terrain: StrategicForest
+    road: true
   - id: r39c91
     row: 39
     column: 91
@@ -16605,6 +16591,7 @@ strategic_grid:
     row: 39
     column: 94
     terrain: StrategicUrban
+    road: true
   - id: r39c95
     row: 39
     column: 95
@@ -16990,6 +16977,7 @@ strategic_grid:
     row: 40
     column: 88
     terrain: StrategicUrban
+    road: true
   - id: r40c89
     row: 40
     column: 89
@@ -17014,6 +17002,7 @@ strategic_grid:
     row: 40
     column: 94
     terrain: StrategicSemiUrban
+    road: true
   - id: r40c95
     row: 40
     column: 95
@@ -17423,6 +17412,7 @@ strategic_grid:
     row: 41
     column: 94
     terrain: StrategicPlain
+    road: true
   - id: r41c95
     row: 41
     column: 95
@@ -17829,10 +17819,12 @@ strategic_grid:
     row: 42
     column: 93
     terrain: StrategicPlain
+    road: true
   - id: r42c94
     row: 42
     column: 94
     terrain: StrategicPlain
+    road: true
   - id: r42c95
     row: 42
     column: 95
@@ -18242,6 +18234,7 @@ strategic_grid:
     row: 43
     column: 93
     terrain: StrategicPlain
+    road: true
   - id: r43c94
     row: 43
     column: 94
@@ -18652,6 +18645,7 @@ strategic_grid:
     row: 44
     column: 93
     terrain: StrategicPlain
+    road: true
   - id: r44c94
     row: 44
     column: 94
@@ -19063,6 +19057,7 @@ strategic_grid:
     row: 45
     column: 93
     terrain: StrategicPlain
+    road: true
   - id: r45c94
     row: 45
     column: 94
@@ -19466,10 +19461,12 @@ strategic_grid:
     row: 46
     column: 92
     terrain: StrategicPlain
+    road: true
   - id: r46c93
     row: 46
     column: 93
     terrain: StrategicPlain
+    road: true
   - id: r46c94
     row: 46
     column: 94
@@ -19873,6 +19870,7 @@ strategic_grid:
     row: 47
     column: 92
     terrain: StrategicUrban
+    road: true
   - id: r47c93
     row: 47
     column: 93
@@ -20274,10 +20272,12 @@ strategic_grid:
     row: 48
     column: 91
     terrain: StrategicUrban
+    road: true
   - id: r48c92
     row: 48
     column: 92
     terrain: StrategicSemiUrban
+    road: true
   - id: r48c93
     row: 48
     column: 93
@@ -20680,6 +20680,7 @@ strategic_grid:
     row: 49
     column: 91
     terrain: StrategicPlain
+    road: true
   - id: r49c92
     row: 49
     column: 92
@@ -21086,6 +21087,7 @@ strategic_grid:
     row: 50
     column: 91
     terrain: StrategicPlain
+    road: true
   - id: r50c92
     row: 50
     column: 92
@@ -21440,10 +21442,12 @@ strategic_grid:
     row: 51
     column: 78
     terrain: StrategicPlain
+    road: true
   - id: r51c79
     row: 51
     column: 79
     terrain: StrategicPlain
+    road: true
   - id: r51c80
     row: 51
     column: 80
@@ -21488,10 +21492,12 @@ strategic_grid:
     row: 51
     column: 90
     terrain: StrategicPlain
+    road: true
   - id: r51c91
     row: 51
     column: 91
     terrain: StrategicPlain
+    road: true
   - id: r51c92
     row: 51
     column: 92
@@ -21849,10 +21855,12 @@ strategic_grid:
     row: 52
     column: 79
     terrain: StrategicPlain
+    road: true
   - id: r52c80
     row: 52
     column: 80
     terrain: StrategicPlain
+    road: true
   - id: r52c81
     row: 52
     column: 81
@@ -21885,14 +21893,17 @@ strategic_grid:
     row: 52
     column: 88
     terrain: StrategicPlain
+    road: true
   - id: r52c89
     row: 52
     column: 89
     terrain: StrategicPlain
+    road: true
   - id: r52c90
     row: 52
     column: 90
     terrain: StrategicPlain
+    road: true
   - id: r52c91
     row: 52
     column: 91
@@ -22259,10 +22270,12 @@ strategic_grid:
     row: 53
     column: 80
     terrain: StrategicPlain
+    road: true
   - id: r53c81
     row: 53
     column: 81
     terrain: StrategicPlain
+    road: true
   - id: r53c82
     row: 53
     column: 82
@@ -22291,14 +22304,17 @@ strategic_grid:
     row: 53
     column: 88
     terrain: StrategicPlain
+    road: true
   - id: r53c89
     row: 53
     column: 89
     terrain: StrategicPlain
+    road: true
   - id: r53c90
     row: 53
     column: 90
     terrain: StrategicPlain
+    road: true
   - id: r53c91
     row: 53
     column: 91
@@ -22668,22 +22684,27 @@ strategic_grid:
     row: 54
     column: 81
     terrain: StrategicPlain
+    road: true
   - id: r54c82
     row: 54
     column: 82
     terrain: StrategicPlain
+    road: true
   - id: r54c83
     row: 54
     column: 83
     terrain: StrategicPlain
+    road: true
   - id: r54c84
     row: 54
     column: 84
     terrain: StrategicPlain
+    road: true
   - id: r54c85
     row: 54
     column: 85
     terrain: StrategicPlain
+    road: true
   - id: r54c86
     row: 54
     column: 86
@@ -22692,18 +22713,22 @@ strategic_grid:
     row: 54
     column: 87
     terrain: StrategicPlain
+    road: true
   - id: r54c88
     row: 54
     column: 88
     terrain: StrategicPlain
+    road: true
   - id: r54c89
     row: 54
     column: 89
     terrain: StrategicPlain
+    road: true
   - id: r54c90
     row: 54
     column: 90
     terrain: StrategicPlain
+    road: true
   - id: r54c91
     row: 54
     column: 91
@@ -23040,10 +23065,12 @@ strategic_grid:
     row: 55
     column: 73
     terrain: StrategicPlain
+    road: true
   - id: r55c74
     row: 55
     column: 74
     terrain: StrategicSemiUrban
+    road: true
   - id: r55c75
     row: 55
     column: 75
@@ -23076,10 +23103,12 @@ strategic_grid:
     row: 55
     column: 82
     terrain: StrategicPlain
+    road: true
   - id: r55c83
     row: 55
     column: 83
     terrain: StrategicPlain
+    road: true
   - id: r55c84
     row: 55
     column: 84
@@ -23088,14 +23117,17 @@ strategic_grid:
     row: 55
     column: 85
     terrain: StrategicPlain
+    road: true
   - id: r55c86
     row: 55
     column: 86
     terrain: StrategicPlain
+    road: true
   - id: r55c87
     row: 55
     column: 87
     terrain: StrategicPlain
+    road: true
   - id: r55c88
     row: 55
     column: 88
@@ -23104,6 +23136,7 @@ strategic_grid:
     row: 55
     column: 89
     terrain: StrategicPlain
+    road: true
   - id: r55c90
     row: 55
     column: 90
@@ -23444,10 +23477,12 @@ strategic_grid:
     row: 56
     column: 73
     terrain: StrategicSemiUrban
+    road: true
   - id: r56c74
     row: 56
     column: 74
     terrain: StrategicForest
+    road: true
   - id: r56c75
     row: 56
     column: 75
@@ -23496,6 +23531,7 @@ strategic_grid:
     row: 56
     column: 86
     terrain: StrategicPlain
+    road: true
   - id: r56c87
     row: 56
     column: 87
@@ -23508,6 +23544,7 @@ strategic_grid:
     row: 56
     column: 89
     terrain: StrategicPlain
+    road: true
   - id: r56c90
     row: 56
     column: 90
@@ -23852,6 +23889,7 @@ strategic_grid:
     row: 57
     column: 74
     terrain: StrategicUrban
+    road: true
   - id: r57c75
     row: 57
     column: 75
@@ -23896,10 +23934,12 @@ strategic_grid:
     row: 57
     column: 85
     terrain: StrategicPlain
+    road: true
   - id: r57c86
     row: 57
     column: 86
     terrain: StrategicPlain
+    road: true
   - id: r57c87
     row: 57
     column: 87
@@ -23912,6 +23952,7 @@ strategic_grid:
     row: 57
     column: 89
     terrain: StrategicPlain
+    road: true
   - id: r57c90
     row: 57
     column: 90
@@ -24256,10 +24297,12 @@ strategic_grid:
     row: 58
     column: 74
     terrain: StrategicSemiUrban
+    road: true
   - id: r58c75
     row: 58
     column: 75
     terrain: StrategicUrban
+    road: true
   - id: r58c76
     row: 58
     column: 76
@@ -24292,14 +24335,17 @@ strategic_grid:
     row: 58
     column: 83
     terrain: StrategicSemiUrban
+    road: true
   - id: r58c84
     row: 58
     column: 84
     terrain: StrategicUrban
+    road: true
   - id: r58c85
     row: 58
     column: 85
     terrain: StrategicSemiUrban
+    road: true
   - id: r58c86
     row: 58
     column: 86
@@ -24316,6 +24362,7 @@ strategic_grid:
     row: 58
     column: 89
     terrain: StrategicForest
+    road: true
   - id: r58c90
     row: 58
     column: 90
@@ -24664,10 +24711,12 @@ strategic_grid:
     row: 59
     column: 75
     terrain: StrategicSemiUrban
+    road: true
   - id: r59c76
     row: 59
     column: 76
     terrain: StrategicUrban
+    road: true
   - id: r59c77
     row: 59
     column: 77
@@ -24688,14 +24737,17 @@ strategic_grid:
     row: 59
     column: 81
     terrain: StrategicPlain
+    road: true
   - id: r59c82
     row: 59
     column: 82
     terrain: StrategicPlain
+    road: true
   - id: r59c83
     row: 59
     column: 83
     terrain: StrategicPlain
+    road: true
   - id: r59c84
     row: 59
     column: 84
@@ -24720,6 +24772,7 @@ strategic_grid:
     row: 59
     column: 89
     terrain: StrategicForest
+    road: true
   - id: r59c90
     row: 59
     column: 90
@@ -24760,10 +24813,12 @@ strategic_grid:
     row: 59
     column: 99
     terrain: StrategicPlain
+    road: true
   - id: r59c100
     row: 59
     column: 100
     terrain: StrategicPlain
+    road: true
   - id: r60c0
     row: 60
     column: 0
@@ -25072,10 +25127,12 @@ strategic_grid:
     row: 60
     column: 76
     terrain: StrategicUrban
+    road: true
   - id: r60c77
     row: 60
     column: 77
     terrain: StrategicSemiUrban
+    road: true
   - id: r60c78
     row: 60
     column: 78
@@ -25088,10 +25145,12 @@ strategic_grid:
     row: 60
     column: 80
     terrain: StrategicPlain
+    road: true
   - id: r60c81
     row: 60
     column: 81
     terrain: StrategicForest
+    road: true
   - id: r60c82
     row: 60
     column: 82
@@ -25124,6 +25183,7 @@ strategic_grid:
     row: 60
     column: 89
     terrain: StrategicForest
+    road: true
   - id: r60c90
     row: 60
     column: 90
@@ -25152,18 +25212,22 @@ strategic_grid:
     row: 60
     column: 96
     terrain: StrategicPlain
+    road: true
   - id: r60c97
     row: 60
     column: 97
     terrain: StrategicPlain
+    road: true
   - id: r60c98
     row: 60
     column: 98
     terrain: StrategicPlain
+    road: true
   - id: r60c99
     row: 60
     column: 99
     terrain: StrategicPlain
+    road: true
   - id: r60c100
     row: 60
     column: 100
@@ -25480,18 +25544,22 @@ strategic_grid:
     row: 61
     column: 77
     terrain: StrategicSemiUrban
+    road: true
   - id: r61c78
     row: 61
     column: 78
     terrain: StrategicUrban
+    road: true
   - id: r61c79
     row: 61
     column: 79
     terrain: StrategicUrban
+    road: true
   - id: r61c80
     row: 61
     column: 80
     terrain: StrategicPlain
+    road: true
   - id: r61c81
     row: 61
     column: 81
@@ -25528,6 +25596,7 @@ strategic_grid:
     row: 61
     column: 89
     terrain: StrategicForest
+    road: true
   - id: r61c90
     row: 61
     column: 90
@@ -25552,10 +25621,12 @@ strategic_grid:
     row: 61
     column: 95
     terrain: StrategicPlain
+    road: true
   - id: r61c96
     row: 61
     column: 96
     terrain: StrategicPlain
+    road: true
   - id: r61c97
     row: 61
     column: 97
@@ -25892,10 +25963,12 @@ strategic_grid:
     row: 62
     column: 79
     terrain: StrategicUrban
+    road: true
   - id: r62c80
     row: 62
     column: 80
     terrain: StrategicUrban
+    road: true
   - id: r62c81
     row: 62
     column: 81
@@ -25932,6 +26005,7 @@ strategic_grid:
     row: 62
     column: 89
     terrain: StrategicForest
+    road: true
   - id: r62c90
     row: 62
     column: 90
@@ -25956,6 +26030,7 @@ strategic_grid:
     row: 62
     column: 95
     terrain: StrategicPlain
+    road: true
   - id: r62c96
     row: 62
     column: 96
@@ -26300,10 +26375,12 @@ strategic_grid:
     row: 63
     column: 80
     terrain: StrategicUrban
+    road: true
   - id: r63c81
     row: 63
     column: 81
     terrain: StrategicPlain
+    road: true
   - id: r63c82
     row: 63
     column: 82
@@ -26332,10 +26409,12 @@ strategic_grid:
     row: 63
     column: 88
     terrain: StrategicForest
+    road: true
   - id: r63c89
     row: 63
     column: 89
     terrain: StrategicForest
+    road: true
   - id: r63c90
     row: 63
     column: 90
@@ -26352,14 +26431,17 @@ strategic_grid:
     row: 63
     column: 93
     terrain: StrategicPlain
+    road: true
   - id: r63c94
     row: 63
     column: 94
     terrain: StrategicPlain
+    road: true
   - id: r63c95
     row: 63
     column: 95
     terrain: StrategicPlain
+    road: true
   - id: r63c96
     row: 63
     column: 96
@@ -26708,10 +26790,12 @@ strategic_grid:
     row: 64
     column: 81
     terrain: StrategicSemiUrban
+    road: true
   - id: r64c82
     row: 64
     column: 82
     terrain: StrategicPlain
+    road: true
   - id: r64c83
     row: 64
     column: 83
@@ -26732,10 +26816,12 @@ strategic_grid:
     row: 64
     column: 87
     terrain: StrategicForest
+    road: true
   - id: r64c88
     row: 64
     column: 88
     terrain: StrategicForest
+    road: true
   - id: r64c89
     row: 64
     column: 89
@@ -26752,10 +26838,12 @@ strategic_grid:
     row: 64
     column: 92
     terrain: StrategicPlain
+    road: true
   - id: r64c93
     row: 64
     column: 93
     terrain: StrategicPlain
+    road: true
   - id: r64c94
     row: 64
     column: 94
@@ -27116,10 +27204,12 @@ strategic_grid:
     row: 65
     column: 82
     terrain: StrategicPlain
+    road: true
   - id: r65c83
     row: 65
     column: 83
     terrain: StrategicPlain
+    road: true
   - id: r65c84
     row: 65
     column: 84
@@ -27136,6 +27226,7 @@ strategic_grid:
     row: 65
     column: 87
     terrain: StrategicForest
+    road: true
   - id: r65c88
     row: 65
     column: 88
@@ -27152,10 +27243,12 @@ strategic_grid:
     row: 65
     column: 91
     terrain: StrategicPlain
+    road: true
   - id: r65c92
     row: 65
     column: 92
     terrain: StrategicPlain
+    road: true
   - id: r65c93
     row: 65
     column: 93
@@ -27524,10 +27617,12 @@ strategic_grid:
     row: 66
     column: 83
     terrain: StrategicPlain
+    road: true
   - id: r66c84
     row: 66
     column: 84
     terrain: StrategicPlain
+    road: true
   - id: r66c85
     row: 66
     column: 85
@@ -27540,22 +27635,27 @@ strategic_grid:
     row: 66
     column: 87
     terrain: StrategicUrban
+    road: true
   - id: r66c88
     row: 66
     column: 88
     terrain: StrategicUrban
+    road: true
   - id: r66c89
     row: 66
     column: 89
     terrain: StrategicUrban
+    road: true
   - id: r66c90
     row: 66
     column: 90
     terrain: StrategicUrban
+    road: true
   - id: r66c91
     row: 66
     column: 91
     terrain: StrategicPlain
+    road: true
   - id: r66c92
     row: 66
     column: 92
@@ -27928,26 +28028,32 @@ strategic_grid:
     row: 67
     column: 83
     terrain: StrategicPlain
+    road: true
   - id: r67c84
     row: 67
     column: 84
     terrain: StrategicPlain
+    road: true
   - id: r67c85
     row: 67
     column: 85
     terrain: StrategicPlain
+    road: true
   - id: r67c86
     row: 67
     column: 86
     terrain: StrategicSemiUrban
+    road: true
   - id: r67c87
     row: 67
     column: 87
     terrain: StrategicSemiUrban
+    road: true
   - id: r67c88
     row: 67
     column: 88
     terrain: StrategicUrban
+    road: true
   - id: r67c89
     row: 67
     column: 89
@@ -27964,10 +28070,12 @@ strategic_grid:
     row: 67
     column: 92
     terrain: StrategicUrban
+    road: true
   - id: r67c93
     row: 67
     column: 93
     terrain: StrategicPlain
+    road: true
   - id: r67c94
     row: 67
     column: 94
@@ -28320,18 +28428,22 @@ strategic_grid:
     row: 68
     column: 80
     terrain: StrategicPlain
+    road: true
   - id: r68c81
     row: 68
     column: 81
     terrain: StrategicPlain
+    road: true
   - id: r68c82
     row: 68
     column: 82
     terrain: StrategicPlain
+    road: true
   - id: r68c83
     row: 68
     column: 83
     terrain: StrategicPlain
+    road: true
   - id: r68c84
     row: 68
     column: 84
@@ -28372,10 +28484,12 @@ strategic_grid:
     row: 68
     column: 93
     terrain: StrategicUrban
+    road: true
   - id: r68c94
     row: 68
     column: 94
     terrain: StrategicPlain
+    road: true
   - id: r68c95
     row: 68
     column: 95
@@ -28700,30 +28814,37 @@ strategic_grid:
     row: 69
     column: 74
     terrain: StrategicPlain
+    road: true
   - id: r69c75
     row: 69
     column: 75
     terrain: StrategicPlain
+    road: true
   - id: r69c76
     row: 69
     column: 76
     terrain: StrategicPlain
+    road: true
   - id: r69c77
     row: 69
     column: 77
     terrain: StrategicPlain
+    road: true
   - id: r69c78
     row: 69
     column: 78
     terrain: StrategicPlain
+    road: true
   - id: r69c79
     row: 69
     column: 79
     terrain: StrategicPlain
+    road: true
   - id: r69c80
     row: 69
     column: 80
     terrain: StrategicPlain
+    road: true
   - id: r69c81
     row: 69
     column: 81
@@ -28780,10 +28901,12 @@ strategic_grid:
     row: 69
     column: 94
     terrain: StrategicPlain
+    road: true
   - id: r69c95
     row: 69
     column: 95
     terrain: StrategicPlain
+    road: true
   - id: r69c96
     row: 69
     column: 96
@@ -29092,18 +29215,22 @@ strategic_grid:
     row: 70
     column: 71
     terrain: StrategicForest
+    road: true
   - id: r70c72
     row: 70
     column: 72
     terrain: StrategicForest
+    road: true
   - id: r70c73
     row: 70
     column: 73
     terrain: StrategicPlain
+    road: true
   - id: r70c74
     row: 70
     column: 74
     terrain: StrategicSemiUrban
+    road: true
   - id: r70c75
     row: 70
     column: 75
@@ -29188,6 +29315,7 @@ strategic_grid:
     row: 70
     column: 95
     terrain: StrategicSemiUrban
+    road: true
   - id: r70c96
     row: 70
     column: 96
@@ -29488,14 +29616,17 @@ strategic_grid:
     row: 71
     column: 69
     terrain: StrategicForest
+    road: true
   - id: r71c70
     row: 71
     column: 70
     terrain: StrategicForest
+    road: true
   - id: r71c71
     row: 71
     column: 71
     terrain: StrategicForest
+    road: true
   - id: r71c72
     row: 71
     column: 72
@@ -29584,18 +29715,22 @@ strategic_grid:
     row: 71
     column: 93
     terrain: StrategicPlain
+    road: true
   - id: r71c94
     row: 71
     column: 94
     terrain: StrategicPlain
+    road: true
   - id: r71c95
     row: 71
     column: 95
     terrain: StrategicPlain
+    road: true
   - id: r71c96
     row: 71
     column: 96
     terrain: StrategicUrban
+    road: true
   - id: r71c97
     row: 71
     column: 97
@@ -29888,10 +30023,12 @@ strategic_grid:
     row: 72
     column: 68
     terrain: StrategicForest
+    road: true
   - id: r72c69
     row: 72
     column: 69
     terrain: StrategicSemiUrban
+    road: true
   - id: r72c70
     row: 72
     column: 70
@@ -29976,18 +30113,22 @@ strategic_grid:
     row: 72
     column: 90
     terrain: StrategicPlain
+    road: true
   - id: r72c91
     row: 72
     column: 91
     terrain: StrategicPlain
+    road: true
   - id: r72c92
     row: 72
     column: 92
     terrain: StrategicPlain
+    road: true
   - id: r72c93
     row: 72
     column: 93
     terrain: StrategicPlain
+    road: true
   - id: r72c94
     row: 72
     column: 94
@@ -30000,14 +30141,17 @@ strategic_grid:
     row: 72
     column: 96
     terrain: StrategicPlain
+    road: true
   - id: r72c97
     row: 72
     column: 97
     terrain: StrategicPlain
+    road: true
   - id: r72c98
     row: 72
     column: 98
     terrain: StrategicPlain
+    road: true
   - id: r72c99
     row: 72
     column: 99
@@ -30288,10 +30432,12 @@ strategic_grid:
     row: 73
     column: 67
     terrain: StrategicSemiUrban
+    road: true
   - id: r73c68
     row: 73
     column: 68
     terrain: StrategicForest
+    road: true
   - id: r73c69
     row: 73
     column: 69
@@ -30376,6 +30522,7 @@ strategic_grid:
     row: 73
     column: 89
     terrain: StrategicPlain
+    road: true
   - id: r73c90
     row: 73
     column: 90
@@ -30388,6 +30535,7 @@ strategic_grid:
     row: 73
     column: 92
     terrain: StrategicPlain
+    road: true
   - id: r73c93
     row: 73
     column: 93
@@ -30412,10 +30560,12 @@ strategic_grid:
     row: 73
     column: 98
     terrain: StrategicPlain
+    road: true
   - id: r73c99
     row: 73
     column: 99
     terrain: StrategicPlain
+    road: true
   - id: r73c100
     row: 73
     column: 100
@@ -30692,6 +30842,7 @@ strategic_grid:
     row: 74
     column: 67
     terrain: StrategicUrban
+    road: true
   - id: r74c68
     row: 74
     column: 68
@@ -30784,6 +30935,7 @@ strategic_grid:
     row: 74
     column: 90
     terrain: StrategicPlain
+    road: true
   - id: r74c91
     row: 74
     column: 91
@@ -30820,10 +30972,12 @@ strategic_grid:
     row: 74
     column: 99
     terrain: StrategicPlain
+    road: true
   - id: r74c100
     row: 74
     column: 100
     terrain: StrategicPlain
+    road: true
   - id: r75c0
     row: 75
     column: 0
@@ -31096,6 +31250,7 @@ strategic_grid:
     row: 75
     column: 67
     terrain: StrategicUrban
+    road: true
   - id: r75c68
     row: 75
     column: 68
@@ -31192,18 +31347,22 @@ strategic_grid:
     row: 75
     column: 91
     terrain: StrategicPlain
+    road: true
   - id: r75c92
     row: 75
     column: 92
     terrain: StrategicPlain
+    road: true
   - id: r75c93
     row: 75
     column: 93
     terrain: StrategicPlain
+    road: true
   - id: r75c94
     row: 75
     column: 94
     terrain: StrategicPlain
+    road: true
   - id: r75c95
     row: 75
     column: 95
@@ -31500,10 +31659,12 @@ strategic_grid:
     row: 76
     column: 67
     terrain: StrategicUrban
+    road: true
   - id: r76c68
     row: 76
     column: 68
     terrain: StrategicSemiUrban
+    road: true
   - id: r76c69
     row: 76
     column: 69
@@ -31608,6 +31769,7 @@ strategic_grid:
     row: 76
     column: 94
     terrain: StrategicPlain
+    road: true
   - id: r76c95
     row: 76
     column: 95
@@ -31908,6 +32070,7 @@ strategic_grid:
     row: 77
     column: 68
     terrain: StrategicUrban
+    road: true
   - id: r77c69
     row: 77
     column: 69
@@ -32012,10 +32175,12 @@ strategic_grid:
     row: 77
     column: 94
     terrain: StrategicPlain
+    road: true
   - id: r77c95
     row: 77
     column: 95
     terrain: StrategicPlain
+    road: true
   - id: r77c96
     row: 77
     column: 96
@@ -32312,6 +32477,7 @@ strategic_grid:
     row: 78
     column: 68
     terrain: StrategicSemiUrban
+    road: true
   - id: r78c69
     row: 78
     column: 69
@@ -32420,10 +32586,12 @@ strategic_grid:
     row: 78
     column: 95
     terrain: StrategicPlain
+    road: true
   - id: r78c96
     row: 78
     column: 96
     terrain: StrategicForest
+    road: true
   - id: r78c97
     row: 78
     column: 97
@@ -32715,7 +32883,8 @@ strategic_grid:
   - id: r79c68
     row: 79
     column: 68
-    terrain: StrategicWater
+    terrain: StrategicPlain
+    road: true
   - id: r79c69
     row: 79
     column: 69
@@ -32776,74 +32945,92 @@ strategic_grid:
     row: 79
     column: 83
     terrain: StrategicPlain
+    road: true
   - id: r79c84
     row: 79
     column: 84
     terrain: StrategicPlain
+    road: true
   - id: r79c85
     row: 79
     column: 85
     terrain: StrategicPlain
+    road: true
   - id: r79c86
     row: 79
     column: 86
     terrain: StrategicUrban
+    road: true
   - id: r79c87
     row: 79
     column: 87
     terrain: StrategicUrban
+    road: true
   - id: r79c88
     row: 79
     column: 88
     terrain: StrategicPlain
+    road: true
   - id: r79c89
     row: 79
     column: 89
     terrain: StrategicPlain
+    road: true
   - id: r79c90
     row: 79
     column: 90
     terrain: StrategicPlain
+    road: true
   - id: r79c91
     row: 79
     column: 91
     terrain: StrategicPlain
+    road: true
   - id: r79c92
     row: 79
     column: 92
     terrain: StrategicPlain
+    road: true
   - id: r79c93
     row: 79
     column: 93
     terrain: StrategicPlain
+    road: true
   - id: r79c94
     row: 79
     column: 94
     terrain: StrategicSemiUrban
+    road: true
   - id: r79c95
     row: 79
     column: 95
     terrain: StrategicSemiUrban
+    road: true
   - id: r79c96
     row: 79
     column: 96
     terrain: StrategicSemiUrban
+    road: true
   - id: r79c97
     row: 79
     column: 97
     terrain: StrategicForest
+    road: true
   - id: r79c98
     row: 79
     column: 98
     terrain: StrategicPlain
+    road: true
   - id: r79c99
     row: 79
     column: 99
     terrain: StrategicPlain
+    road: true
   - id: r79c100
     row: 79
     column: 100
     terrain: StrategicPlain
+    road: true
   - id: r80c0
     row: 80
     column: 0
@@ -33123,7 +33310,8 @@ strategic_grid:
   - id: r80c69
     row: 80
     column: 69
-    terrain: StrategicWater
+    terrain: StrategicPlain
+    road: true
   - id: r80c70
     row: 80
     column: 70
@@ -33164,30 +33352,37 @@ strategic_grid:
     row: 80
     column: 79
     terrain: StrategicPlain
+    road: true
   - id: r80c80
     row: 80
     column: 80
     terrain: StrategicPlain
+    road: true
   - id: r80c81
     row: 80
     column: 81
     terrain: StrategicPlain
+    road: true
   - id: r80c82
     row: 80
     column: 82
     terrain: StrategicSemiUrban
+    road: true
   - id: r80c83
     row: 80
     column: 83
     terrain: StrategicUrban
+    road: true
   - id: r80c84
     row: 80
     column: 84
     terrain: StrategicSemiUrban
+    road: true
   - id: r80c85
     row: 80
     column: 85
     terrain: StrategicSemiUrban
+    road: true
   - id: r80c86
     row: 80
     column: 86
@@ -33244,6 +33439,7 @@ strategic_grid:
     row: 80
     column: 99
     terrain: StrategicPlain
+    road: true
   - id: r80c100
     row: 80
     column: 100
@@ -33527,7 +33723,8 @@ strategic_grid:
   - id: r81c69
     row: 81
     column: 69
-    terrain: StrategicWater
+    terrain: StrategicPlain
+    road: true
   - id: r81c70
     row: 81
     column: 70
@@ -33556,18 +33753,22 @@ strategic_grid:
     row: 81
     column: 76
     terrain: StrategicForest
+    road: true
   - id: r81c77
     row: 81
     column: 77
     terrain: StrategicPlain
+    road: true
   - id: r81c78
     row: 81
     column: 78
     terrain: StrategicPlain
+    road: true
   - id: r81c79
     row: 81
     column: 79
     terrain: StrategicPlain
+    road: true
   - id: r81c80
     row: 81
     column: 80
@@ -33580,6 +33781,7 @@ strategic_grid:
     row: 81
     column: 82
     terrain: StrategicPlain
+    road: true
   - id: r81c83
     row: 81
     column: 83
@@ -33648,6 +33850,7 @@ strategic_grid:
     row: 81
     column: 99
     terrain: StrategicForest
+    road: true
   - id: r81c100
     row: 81
     column: 100
@@ -33935,7 +34138,8 @@ strategic_grid:
   - id: r82c70
     row: 82
     column: 70
-    terrain: StrategicSemiUrban
+    terrain: StrategicPlain
+    road: true
   - id: r82c71
     row: 82
     column: 71
@@ -33952,14 +34156,17 @@ strategic_grid:
     row: 82
     column: 74
     terrain: StrategicSemiUrban
+    road: true
   - id: r82c75
     row: 82
     column: 75
     terrain: StrategicSemiUrban
+    road: true
   - id: r82c76
     row: 82
     column: 76
     terrain: StrategicPlain
+    road: true
   - id: r82c77
     row: 82
     column: 77
@@ -33984,6 +34191,7 @@ strategic_grid:
     row: 82
     column: 82
     terrain: StrategicForest
+    road: true
   - id: r82c83
     row: 82
     column: 83
@@ -34056,6 +34264,7 @@ strategic_grid:
     row: 82
     column: 100
     terrain: StrategicForest
+    road: true
   - id: r83c0
     row: 83
     column: 0
@@ -34339,23 +34548,28 @@ strategic_grid:
   - id: r83c70
     row: 83
     column: 70
-    terrain: StrategicWater
+    terrain: StrategicPlain
+    road: true
   - id: r83c71
     row: 83
     column: 71
     terrain: StrategicForest
+    road: true
   - id: r83c72
     row: 83
     column: 72
     terrain: StrategicPlain
+    road: true
   - id: r83c73
     row: 83
     column: 73
     terrain: StrategicSemiUrban
+    road: true
   - id: r83c74
     row: 83
     column: 74
     terrain: StrategicUrban
+    road: true
   - id: r83c75
     row: 83
     column: 75
@@ -34384,10 +34598,12 @@ strategic_grid:
     row: 83
     column: 81
     terrain: StrategicForest
+    road: true
   - id: r83c82
     row: 83
     column: 82
     terrain: StrategicPlain
+    road: true
   - id: r83c83
     row: 83
     column: 83
@@ -34460,6 +34676,7 @@ strategic_grid:
     row: 83
     column: 100
     terrain: StrategicForest
+    road: true
   - id: r84c0
     row: 84
     column: 0
@@ -34752,6 +34969,7 @@ strategic_grid:
     row: 84
     column: 72
     terrain: StrategicSemiUrban
+    road: true
   - id: r84c73
     row: 84
     column: 73
@@ -34788,6 +35006,7 @@ strategic_grid:
     row: 84
     column: 81
     terrain: StrategicPlain
+    road: true
   - id: r84c82
     row: 84
     column: 82
@@ -34856,10 +35075,12 @@ strategic_grid:
     row: 84
     column: 98
     terrain: StrategicPlain
+    road: true
   - id: r84c99
     row: 84
     column: 99
     terrain: StrategicPlain
+    road: true
   - id: r84c100
     row: 84
     column: 100
@@ -35156,6 +35377,7 @@ strategic_grid:
     row: 85
     column: 72
     terrain: StrategicSemiUrban
+    road: true
   - id: r85c73
     row: 85
     column: 73
@@ -35192,10 +35414,12 @@ strategic_grid:
     row: 85
     column: 81
     terrain: StrategicPlain
+    road: true
   - id: r85c82
     row: 85
     column: 82
     terrain: StrategicForest
+    road: true
   - id: r85c83
     row: 85
     column: 83
@@ -35228,38 +35452,47 @@ strategic_grid:
     row: 85
     column: 90
     terrain: StrategicPlain
+    road: true
   - id: r85c91
     row: 85
     column: 91
     terrain: StrategicPlain
+    road: true
   - id: r85c92
     row: 85
     column: 92
     terrain: StrategicPlain
+    road: true
   - id: r85c93
     row: 85
     column: 93
     terrain: StrategicPlain
+    road: true
   - id: r85c94
     row: 85
     column: 94
     terrain: StrategicPlain
+    road: true
   - id: r85c95
     row: 85
     column: 95
     terrain: StrategicPlain
+    road: true
   - id: r85c96
     row: 85
     column: 96
     terrain: StrategicPlain
+    road: true
   - id: r85c97
     row: 85
     column: 97
     terrain: StrategicPlain
+    road: true
   - id: r85c98
     row: 85
     column: 98
     terrain: StrategicUrban
+    road: true
   - id: r85c99
     row: 85
     column: 99
@@ -35560,6 +35793,7 @@ strategic_grid:
     row: 86
     column: 72
     terrain: StrategicSemiUrban
+    road: true
   - id: r86c73
     row: 86
     column: 73
@@ -35600,14 +35834,17 @@ strategic_grid:
     row: 86
     column: 82
     terrain: StrategicPlain
+    road: true
   - id: r86c83
     row: 86
     column: 83
     terrain: StrategicPlain
+    road: true
   - id: r86c84
     row: 86
     column: 84
     terrain: StrategicPlain
+    road: true
   - id: r86c85
     row: 86
     column: 85
@@ -35628,10 +35865,12 @@ strategic_grid:
     row: 86
     column: 89
     terrain: StrategicPlain
+    road: true
   - id: r86c90
     row: 86
     column: 90
     terrain: StrategicPlain
+    road: true
   - id: r86c91
     row: 86
     column: 91
@@ -35964,6 +36203,7 @@ strategic_grid:
     row: 87
     column: 72
     terrain: StrategicSemiUrban
+    road: true
   - id: r87c73
     row: 87
     column: 73
@@ -36012,6 +36252,7 @@ strategic_grid:
     row: 87
     column: 84
     terrain: StrategicPlain
+    road: true
   - id: r87c85
     row: 87
     column: 85
@@ -36028,10 +36269,12 @@ strategic_grid:
     row: 87
     column: 88
     terrain: StrategicPlain
+    road: true
   - id: r87c89
     row: 87
     column: 89
     terrain: StrategicForest
+    road: true
   - id: r87c90
     row: 87
     column: 90
@@ -36368,6 +36611,7 @@ strategic_grid:
     row: 88
     column: 72
     terrain: StrategicSemiUrban
+    road: true
   - id: r88c73
     row: 88
     column: 73
@@ -36416,6 +36660,7 @@ strategic_grid:
     row: 88
     column: 84
     terrain: StrategicPlain
+    road: true
   - id: r88c85
     row: 88
     column: 85
@@ -36432,6 +36677,7 @@ strategic_grid:
     row: 88
     column: 88
     terrain: StrategicPlain
+    road: true
   - id: r88c89
     row: 88
     column: 89
@@ -36772,6 +37018,7 @@ strategic_grid:
     row: 89
     column: 72
     terrain: StrategicSemiUrban
+    road: true
   - id: r89c73
     row: 89
     column: 73
@@ -36820,6 +37067,7 @@ strategic_grid:
     row: 89
     column: 84
     terrain: StrategicPlain
+    road: true
   - id: r89c85
     row: 89
     column: 85
@@ -36836,6 +37084,7 @@ strategic_grid:
     row: 89
     column: 88
     terrain: StrategicPlain
+    road: true
   - id: r89c89
     row: 89
     column: 89
@@ -37176,10 +37425,12 @@ strategic_grid:
     row: 90
     column: 72
     terrain: StrategicPlain
+    road: true
   - id: r90c73
     row: 90
     column: 73
     terrain: StrategicSemiUrban
+    road: true
   - id: r90c74
     row: 90
     column: 74
@@ -37224,6 +37475,7 @@ strategic_grid:
     row: 90
     column: 84
     terrain: StrategicSemiUrban
+    road: true
   - id: r90c85
     row: 90
     column: 85
@@ -37240,6 +37492,7 @@ strategic_grid:
     row: 90
     column: 88
     terrain: StrategicPlain
+    road: true
   - id: r90c89
     row: 90
     column: 89
@@ -37580,6 +37833,7 @@ strategic_grid:
     row: 91
     column: 72
     terrain: StrategicSemiUrban
+    road: true
   - id: r91c73
     row: 91
     column: 73
@@ -37628,10 +37882,12 @@ strategic_grid:
     row: 91
     column: 84
     terrain: StrategicUrban
+    road: true
   - id: r91c85
     row: 91
     column: 85
     terrain: StrategicUrban
+    road: true
   - id: r91c86
     row: 91
     column: 86
@@ -37640,10 +37896,12 @@ strategic_grid:
     row: 91
     column: 87
     terrain: StrategicPlain
+    road: true
   - id: r91c88
     row: 91
     column: 88
     terrain: StrategicPlain
+    road: true
   - id: r91c89
     row: 91
     column: 89
@@ -37984,10 +38242,12 @@ strategic_grid:
     row: 92
     column: 72
     terrain: StrategicSemiUrban
+    road: true
   - id: r92c73
     row: 92
     column: 73
     terrain: StrategicPlain
+    road: true
   - id: r92c74
     row: 92
     column: 74
@@ -38036,14 +38296,17 @@ strategic_grid:
     row: 92
     column: 85
     terrain: StrategicUrban
+    road: true
   - id: r92c86
     row: 92
     column: 86
     terrain: StrategicUrban
+    road: true
   - id: r92c87
     row: 92
     column: 87
     terrain: StrategicPlain
+    road: true
   - id: r92c88
     row: 92
     column: 88
@@ -38392,6 +38655,7 @@ strategic_grid:
     row: 93
     column: 73
     terrain: StrategicPlain
+    road: true
   - id: r93c74
     row: 93
     column: 74
@@ -38436,10 +38700,12 @@ strategic_grid:
     row: 93
     column: 84
     terrain: StrategicSemiUrban
+    road: true
   - id: r93c85
     row: 93
     column: 85
     terrain: StrategicSemiUrban
+    road: true
   - id: r93c86
     row: 93
     column: 86
@@ -38796,10 +39062,12 @@ strategic_grid:
     row: 94
     column: 73
     terrain: StrategicPlain
+    road: true
   - id: r94c74
     row: 94
     column: 74
     terrain: StrategicPlain
+    road: true
   - id: r94c75
     row: 94
     column: 75
@@ -38840,6 +39108,7 @@ strategic_grid:
     row: 94
     column: 84
     terrain: StrategicPlain
+    road: true
   - id: r94c85
     row: 94
     column: 85
@@ -39200,14 +39469,17 @@ strategic_grid:
     row: 95
     column: 73
     terrain: StrategicSemiUrban
+    road: true
   - id: r95c74
     row: 95
     column: 74
     terrain: StrategicPlain
+    road: true
   - id: r95c75
     row: 95
     column: 75
     terrain: StrategicPlain
+    road: true
   - id: r95c76
     row: 95
     column: 76
@@ -39240,10 +39512,12 @@ strategic_grid:
     row: 95
     column: 83
     terrain: StrategicPlain
+    road: true
   - id: r95c84
     row: 95
     column: 84
     terrain: StrategicPlain
+    road: true
   - id: r95c85
     row: 95
     column: 85
@@ -39604,6 +39878,7 @@ strategic_grid:
     row: 96
     column: 73
     terrain: StrategicSemiUrban
+    road: true
   - id: r96c74
     row: 96
     column: 74
@@ -39612,10 +39887,12 @@ strategic_grid:
     row: 96
     column: 75
     terrain: StrategicPlain
+    road: true
   - id: r96c76
     row: 96
     column: 76
     terrain: StrategicPlain
+    road: true
   - id: r96c77
     row: 96
     column: 77
@@ -39636,14 +39913,17 @@ strategic_grid:
     row: 96
     column: 81
     terrain: StrategicPlain
+    road: true
   - id: r96c82
     row: 96
     column: 82
     terrain: StrategicPlain
+    road: true
   - id: r96c83
     row: 96
     column: 83
     terrain: StrategicPlain
+    road: true
   - id: r96c84
     row: 96
     column: 84
@@ -40008,6 +40288,7 @@ strategic_grid:
     row: 97
     column: 73
     terrain: StrategicSemiUrban
+    road: true
   - id: r97c74
     row: 97
     column: 74
@@ -40016,6 +40297,7 @@ strategic_grid:
     row: 97
     column: 75
     terrain: StrategicPlain
+    road: true
   - id: r97c76
     row: 97
     column: 76
@@ -40032,14 +40314,17 @@ strategic_grid:
     row: 97
     column: 79
     terrain: StrategicSemiUrban
+    road: true
   - id: r97c80
     row: 97
     column: 80
     terrain: StrategicPlain
+    road: true
   - id: r97c81
     row: 97
     column: 81
     terrain: StrategicPlain
+    road: true
   - id: r97c82
     row: 97
     column: 82
@@ -40412,6 +40697,7 @@ strategic_grid:
     row: 98
     column: 73
     terrain: StrategicSemiUrban
+    road: true
   - id: r98c74
     row: 98
     column: 74
@@ -40420,22 +40706,27 @@ strategic_grid:
     row: 98
     column: 75
     terrain: StrategicPlain
+    road: true
   - id: r98c76
     row: 98
     column: 76
     terrain: StrategicPlain
+    road: true
   - id: r98c77
     row: 98
     column: 77
     terrain: StrategicSemiUrban
+    road: true
   - id: r98c78
     row: 98
     column: 78
     terrain: StrategicPlain
+    road: true
   - id: r98c79
     row: 98
     column: 79
     terrain: StrategicForest
+    road: true
   - id: r98c80
     row: 98
     column: 80
@@ -40816,6 +41107,7 @@ strategic_grid:
     row: 99
     column: 73
     terrain: StrategicSemiUrban
+    road: true
   - id: r99c74
     row: 99
     column: 74
@@ -40824,6 +41116,7 @@ strategic_grid:
     row: 99
     column: 75
     terrain: StrategicPlain
+    road: true
   - id: r99c76
     row: 99
     column: 76
@@ -41224,6 +41517,7 @@ strategic_grid:
     row: 100
     column: 74
     terrain: StrategicPlain
+    road: true
   - id: r100c75
     row: 100
     column: 75

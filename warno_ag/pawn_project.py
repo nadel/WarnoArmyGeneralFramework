@@ -32,6 +32,53 @@ def set_name(row, name, field='name'):
     row[field + '_text'] = {'en': name, 'ru': 'NA'}
 
 
+_NUMBERED_NAME = re.compile(r'(?P<number>[1-9][0-9]*)(?P<suffix>st|nd|rd|th)?(?P<gap>\s+)(?P<base>.+)\Z', re.I)
+_LETTER_NAME = re.compile(r'(?P<letter>[A-Z])(?P<gap>\s+)(?P<base>.+)\Z')
+_LETTER_SIBLING = re.compile(r'(?P<letters>[A-Z]+)\s+(?P<base>.+)\Z')
+
+
+def _letter_number(letters):
+    number = 0
+    for letter in letters:
+        number = number * 26 + ord(letter) - ord('A') + 1
+    return number
+
+
+def _number_letters(number):
+    letters = ''
+    while number:
+        number, remainder = divmod(number - 1, 26)
+        letters = chr(ord('A') + remainder) + letters
+    return letters
+
+
+def first_available_ordinal_name(name, sibling_names):
+    """Renumber a leading numeric or letter ordinal among matching sibling names."""
+    numbered = _NUMBERED_NAME.fullmatch(name)
+    lettered = _LETTER_NAME.fullmatch(name) if numbered is None else None
+    if numbered is None and lettered is None:
+        return name
+    base = (numbered or lettered)['base'].strip().casefold()
+    used = set()
+    for sibling in sibling_names:
+        match = (_NUMBERED_NAME if numbered else _LETTER_SIBLING).fullmatch(sibling)
+        if match and match['base'].strip().casefold() == base:
+            used.add(int(match['number']) if numbered else _letter_number(match['letters']))
+    number = 1
+    while number in used:
+        number += 1
+    match = numbered or lettered
+    if numbered:
+        if numbered['suffix'] is None:
+            prefix = str(number)
+        else:
+            suffix = 'th' if number % 100 in (11, 12, 13) else {1: 'st', 2: 'nd', 3: 'rd'}.get(number % 10, 'th')
+            prefix = str(number) + (suffix.upper() if numbered['suffix'].isupper() else suffix)
+    else:
+        prefix = _number_letters(number)
+    return prefix + match['gap'] + match['base']
+
+
 def unique_id(stem, rows):
     used = {row['id'] for row in rows}
     candidate, number = stem, 2
@@ -121,7 +168,9 @@ class UnitCatalog:
     def requires_transport(self, identifier):
         unit = self.units[identifier]
         return (unit['category'] == 'infantry' or
-                unit['category'] == 'vehicle' and 'Unite_transportable' in unit['tags'])
+                unit['category'] == 'vehicle' and
+                ('Unite_transportable' in unit['tags'] or
+                 {'Crew', 'Infanterie'} <= set(unit['tags'])))
 
     def nations(self, side):
         return sorted({unit['nation'] for unit in self.units.values() if unit['side'] == side})
@@ -311,6 +360,13 @@ class PawnProject:
                 raise ValueError('Choose a parent in the current coalition and Air/Army view.')
         rows = self.children(parent)
         row = copy.deepcopy(clip['row'])
+        named_row = row['definition'] if not parent else row
+        sibling_rows = ([b['definition'] for b in self.battalions
+                         if b['side'] == side and self.mode(b) == mode] if not parent else rows)
+        name = first_available_ordinal_name(display_name(named_row),
+                                            (display_name(sibling) for sibling in sibling_rows))
+        if name != display_name(named_row):
+            set_name(named_row, name)
         stem = battalion_id(row['definition']['name']) if not parent else row['id']
         row['id'] = unique_id(stem, self.battalions if not parent else rows)
         rows.append(row)

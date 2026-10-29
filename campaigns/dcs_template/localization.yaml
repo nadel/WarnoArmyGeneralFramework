@@ -1212,6 +1212,47 @@ translations:
     AT Platoon: NA
     D: NA
     Support Group: NA
+    8th Armored Cavalry: NA
+    Troop HQ: NA
+    9th Air Defense (SA-6): NA
+    1 Battery: NA
+    2 Battery: NA
+    3 Battery: NA
+    Battery HQ: NA
+    SAM Battery: NA
+    SHORAD Attachment: NA
+    1st Air Defense (SA-11): NA
+    2nd Air Defense (SA-3): NA
+    11th Air Defense (SA-11): NA
+    1st Artillery: NA
+    2nd Air Defense (SA-2): NA
+    3rd Air Defense (SA-3): NA
+    6th Air Defense (SA-6): NA
+    A Battery: NA
+    B Battery: NA
+    C Battery: NA
+    Recon Detatchment: NA
+    Security Detatchment: NA
+    1st Air Defense: NA
+    Battery: NA
+    Recon Attachment: NA
+    SHORAD: NA
+    ? 'Principal forces:
+
+
+      #SOV Soviet Forces
+
+
+      #SOV Soviet aviation'
+    : 'NA #SOV #SOV'
+    ? 'Principal forces:
+
+
+      #US Army Forces
+
+
+      #US DFCP 1st Air Force'
+    : 'NA #US #US'
   de:
     'Abkhazia: DCS template': NA
     'NATO: capture Red town 1. USSR: capture Blue town.': NA
@@ -2391,6 +2432,47 @@ translations:
     AT Platoon: NA
     D: NA
     Support Group: NA
+    8th Armored Cavalry: NA
+    Troop HQ: NA
+    9th Air Defense (SA-6): NA
+    1 Battery: NA
+    2 Battery: NA
+    3 Battery: NA
+    Battery HQ: NA
+    SAM Battery: NA
+    SHORAD Attachment: NA
+    1st Air Defense (SA-11): NA
+    2nd Air Defense (SA-3): NA
+    11th Air Defense (SA-11): NA
+    1st Artillery: NA
+    2nd Air Defense (SA-2): NA
+    3rd Air Defense (SA-3): NA
+    6th Air Defense (SA-6): NA
+    A Battery: NA
+    B Battery: NA
+    C Battery: NA
+    Recon Detatchment: NA
+    Security Detatchment: NA
+    1st Air Defense: NA
+    Battery: NA
+    Recon Attachment: NA
+    SHORAD: NA
+    ? 'Principal forces:
+
+
+      #SOV Soviet Forces
+
+
+      #SOV Soviet aviation'
+    : 'NA #SOV #SOV'
+    ? 'Principal forces:
+
+
+      #US Army Forces
+
+
+      #US DFCP 1st Air Force'
+    : 'NA #US #US'
   es:
     'Abkhazia: DCS template': NA
     'NATO: capture Red town 1. USSR: capture Blue town.': NA
@@ -3569,6 +3651,47 @@ translations:
     AT Platoon: NA
     D: NA
     Support Group: NA
+    8th Armored Cavalry: NA
+    Troop HQ: NA
+    9th Air Defense (SA-6): NA
+    1 Battery: NA
+    2 Battery: NA
+    3 Battery: NA
+    Battery HQ: NA
+    SAM Battery: NA
+    SHORAD Attachment: NA
+    1st Air Defense (SA-11): NA
+    2nd Air Defense (SA-3): NA
+    11th Air Defense (SA-11): NA
+    1st Artillery: NA
+    2nd Air Defense (SA-2): NA
+    3rd Air Defense (SA-3): NA
+    6th Air Defense (SA-6): NA
+    A Battery: NA
+    B Battery: NA
+    C Battery: NA
+    Recon Detatchment: NA
+    Security Detatchment: NA
+    1st Air Defense: NA
+    Battery: NA
+    Recon Attachment: NA
+    SHORAD: NA
+    ? 'Principal forces:
+
+
+      #SOV Soviet Forces
+
+
+      #SOV Soviet aviation'
+    : 'NA #SOV #SOV'
+    ? 'Principal forces:
+
+
+      #US Army Forces
+
+
+      #US DFCP 1st Air Force'
+    : 'NA #US #US'
   pl:
     'Abkhazia: DCS template': NA
     'NATO: capture Red town 1. USSR: capture Blue town.': NA
@@ -4717,6 +4840,47 @@ translations:
     AT Platoon: NA
     D: NA
     Support Group: NA
+    8th Armored Cavalry: NA
+    Troop HQ: NA
+    9th Air Defense (SA-6): NA
+    1 Battery: NA
+    2 Battery: NA
+    3 Battery: NA
+    Battery HQ: NA
+    SAM Battery: NA
+    SHORAD Attachment: NA
+    1st Air Defense (SA-11): NA
+    2nd Air Defense (SA-3): NA
+    11th Air Defense (SA-11): NA
+    1st Artillery: NA
+    2nd Air Defense (SA-2): NA
+    3rd Air Defense (SA-3): NA
+    6th Air Defense (SA-6): NA
+    A Battery: NA
+    B Battery: NA
+    C Battery: NA
+    Recon Detatchment: NA
+    Security Detatchment: NA
+    1st Air Defense: NA
+    Battery: NA
+    Recon Attachment: NA
+    SHORAD: NA
+    ? 'Principal forces:
+
+
+      #SOV Soviet Forces
+
+
+      #SOV Soviet aviation'
+    : 'NA #SOV #SOV'
+    ? 'Principal forces:
+
+
+      #US Army Forces
+
+
+      #US DFCP 1st Air Force'
+    : 'NA #US #US'
   zh:
     'Abkhazia: DCS template': NA
     'NATO: capture Red town 1. USSR: capture Blue town.': NA
@@ -5759,3 +5923,44 @@ translations:
     AT Platoon: NA
     D: NA
     Support Group: NA
+    8th Armored Cavalry: NA
+    Troop HQ: NA
+    9th Air Defense (SA-6): NA
+    1 Battery: NA
+    2 Battery: NA
+    3 Battery: NA
+    Battery HQ: NA
+    SAM Battery: NA
+    SHORAD Attachment: NA
+    1st Air Defense (SA-11): NA
+    2nd Air Defense (SA-3): NA
+    11th Air Defense (SA-11): NA
+    1st Artillery: NA
+    2nd Air Defense (SA-2): NA
+    3rd Air Defense (SA-3): NA
+    6th Air Defense (SA-6): NA
+    A Battery: NA
+    B Battery: NA
+    C Battery: NA
+    Recon Detatchment: NA
+    Security Detatchment: NA
+    1st Air Defense: NA
+    Battery: NA
+    Recon Attachment: NA
+    SHORAD: NA
+    ? 'Principal forces:
+
+
+      #SOV Soviet Forces
+
+
+      #SOV Soviet aviation'
+    : 'NA #SOV #SOV'
+    ? 'Principal forces:
+
+
+      #US Army Forces
+
+
+      #US DFCP 1st Air Force'
+    : 'NA #US #US'

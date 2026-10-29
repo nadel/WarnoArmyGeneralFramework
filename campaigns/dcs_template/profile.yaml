@@ -42,7 +42,7 @@ script:
   - 300
 strategic_map:
   id: dcs_abkhazia_template_grid
-  map_name: AGF_dcs_abkhazia_template_2ef8506a2702
+  map_name: AGF_dcs_abkhazia_template_97878df59dac
   dimensions:
     width: 101
     height: 101

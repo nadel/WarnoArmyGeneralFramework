@@ -6,11 +6,46 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import yaml
 
-from warno_ag.pawn_project import PawnProject, UnitCatalog, battalion_id, display_name, set_name
+from warno_ag.pawn_project import (
+    PawnProject, UnitCatalog, battalion_id, display_name, first_available_ordinal_name, set_name,
+)
+from warno_ag.pawn_editor import PawnEditor, support_from_fields
+
+
+class SupportFieldsTests(unittest.TestCase):
+    def test_artillery_and_air_defence_use_explicit_strategic_ap_radius(self):
+        self.assertEqual(support_from_fields('artillery', '10'),
+                         {'kind': 'artillery', 'radius_ap': 10})
+        self.assertEqual(support_from_fields('air_defence', '6.5'),
+                         {'kind': 'air_defence', 'radius_ap': 6.5})
+        self.assertIsNone(support_from_fields('', '  '))
+
+    def test_support_fields_reject_incomplete_and_invalid_values(self):
+        for kind, radius in (('', '6'), ('artillery', ''), ('air_defence', '0'),
+                             ('artillery', '1001'), ('air_defence', 'nan'),
+                             ('artillery', 'inf'), ('artillery', 'far'), ('other', '10')):
+            with self.subTest(kind=kind, radius=radius), self.assertRaises(ValueError):
+                support_from_fields(kind, radius)
+
+
+class OrdinalNameTests(unittest.TestCase):
+    def test_numeric_styles_use_first_gap_and_correct_ordinal_suffix(self):
+        names = ['1st Company', '3 Company', '1st Tank Company']
+        self.assertEqual(first_available_ordinal_name('9th Company', names), '2nd Company')
+        self.assertEqual(first_available_ordinal_name('9 Company', names), '2 Company')
+        self.assertEqual(first_available_ordinal_name('3rd Company', []), '1st Company')
+        self.assertEqual(first_available_ordinal_name('11th Company',
+                         [f'{number} Company' for number in range(1, 11)]), '11th Company')
+
+    def test_letter_style_and_nonordinal_names(self):
+        self.assertEqual(first_available_ordinal_name('C Company', ['A Company', 'C Company']), 'B Company')
+        self.assertEqual(first_available_ordinal_name('C Company', []), 'A Company')
+        self.assertEqual(first_available_ordinal_name('HQ Company', ['HQ Company']), 'HQ Company')
+        self.assertEqual(first_available_ordinal_name('a company', []), 'a company')
 
 
 class PawnFixture(unittest.TestCase):
@@ -94,8 +129,86 @@ class PawnFixture(unittest.TestCase):
                 ('tank_ddr', 'Tank_DDR', 'Truck_DDR', 1, 1)))
         return UnitCatalog(self.catalog_folder)
 
+    def extend_weapon_team_catalog(self):
+        # WARNO catalogs classify these crew-served infantry teams as vehicles.
+        with (self.catalog_folder / 'units.csv').open('a', encoding='utf-8', newline='') as stream:
+            csv.writer(stream).writerows((
+                ('HMGteam_M60_US', 'M60 7,62mm', 'vehicle', 'Crew,GroundUnits,Infanterie,Unite'),
+                ('HMGteam_AGS17_SOV', 'PLAMYA 30mm', 'vehicle', 'Crew,GroundUnits,Infanterie,Unite'),
+                ('Truck_SOV', 'SOVIET TRUCK', 'vehicle', 'Transport')))
+        with (self.catalog_folder / 'packs.csv').open('a', encoding='utf-8', newline='') as stream:
+            csv.writer(stream).writerows((
+                ('m60_team', 'HMGteam_M60_US', 'Truck_US', 1, 1),
+                ('plamya_team', 'HMGteam_AGS17_SOV', 'Truck_SOV', 1, 1)))
+        return UnitCatalog(self.catalog_folder)
+
 
 class PawnProjectTests(PawnFixture):
+    def test_paste_claims_first_ordinal_at_each_hierarchy_level(self):
+        p = self.project
+        destination = p.add((), 'nato', 'army', 'Empty Battalion')
+        destination_path = (p.battalions.index(destination),)
+        set_name(p.node((0, 0)), '3rd Company')
+        p.copy((0, 0))
+        first = p.paste(destination_path, 'nato', 'army')
+        second = p.paste(destination_path, 'nato', 'army')
+        self.assertEqual((display_name(first), display_name(second)), ('1st Company', '2nd Company'))
+        self.assertNotEqual(first['id'], second['id'])
+        self.assertEqual(first['name_text']['ru'], 'NA')
+
+        set_name(p.node((0, 0, 0)), 'C Platoon')
+        p.copy((0, 0, 0))
+        first_platoon = p.paste((*destination_path, 0), 'nato', 'army')
+        second_platoon = p.paste((*destination_path, 0), 'nato', 'army')
+        self.assertEqual((display_name(first_platoon), display_name(second_platoon)),
+                         ('A Platoon', 'B Platoon'))
+        self.assertNotEqual(first_platoon['id'], second_platoon['id'])
+
+        set_name(p.node((0,))['definition'], '3rd Battalion')
+        p.copy((0,))
+        first_battalion = p.paste((), 'nato', 'army')
+        second_battalion = p.paste((), 'nato', 'army')
+        self.assertEqual((display_name(first_battalion['definition']),
+                          display_name(second_battalion['definition'])),
+                         ('1st Battalion', '2nd Battalion'))
+        self.assertNotEqual(first_battalion['id'], second_battalion['id'])
+        p.validate()
+        p.save()
+        reopened = PawnProject(self.campaign, self.catalog)
+        self.assertEqual([display_name(row['definition']) for row in reopened.battalions[-2:]],
+                         ['1st Battalion', '2nd Battalion'])
+
+    def test_battalion_ordinals_are_scoped_to_coalition_and_view(self):
+        p = self.project
+        set_name(p.node((0,))['definition'], '1st Squadron')
+        set_name(p.node((2,))['definition'], '1st Squadron')
+        set_name(p.node((3,))['definition'], '3rd Squadron')
+        p.copy((3,))
+        pasted = p.paste((), 'nato', 'air')
+        self.assertEqual(display_name(pasted['definition']), '1st Squadron')
+
+    def test_editor_apply_saves_artillery_and_air_defence_support_without_display(self):
+        for index, kind, role, radius in ((0, 'artillery', 'ground_support', '10'),
+                                           (1, 'air_defence', 'auxiliary_support', '6')):
+            app = PawnEditor.__new__(PawnEditor)
+            app.project, app.path, app.form_dirty = self.project, (index,), True
+            values = {
+                'name': self.project.node((index,))['definition']['name'],
+                'organization': 'Brigade', 'country': 'US', 'emblem': '',
+                'type': 'mechanized', 'battle_role': role, 'icon': '', 'aircraft_role': '',
+                'support_kind': kind, 'support_radius_ap': radius, 'visual': '',
+            }
+            app.fields = {key: Mock(get=Mock(return_value=value)) for key, value in values.items()}
+            app.visual_choices = {}
+            app.tree, app.load_form, app.status, app.error = Mock(), Mock(), Mock(), Mock()
+            self.assertTrue(app.apply())
+            app.error.assert_not_called()
+        self.project.save()
+        reopened = PawnProject(self.campaign, self.catalog)
+        for index, kind, radius in ((0, 'artillery', 10), (1, 'air_defence', 6)):
+            self.assertEqual(reopened.node((index,))['definition']['strategic']['support'],
+                             {'kind': kind, 'radius_ap': radius})
+
     def test_emblem_tokens_are_optional_and_loaded_without_rewriting_the_recipe(self):
         self.assertEqual(self.project.emblem_tokens, ())
         self.write('emblems.yaml', {'schema': 1, 'emblems': [
@@ -342,6 +455,21 @@ class PawnProjectTests(PawnFixture):
             p.set_unit((0, 0, 0), unit, 'Truck_US')
             entry = p.node((0, 0, 0))['units'][-1]
             self.assertEqual(p.packs[entry['type']]['transport'], 'Truck_US')
+
+    def test_vehicle_weapon_teams_require_and_keep_their_transport(self):
+        self.catalog = self.extend_weapon_team_catalog()
+        self.project.catalog = self.catalog
+        for path, unit, transport in (((0, 0, 0), 'HMGteam_M60_US', 'Truck_US'),
+                                      ((2, 0, 0), 'HMGteam_AGS17_SOV', 'Truck_SOV')):
+            with self.subTest(unit=unit):
+                self.assertTrue(self.catalog.requires_transport(unit))
+                before = copy.deepcopy(self.project.documents)
+                with self.assertRaisesRegex(ValueError, 'requires a transport'):
+                    self.project.set_unit(path, unit)
+                self.assertEqual(self.project.documents, before)
+                self.project.set_unit(path, unit, transport)
+                entry = self.project.node(path)['units'][-1]
+                self.assertEqual(self.project.packs[entry['type']]['transport'], transport)
 
     def test_other_units_ignore_even_stale_or_enemy_transport_selections(self):
         p = self.project
@@ -627,6 +755,40 @@ class PawnEditorDesktopTests(PawnFixture):
         self.assertEqual(self.app.project.node((0,))['definition']['formation'], formation)
         self.assertEqual(self.app.project.documents['localization.yaml']['translations']['de']['Brigade'], 'NA')
 
+    def test_support_fields_save_reload_and_clear_for_artillery_and_aa(self):
+        for index, kind, role, radius in ((0, 'artillery', 'ground_support', '10'),
+                                           (1, 'air_defence', 'auxiliary_support', '6')):
+            self.select((index,))
+            self.app.fields['battle_role'].set(role)
+            self.app.fields['support_kind'].set(kind)
+            self.app.fields['support_radius_ap'].set(radius)
+            self.assertTrue(self.app.apply())
+            self.assertEqual(self.app.project.node((index,))['definition']['strategic']['support'],
+                             {'kind': kind, 'radius_ap': int(radius)})
+        self.assertTrue(self.app.save())
+        self.app.open()
+        for index, kind, role, radius in ((0, 'artillery', 'ground_support', '10'),
+                                           (1, 'air_defence', 'auxiliary_support', '6')):
+            self.select((index,))
+            self.assertEqual(self.app.fields['support_kind'].get(), kind)
+            self.assertEqual(self.app.fields['support_radius_ap'].get(), radius)
+            self.assertEqual(self.app.fields['battle_role'].get(), role)
+        self.app.fields['support_kind'].set('')
+        self.app.fields['support_radius_ap'].set('')
+        self.app.fields['battle_role'].set('fighter')
+        self.assertTrue(self.app.apply())
+        self.assertNotIn('support', self.app.project.node((1,))['definition']['strategic'])
+
+    def test_invalid_support_edit_leaves_pawn_unchanged(self):
+        self.select((0,))
+        before = copy.deepcopy(self.app.project.node((0,)))
+        self.app.fields['battle_role'].set('ground_support')
+        self.app.fields['support_kind'].set('artillery')
+        self.app.fields['support_radius_ap'].set('0')
+        with patch('warno_ag.pawn_editor.messagebox.showerror'):
+            self.assertFalse(self.app.apply())
+        self.assertEqual(self.app.project.node((0,)), before)
+
     def test_emblem_changes_preserve_formation_and_allow_clearing_existing_stock_token(self):
         self.open_with_emblems()
         definition = self.app.project.node((0,))['definition']
@@ -859,6 +1021,24 @@ class PawnEditorDesktopTests(PawnFixture):
         self.app.add_unit()
         entry = self.app.project.node((0, 0, 0))['units'][-1]
         self.assertEqual(self.app.project.packs[entry['type']]['transport'], 'Truck_US')
+
+    def test_add_weapon_team_uses_selected_transport(self):
+        self.catalog = self.extend_weapon_team_catalog()
+        self.app.open()
+        for side, path, unit, transport in (
+                ('nato', (0, 0, 0), 'HMGteam_M60_US', 'Truck_US'),
+                ('pact', (2, 0, 0), 'HMGteam_AGS17_SOV', 'Truck_SOV')):
+            with self.subTest(unit=unit):
+                self.app.side.set(side)
+                self.app.change_view()
+                self.select(path)
+                self.app.catalog_tree.selection_set(unit)
+                self.app.select_catalog()
+                self.assertIn('Transport: required', self.app.unit_info.get())
+                self.app.fields['transport'].set(self.catalog.label(transport))
+                self.app.add_unit()
+                entry = self.app.project.node(path)['units'][-1]
+                self.assertEqual(self.app.project.packs[entry['type']]['transport'], transport)
 
     def test_update_from_infantry_to_vehicle_omits_selected_transport(self):
         self.select((0, 0, 0))

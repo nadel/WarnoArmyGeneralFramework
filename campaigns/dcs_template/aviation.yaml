@@ -4,8 +4,8 @@ airfields:
   side: nato
   country: US
   position:
-  - 421766.3366336634
-  - 486653.4653465347
+  - 1161479.6039603963
+  - 940863.3663366337
   name:
     ru: NA
     en: Blue Airbase
@@ -13,8 +13,8 @@ airfields:
   side: pact
   country: SOV
   position:
-  - 19466.13861386139
-  - 19466.13861386139
+  - 58398.41584158416
+  - 6488.712871287129
   name:
     ru: NA
     en: Red Airbase

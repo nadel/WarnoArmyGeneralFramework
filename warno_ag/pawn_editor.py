@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import math
 from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
@@ -11,6 +12,27 @@ import yaml
 
 from .pawn_project import COUNTRIES, PawnProject, UnitCatalog, display_name, set_name
 from .pawn import STRATEGIC_ICONS
+
+
+def support_from_fields(kind: str, radius_text: str) -> dict | None:
+    """Convert the optional strategic support controls into authored YAML data."""
+    radius_text = radius_text.strip()
+    if not kind:
+        if radius_text:
+            raise ValueError('Choose a support kind or clear the support radius.')
+        return None
+    if kind not in ('artillery', 'air_defence'):
+        raise ValueError('Choose artillery or air_defence for support kind.')
+    try:
+        radius = int(radius_text)
+    except ValueError:
+        try:
+            radius = float(radius_text)
+        except ValueError:
+            raise ValueError('Support radius must be a number in AP cells.') from None
+    if not 0 < radius <= 1000 or not math.isfinite(radius):
+        raise ValueError('Support radius must be greater than 0 and at most 1000 AP cells.')
+    return {'kind': kind, 'radius_ap': radius}
 
 
 class PropertiesDialog(simpledialog.Dialog):
@@ -61,6 +83,7 @@ class PawnEditor:
         self.nations = {side: {} for side in COUNTRIES}
         self.fields = {key: tk.StringVar() for key in (
             'name', 'organization', 'country', 'type', 'battle_role', 'icon', 'aircraft_role', 'visual', 'emblem',
+            'support_kind', 'support_radius_ap',
             'airfield', 'availability', 'turn', 'event', 'choice', 'withdraw_turn', 'losses',
             'count', 'experience', 'transport')}
         self.hq = tk.BooleanVar()
@@ -134,6 +157,11 @@ class PawnEditor:
         self.visual_combo = self._field(strategic, 6, 'Map model', 'visual', ())
         self.emblem_combo = self._field(strategic, 7, 'Emblem', 'emblem', ('',))
         self.emblem_combo.configure(state='disabled')
+        self.support_combo = self._field(strategic, 8, 'Support kind', 'support_kind',
+                                         ('', 'artillery', 'air_defence'))
+        self.support_radius_entry = self._field(strategic, 9, 'Support radius (AP)', 'support_radius_ap')
+        ttk.Label(strategic, text='Strategic coverage radius; tactical weapon range comes from the units.',
+                  wraplength=400).grid(row=10, column=0, columnspan=2, sticky='w', padx=3, pady=(2, 4))
         for row, (label, key, choices) in enumerate((
                 ('Airfield', 'airfield', ()), ('Availability', 'availability', ('turn', 'event')),
                 ('Arrival turn', 'turn', None), ('Event ID', 'event', None), ('Choice (zero based)', 'choice', None),
@@ -302,6 +330,8 @@ class PawnEditor:
             self.roster.delete(*self.roster.get_children())
             self.selection_label.configure(text='Select a pawn')
             self.emblem_combo.configure(values=('', *self.project.emblem_tokens), state='disabled')
+            self.support_combo.configure(state='disabled')
+            self.support_radius_entry.configure(state='disabled')
             if self.path is None:
                 return
             node = self.project.node(self.path)
@@ -310,6 +340,8 @@ class PawnEditor:
             self.fields['name'].set(display_name(row))
             self.hq.set(row.get('hq', False))
             if len(self.path) == 1:
+                self.support_combo.configure(state='readonly')
+                self.support_radius_entry.configure(state='normal')
                 emblem = row.get('formation', {}).get('emblem', '')
                 choices = list(self.project.emblem_tokens)
                 if emblem and emblem not in choices:
@@ -321,6 +353,9 @@ class PawnEditor:
                 strategy = row['strategic']
                 for key in ('type', 'battle_role', 'icon', 'aircraft_role'):
                     self.fields[key].set(strategy.get(key, ''))
+                support = strategy.get('support', {})
+                self.fields['support_kind'].set(support.get('kind', ''))
+                self.fields['support_radius_ap'].set(str(support['radius_ap']) if support else '')
                 visual = strategy.get('visual')
                 self.fields['visual'].set(self.project.catalog.label(visual['unit']) if isinstance(visual, dict) else visual or '')
                 fields = [f for f in self.project.aviation['airfields'] if f['side'] == node['side']]
@@ -397,6 +432,12 @@ class PawnEditor:
                         strategy[key] = value
                     else:
                         strategy.pop(key, None)
+                support = support_from_fields(self.fields['support_kind'].get(),
+                                              self.fields['support_radius_ap'].get())
+                if support is not None:
+                    strategy['support'] = support
+                else:
+                    strategy.pop('support', None)
                 visual = self.fields['visual'].get()
                 if visual in self.visual_choices:
                     strategy['visual'] = {'unit': self.visual_choices[visual]}

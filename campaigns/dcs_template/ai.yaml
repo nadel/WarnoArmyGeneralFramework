@@ -24,15 +24,3 @@ orders:
   start_turn: 1
   route:
   - sukhumi_south_gate
-- unit: dep_bn_2nd_motor_rifle_battalion
-  type: move_to
-  target: sukhumi_inland_flank
-  start_turn: 1
-  route:
-  - sukhumi_inland_flank
-- unit: dep_bn_3rd_motor_rifle_battalion
-  type: move_to
-  target: flag_r11c29
-  start_turn: 1
-  route:
-  - flag_r11c29

@@ -6,7 +6,7 @@ title:
   ru: NA
 summary:
   ru: 'НАТО: взять Севастополь. СССР: отбить Качу.'
-  en: 'NATO: Do Stuff. USSR: Do Stuff.'
+  en: '...'
 turns: 20
 date:
 - 1989
@@ -48,33 +48,19 @@ menu:
       en: 'Principal forces:
 
 
-        #US 2nd Marine Division
-
-        #US 6th and 8th Marines
-
-        #US 1st Tank Regiment
-
-        #US 10th Marines artillery
+        #US Army Forces
 
 
         #US DFCP 1st Air Force'
       ru: NA
     pact:
-      ru: NA
       en: 'Principal forces:
 
 
-        #SOV 810th Naval Infantry Brigade
-
-        #SOV 157th Motor Rifle Division
-
-        #SOV 60th Air Defence Corps
-
-        #SOV Black Sea Fleet garrisons and reserves
-
-        #SOV Kacha territorial defence
+        #SOV Soviet Forces
 
 
         #SOV Soviet aviation'
+      ru: NA
   image: artwork/menu/placeholder.png
   attacker: nato
