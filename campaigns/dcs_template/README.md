@@ -2,9 +2,9 @@
 
 This is a simple 20-turn campaign on the imported Abkhazia map, intended as the starting point for DCS campaign authoring. The three objectives retain placeholder town names until the scenario is developed further.
 
-- All 67 ground and helicopter formations are placed at the start: 33 NATO formations around **Blue town**, 17 Soviet formations around **Red town 1**, and 17 around **Red town 2**. Each starts in its own land cell, in friendly initial territory, on the connected native movement grid.
-- All 8 air wings are available from turn 1 and remain available throughout the campaign.
-- Unit compositions are preserved, including the existing difficulty-variant rosters. Each roster is instantiated once. Units start without fatigue, scripted losses or turn locks; ground formations retain their normal action-point recovery limits.
+- `battalions/forces.yaml` defines the battalion rosters and unit counts; `deployments.yaml` determines which ground formations start on the map and where they start. Starting deployments occupy friendly land cells on the connected native movement grid.
+- The air wings listed in `aviation.yaml` are available from turn 1 and remain available throughout the campaign.
+- Starting formations have no fatigue, scripted losses or turn locks; ground formations retain their normal action-point recovery limits.
 - There are no scripted events, decisions, reserve cards, delayed reinforcements, cinematics, aircraft withdrawals or capture deadlines.
 - NATO wins by capturing **Red town 1** (`flag_r11c29`). The USSR wins by capturing **Blue town** (`flag_r24c40`), or by holding Red town 1 until the 20-turn limit. Either decisive capture ends the campaign immediately.
 - **Red town 2** (`flag_r4c7`) is a supporting capture objective. It does not unlock units or trigger events.

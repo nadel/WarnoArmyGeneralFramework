@@ -17,9 +17,10 @@
     - add any specific instructions as necessary.
 - with warno closed, use `.\scripts\Run-TestBuild.ps1 .\campaigns\<CAMPAIGN_FOLDER> artifacts/temp-build` to try to build and install the campaign
 - Open WARNO, and start a campaign. Once started, save the campaign.
-- WORK IN PROGRESS
-  - create the warno pawn file
-  - create the mapping from the warno pawn file
+- from strategic_dcs, launch the WARNO Mapping Editor
+  - map units 1:1
+  - for any complicated units (ie, SAMS), create a specific rule for that type of platoon
+- from strategic_dcs, create a WARNO campaign, and point to the saves/files created
 
 
 
