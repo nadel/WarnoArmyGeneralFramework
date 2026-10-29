@@ -59,7 +59,7 @@ def scheduled_missions(group,order,side,members,compiled,*,add,prop,ref,boolean,
                 target=target,final_target=plan['target'],support=plan['type'] in {'support','reserve','air_support'})
             remaining=route[route.index(target):] if continuous and not defensive else [target]
             properties=[prop(cls,'Blocking',boolean(False)),prop(cls,'Group',ref(group,'TGDVariableUnitGroup')),
-                prop(cls,'ExecuteOnlyOnIAActivated',boolean(False)),prop(cls,'OrderCancelable',boolean(True)),
+                prop(cls,'ExecuteOnlyOnIAActivated',boolean(True)),prop(cls,'OrderCancelable',boolean(True)),
                 prop(cls,'AttackEnemyInRadius',integer(attack_radius)),
                 prop(cls,'UseOnlyUnitInMissionToAttack',boolean(not mission_cooperates(compiled, side))),
                 prop(cls,'WaypointReachedRadius',integer(waypoint_radius)),
@@ -93,7 +93,7 @@ def scheduled_missions(group,order,side,members,compiled,*,add,prop,ref,boolean,
             deploy=add('TGDDescriptorLaunchFortifyAntiAir',[
                 prop('TGDDescriptorLaunchFortifyAntiAir','Group',ref(group,'TGDVariableUnitGroup')),
                 prop('TGDDescriptorLaunchFortifyAntiAir','Blocking',boolean(False)),
-                prop('TGDDescriptorLaunchFortifyAntiAir','ExecuteOnlyOnIAActivated',boolean(False)),
+                prop('TGDDescriptorLaunchFortifyAntiAir','ExecuteOnlyOnIAActivated',boolean(True)),
                 prop('TGDDescriptorLaunchFortifyAntiAir','OrderCancelable',boolean(True)),
                 prop('TGDDescriptorLaunchFortifyAntiAir','FreeOrder',boolean(False))])
             selected=add('TGDDescriptorSequential',[

@@ -1446,9 +1446,9 @@ def authored_script_contract(raw, compiled):
                 allowed_routes.update(tuple(targets[target] for target in route[index:])
                                       for index in range(len(route)))
             for item in group_missions:
-                if (_property(item,'Blocking')['value'] or _property(item,'ExecuteOnlyOnIAActivated')['value']
+                if (_property(item,'Blocking')['value'] or not _property(item,'ExecuteOnlyOnIAActivated')['value']
                         or not _property(item,'OrderCancelable')['value']):
-                    raise ValueError('Refreshing AI needs cancelable, nonblocking missions')
+                    raise ValueError('Refreshing AI needs AI-only, cancelable, nonblocking missions')
                 if _property(item,'UseOnlyUnitInMissionToAttack')['value'] != (not mission_cooperates(compiled, side)):
                     raise ValueError('Refreshing AI cooperation differs')
                 if ai_mission_version>=5 and item['class']=='TGDDescriptorStrategicMoveAndAttack':
