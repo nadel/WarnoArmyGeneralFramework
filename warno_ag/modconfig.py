@@ -20,12 +20,16 @@ def _validate_local_mod_id(local_mod_id):
         raise ValueError('Invalid local mod identity')
 
 
-def validate_scenario_config(raw, display_name, *, local_mod_id=None):
+def validate_scenario_config(raw, display_name, *, local_mod_id=None, build_version=None):
     """Accept only a gameplay config shaped by the current official generator."""
     parser = _parse(raw)
     props, compatibility = parser['Properties'], parser['Config']
     if props.get('Name') != display_name:
         raise ValueError('Scenario display name mismatch')
+    if build_version is not None:
+        from .build_version import native_version
+        if props.get('Version') != str(native_version(build_version)):
+            raise ValueError('Scenario build version mismatch')
     if local_mod_id is not None:
         _validate_local_mod_id(local_mod_id)
         if props.get('ID') != str(local_mod_id):
@@ -44,7 +48,7 @@ def validate_scenario_config(raw, display_name, *, local_mod_id=None):
     return parser
 
 
-def scenario_config(source, display_name, *, local_mod_id=None):
+def scenario_config(source, display_name, *, local_mod_id=None, build_version=None):
     """Set local identity without changing the generator's compatibility data."""
     parser = _parse(source)
     if parser['Properties'].get('ModGenVersion') != '201602':
@@ -54,6 +58,12 @@ def scenario_config(source, display_name, *, local_mod_id=None):
     if len(cosmetic_values) > 1 or any(value != '0' for value in cosmetic_values):
         raise ValueError('Source Config.ini has conflicting CosmeticOnly flags')
     text = source.decode('utf-8-sig')
+    if build_version is not None:
+        from .build_version import native_version
+        text, count = re.subn(r'(?m)^(Version\s*=\s*)\d+(?=\s|;|$)',
+                              lambda match: match[1] + str(native_version(build_version)), text)
+        if count != 1:
+            raise ValueError('Source Config.ini has no unique numeric Version field')
     if local_mod_id is not None:
         _validate_local_mod_id(local_mod_id)
         previous_id = parser['Properties'].get('ID')
@@ -87,5 +97,6 @@ def scenario_config(source, display_name, *, local_mod_id=None):
     if count != 1:
         raise ValueError('Source Config.ini has no Name field')
     raw = output.replace('\n', '\r\n').replace('\r\r\n', '\r\n').encode('utf-8')
-    validate_scenario_config(raw, display_name, local_mod_id=local_mod_id)
+    validate_scenario_config(raw, display_name, local_mod_id=local_mod_id,
+                             build_version=build_version)
     return raw

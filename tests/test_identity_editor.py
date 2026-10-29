@@ -51,6 +51,15 @@ class IdentityFixture(unittest.TestCase):
                 'nato': '#US Forces', 'pact': '#SOV Forces', **kwargs}
 
 class IdentityProjectTests(IdentityFixture):
+    def test_major_minor_edit_resets_build_counter(self):
+        self.write('version.yaml', {'major': 0, 'minor': 1, 'build': 27})
+        self.project = IdentityProject(self.folder)
+        self.assertEqual((self.project.values['major'], self.project.values['minor']), ('0', '1'))
+        backup = self.project.save({**self.project.values, 'major': '1', 'minor': '2'})
+        self.assertEqual(self.read('version.yaml'), {'major': 1, 'minor': 2, 'build': 0})
+        self.assertEqual(yaml.safe_load((backup / 'version.yaml').read_text(encoding='utf-8')),
+                         {'major': 0, 'minor': 1, 'build': 27})
+
     def test_save_coordinates_identity_and_preserves_unrelated_fields(self):
         before = copy.deepcopy(self.project.documents)
         backup = self.project.save(self.changed())

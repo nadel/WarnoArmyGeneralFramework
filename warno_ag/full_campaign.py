@@ -24,7 +24,7 @@ SUBTITLE_HASH = bytes.fromhex('1f0ab9d25a71cc44')
 BRIEF_HASH = bytes.fromhex('2f0ab9d25a71cc44')
 OBJECTIVES_HASH = bytes.fromhex('3f0ab9d25a71cc44')
 MOD_NAME = 'WarnoAGFRedLine1989'
-DISPLAY_NAME = 'AG Framework - Red Line 1989'
+DISPLAY_NAME = 'Red Line 1989'
 BUILD_NAME = 'WarnoAGFRedLineBuild'
 RECEIPT = '.ag-framework-full-receipt.json'
 
@@ -547,6 +547,13 @@ def _owned(target):
     return files, receipt, raw
 
 
+def _installed_identity(identity, target):
+    """Use the owned install's name when replacing a renamed campaign build."""
+    from .modconfig import _parse
+    installed = _parse((target / 'Config.ini').read_bytes())['Properties']['Name']
+    return {**identity, 'display_name': installed}
+
+
 def install_full(bundle, config_path, mod_parent=None):
     identity = _runtime_identity(config_path)
     deploy.ensure_game_stopped()
@@ -594,6 +601,7 @@ def deactivate_full(mod_parent=None, config_path=None):
     deploy.ensure_game_stopped(); root,target=_target(mod_parent, config_path)
     with deploy._transaction(root) as state:
         _,receipt,_=_owned(target)
+        identity = _installed_identity(identity, target)
         if not receipt['activation_modified']:
             if _full_active(root, identity):
                 raise ValueError('Unmanaged full campaign activation')
@@ -622,6 +630,7 @@ def rollback_full(mod_parent=None, config_path=None):
     deploy.ensure_game_stopped(); root,target=_target(mod_parent, config_path)
     with deploy._transaction(root) as state:
         files,receipt,receipt_raw=_owned(target)
+        identity = _installed_identity(identity, target)
         if receipt['activation_modified'] or _full_active(root, identity):
             raise ValueError('Deactivate the full campaign before rollback')
         retired=Path(tempfile.mkdtemp(prefix='full-retired-',dir=state))/identity['mod_name']
@@ -643,6 +652,7 @@ def uninstall_full(config_path, mod_parent=None):
         return {'installed':False, 'active':False, 'removed':False,
                 'files_deleted':0, 'retained_at':None}
     _, receipt, _ = _owned(target)
+    identity = _installed_identity(identity, target)
     deactivated = None
     if receipt['activation_modified']:
         deactivated = deactivate_full(root, config_path)

@@ -18,7 +18,7 @@ class IdentityEditor:
         root.protocol('WM_DELETE_WINDOW', self.close)
         self.campaign_path = tk.StringVar(value=str(Path('campaigns/dcs_template').resolve()))
         self.status = tk.StringVar(value='Choose a campaign folder, then Open.')
-        self.fields = {key: tk.StringVar() for key in ('id', 'flags', 'region', 'name')}
+        self.fields = {key: tk.StringVar() for key in ('id', 'major', 'minor', 'flags', 'region', 'name')}
         self.texts = {}
         top = ttk.Frame(root, padding=10)
         top.pack(fill='x')
@@ -30,12 +30,13 @@ class IdentityEditor:
         top.columnconfigure(1, weight=1)
         form = ttk.Frame(root, padding=(10, 0))
         form.pack(fill='x')
-        for row, (key, label) in enumerate((('id', 'Campaign ID'), ('flags', 'Participating nation flags'),
+        for row, (key, label) in enumerate((('id', 'Campaign ID'), ('major', 'Major version'),
+                                           ('minor', 'Minor version'), ('flags', 'Participating nation flags'),
                                            ('region', 'Region'), ('name', 'Campaign name (max 3 words)'))):
             ttk.Label(form, text=label).grid(row=row, column=0, sticky='w', pady=4)
             ttk.Entry(form, textvariable=self.fields[key]).grid(row=row, column=1, sticky='ew', padx=8)
         ttk.Button(form, text='Generate unique ID', command=self.generate_id).grid(row=0, column=2)
-        ttk.Label(form, text='e.g. #US #SOV').grid(row=1, column=2, sticky='w')
+        ttk.Label(form, text='e.g. #US #SOV').grid(row=3, column=2, sticky='w')
         form.columnconfigure(1, weight=1)
         ttk.Label(root, text='The campaign ID identifies the built scenario and mod. Use a new ID for each campaign copy.',
                   padding=10, wraplength=900).pack(fill='x')

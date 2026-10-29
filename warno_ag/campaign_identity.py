@@ -21,7 +21,7 @@ def campaign_identity(compiled):
         raise ValueError('Invalid authored campaign identity')
     if identifier == 'red_line_demo':
         return {'scenario': LEGACY_SCENARIO, 'guid': LEGACY_GUID,
-                'mod_name': 'WarnoAGFRedLine1989', 'display_name': 'AG Framework - Red Line 1989'}
+                'mod_name': 'WarnoAGFRedLine1989', 'display_name': 'Red Line 1989'}
     suffix = 'AGF' + hashlib.sha256(identifier.encode('ascii')).hexdigest()[:8]
     local_digest = hashlib.sha256(('agf-local-mod-v1:' + identifier).encode('ascii')).digest()
     local_mod_id = (1 << 52) | (int.from_bytes(local_digest[:8], 'big') & ((1 << 52) - 1))
@@ -29,7 +29,7 @@ def campaign_identity(compiled):
             'guid': uuid.uuid5(NAMESPACE, identifier).hex,
             'mod_name': 'WarnoAGF_' + identifier,
             'local_mod_id': local_mod_id,
-            'display_name': 'AG Framework - ' + campaign['title']['en']}
+            'display_name': campaign['title']['en']}
 
 
 def isolate_definition_identity(raw, compiled):
@@ -181,7 +181,8 @@ def isolate_candidate_identity(root, compiled):
                 raise ValueError('Authored localisation registry lacks legacy scenario sources')
             raw = rebuild_sections(document, {'STRG': encode_strings(strings)})
         elif relative == 'Config.ini':
-            raw = scenario_config(raw, identity['display_name'], local_mod_id=identity['local_mod_id'])
+            raw = scenario_config(raw, identity['display_name'], local_mod_id=identity['local_mod_id'],
+                                  build_version=compiled.get('build_version'))
         outputs[target] = (path, raw)
     for target, (source, raw) in outputs.items():
         source.write_bytes(raw)

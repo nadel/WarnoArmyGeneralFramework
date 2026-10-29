@@ -1209,104 +1209,224 @@ packs:
   unit: M577_US
   transport: null
   experience: 1
-  number: 4
+  number: 1
 - id: pawn_m1_abrams_us
   unit: M1_Abrams_US
   transport: null
   experience: 1
-  number: 3
+  number: 1
 - id: pawn_rifles_mot_can
   unit: Rifles_Mot_CAN
   transport: M113A3_US
   experience: 1
-  number: 3
+  number: 1
 - id: pawn_m163_pivads_us
   unit: M163_PIVADS_US
   transport: M113A3_US
   experience: 1
-  number: 2
+  number: 1
 - id: pawn_m48_chaparral_mim72f_us
   unit: M48_Chaparral_MIM72F_US
   transport: M113A3_US
   experience: 1
-  number: 2
+  number: 1
 - id: pawn_m163_pivads_us_2
   unit: M163_PIVADS_US
   transport: null
   experience: 1
-  number: 2
+  number: 1
 - id: pawn_m48_chaparral_mim72f_us_2
   unit: M48_Chaparral_MIM72F_US
   transport: null
   experience: 1
-  number: 2
+  number: 1
 - id: pawn_m35_supply_us
   unit: M35_supply_US
   transport: null
   experience: 1
-  number: 6
+  number: 1
 - id: pawn_m106a2_howz_us
   unit: M106A2_HOWZ_US
   transport: null
   experience: 1
-  number: 3
+  number: 1
 - id: pawn_m113_acav_us
   unit: M113_ACAV_US
   transport: null
   experience: 1
-  number: 3
+  number: 1
 - id: pawn_m901a1_itw_us
   unit: M901A1_ITW_US
   transport: null
   experience: 1
-  number: 2
+  number: 1
 - id: pawn_manpad_stinger_c_us
   unit: MANPAD_Stinger_C_US
   transport: M113A3_US
   experience: 1
-  number: 3
+  number: 1
 - id: pawn_rifles_cavalry_us
   unit: Rifles_Cavalry_US
   transport: M113_ACAV_US
   experience: 1
-  number: 4
+  number: 1
 - id: pawn_scout_us
   unit: Scout_US
   transport: M113_ACAV_US
   experience: 1
-  number: 4
+  number: 1
 - id: pawn_scout_us_2
   unit: Scout_US
   transport: M1025_Humvee_scout_US
   experience: 1
-  number: 4
+  number: 1
 - id: pawn_m1_abrams_us_2
   unit: M1_Abrams_US
   transport: null
   experience: 1
-  number: 4
+  number: 1
 - id: pawn_scout_us_3
   unit: Scout_US
   transport: M1025_Humvee_scout_US
   experience: 1
-  number: 2
+  number: 1
 - id: pawn_scout_us_4
   unit: Scout_US
   transport: M998_Humvee_US
   experience: 1
-  number: 2
+  number: 1
 - id: pawn_f18_hornet_sead_us
   unit: F18_Hornet_SEAD_US
   transport: null
   experience: 1
-  number: 4
+  number: 1
 - id: pawn_f4e_phantom_ii_he_us
   unit: F4E_Phantom_II_HE_US
   transport: null
   experience: 1
-  number: 4
+  number: 1
 - id: pawn_f14a_tomcat_aa_us
   unit: F14A_Tomcat_AA_US
   transport: null
   experience: 1
-  number: 4
+  number: 1
+- id: pawn_rifles_cmd_us
+  unit: Rifles_CMD_US
+  transport: M113A3_US
+  experience: 1
+  number: 1
+- id: pawn_rifles_law_us
+  unit: Rifles_LAW_US
+  transport: M113A3_US
+  experience: 1
+  number: 1
+- id: pawn_t62mv_sov
+  unit: T62MV_SOV
+  transport: null
+  experience: 1
+  number: 1
+- id: pawn_zsu_23_shilka_naval_sov
+  unit: ZSU_23_Shilka_Naval_SOV
+  transport: null
+  experience: 1
+  number: 1
+- id: pawn_brdm_strela_1_sov
+  unit: BRDM_Strela_1_SOV
+  transport: null
+  experience: 1
+  number: 1
+- id: pawn_ural_4320_sov
+  unit: Ural_4320_SOV
+  transport: null
+  experience: 1
+  number: 1
+- id: pawn_2s1_gvozdika_sov
+  unit: 2S1_Gvozdika_SOV
+  transport: null
+  experience: 1
+  number: 1
+- id: pawn_mortier_2b9_vasilek_nonpara_sov
+  unit: Mortier_2B9_Vasilek_nonPara_SOV
+  transport: MTLB_transp_SOV
+  experience: 1
+  number: 1
+- id: pawn_motrifles_sov
+  unit: MotRifles_SOV
+  transport: BMP_1P_SOV
+  experience: 1
+  number: 1
+- id: pawn_motrifles_hmg_sov
+  unit: MotRifles_HMG_SOV
+  transport: BMP_1P_SOV
+  experience: 1
+  number: 1
+- id: pawn_hmgteam_ags17_sov
+  unit: HMGteam_AGS17_SOV
+  transport: null
+  experience: 1
+  number: 1
+- id: pawn_hmgteam_nsv_sov
+  unit: HMGteam_NSV_SOV
+  transport: null
+  experience: 1
+  number: 1
+- id: pawn_t80b_cmd_sov
+  unit: T80B_CMD_SOV
+  transport: null
+  experience: 1
+  number: 1
+- id: pawn_brdm_2_sov
+  unit: BRDM_2_SOV
+  transport: null
+  experience: 1
+  number: 1
+- id: pawn_t80b_sov
+  unit: T80B_SOV
+  transport: null
+  experience: 1
+  number: 1
+- id: pawn_2s1_gvozdika_sov_2
+  unit: 2S1_Gvozdika_SOV
+  transport: null
+  experience: 1
+  number: 1
+- id: pawn_rifles_half_at4_us
+  unit: Rifles_half_AT4_US
+  transport: M2A2_Bradley_IFV_US
+  experience: 1
+  number: 1
+- id: pawn_m981_fistv_us
+  unit: M981_FISTV_US
+  transport: null
+  experience: 1
+  number: 1
+- id: pawn_m3a1_bradley_cfv_us
+  unit: M3A1_Bradley_CFV_US
+  transport: null
+  experience: 1
+  number: 1
+- id: pawn_rifles_half_at4_us_2
+  unit: Rifles_half_AT4_US
+  transport: M2A2_Bradley_IFV_US
+  experience: 1
+  number: 1
+- id: pawn_rifles_half_dragon_us
+  unit: Rifles_half_Dragon_US
+  transport: M2A2_Bradley_IFV_US
+  experience: 1
+  number: 1
+- id: pawn_m901a1_itw_us_2
+  unit: M901A1_ITW_US
+  transport: null
+  experience: 1
+  number: 1
+- id: pawn_m113_acav_ng_us
+  unit: M113_ACAV_NG_US
+  transport: null
+  experience: 1
+  number: 1
+- id: pawn_m113_acav_us_2
+  unit: M113_ACAV_US
+  transport: null
+  experience: 1
+  number: 1

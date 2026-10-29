@@ -3513,7 +3513,8 @@ def validate_authored_candidate(root, compiled):
     scenario = identity['scenario']
     from .current_campaign import VANILLA_MAPS, _vanilla_maps
     validate_scenario_config((root / "Config.ini").read_bytes(), identity['display_name'],
-                             local_mod_id=identity.get('local_mod_id'))
+                             local_mod_id=identity.get('local_mod_id'),
+                             build_version=compiled.get('build_version'))
     if {path.name for path in (root / "Scenarios").glob("*.dat")} != {
             f"{scenario}_Definition.dat", f"{scenario}_Details.dat"}:
         raise ValueError("Authored candidate has unexpected scenario archives")

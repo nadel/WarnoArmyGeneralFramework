@@ -38,6 +38,12 @@ try {
         Remove-Item -LiteralPath $outputPath -Recurse -Force
     }
 
+    $buildVersion = & $python -B scripts/build_version.py $campaignPath
+    if ($LASTEXITCODE -ne 0) {
+        throw "Build version reservation failed with exit code $LASTEXITCODE."
+    }
+    Write-Host "Campaign build version: $buildVersion"
+
     & $python -B scripts/campaign.py build $campaignPath --game $game --output $outputPath
     if ($LASTEXITCODE -ne 0) {
         throw "Campaign build failed with exit code $LASTEXITCODE."

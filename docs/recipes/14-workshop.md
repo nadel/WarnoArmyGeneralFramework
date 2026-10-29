@@ -98,7 +98,7 @@ Steam must already be logged in as the owner. This updater submits content/cover
 | Desktop updater content/preview | Supply both for update; omit both for read-only item query |
 | Desktop updater note | Change note; default Campaign content update |
 
-Private preparation and the desktop updater impose a 512 MiB content ceiling. The runner also rejects a suspiciously small full payload (fewer than 200 files), a placeholder other than one small file, invalid phase IDs, nonprivate VDFs or mismatched stage paths. Report a legitimate payload outside these supported assumptions rather than padding it with unrelated files. A small cover does not reduce mod content size.
+Private preparation and the desktop updater impose a 512 MiB content ceiling. The runner checks the full payload's file count and byte size against its verified preparation receipt. It also rejects a placeholder other than one small file, invalid phase IDs, nonprivate VDFs or mismatched stage paths. A small cover does not reduce mod content size.
 
 ## Alternative official uploader tools
 

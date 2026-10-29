@@ -9,10 +9,11 @@ import uuid
 import yaml
 
 from .authoring import _read_yaml
+from .build_version import FILENAME, read_version
 from .storage import safe_child
 
 
-FILES = ('campaign.yaml', 'profile.yaml', 'world.yaml', 'event-images.yaml', 'localization.yaml')
+FILES = ('campaign.yaml', 'profile.yaml', 'world.yaml', 'event-images.yaml', 'localization.yaml', FILENAME)
 ID = re.compile(r'[a-z][a-z0-9_]{0,47}\Z')
 
 
@@ -72,7 +73,9 @@ class IdentityProject:
         menu = campaign.get('menu')
         if not isinstance(menu, dict) or not {'header', 'subtitle', 'description', 'image', 'attacker'} <= menu.keys():
             raise ValueError('Campaign needs an existing menu with header, subtitle, description, image and attacker.')
-        self.values = {'id': campaign['id'], **split_header(_text(menu['header'])),
+        version = read_version(self.folder)
+        self.values = {'id': campaign['id'], 'major': str(version['major']),
+                       'minor': str(version['minor']), **split_header(_text(menu['header'])),
                        'description': _text(menu['description']),
                        **{side: _text(menu.get('side_forces', {}).get(side)) or default
                           for side, default in (('nato', '#US Forces'), ('pact', '#SOV Forces'))}}
@@ -101,6 +104,13 @@ class IdentityProject:
         identifier = values['id'].strip()
         if ID.fullmatch(identifier) is None:
             raise ValueError('ID needs 1–48 lowercase letters, digits or underscores, starting with a letter.')
+        if any(re.fullmatch(r'0|[1-9][0-9]*', values[key].strip()) is None
+               for key in ('major', 'minor')):
+            raise ValueError('Major and minor versions must be nonnegative whole numbers.')
+        version = read_version(self.folder)
+        major, minor = int(values['major']), int(values['minor'])
+        if major > 2146 or minor > 999:
+            raise ValueError('Major must be at most 2146 and minor at most 999.')
         header = compose_header(values['flags'], values['region'], values['name'])
         for label in ('description', 'nato', 'pact'):
             if not values[label].strip() or '\x00' in values[label] or len(values[label]) > 20000:
@@ -109,6 +119,8 @@ class IdentityProject:
         documents = copy.deepcopy(self.documents)
         campaign, profile = documents['campaign.yaml'], documents['profile.yaml']
         previous_id = campaign['id']
+        if (major, minor) != (version['major'], version['minor']) or identifier != previous_id:
+            documents[FILENAME] = {'major': major, 'minor': minor, 'build': 0}
         if identifier != previous_id:
             campaign['id'] = campaign['template'] = profile['id'] = identifier
             strategic = profile.get('strategic_map')
@@ -157,5 +169,5 @@ class IdentityProject:
         _commit(self.folder, changed, self.originals, backup)
         self.documents = documents
         self.originals.update(changed)
-        self.values = {**values, 'id': identifier}
+        self.values = {**values, 'id': identifier, 'major': str(major), 'minor': str(minor)}
         return self.folder / backup

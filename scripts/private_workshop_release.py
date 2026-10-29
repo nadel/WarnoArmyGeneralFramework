@@ -14,6 +14,7 @@ import re
 import shutil
 
 from warno_ag.campaign_identity import campaign_identity
+from warno_ag.build_version import format_version
 from warno_ag.full_campaign import verify_full_bundle
 from warno_ag.storage import sha256
 from warno_ag.workshop import _workshop_config, verify_workshop_stage, verify_workshop_subscriber
@@ -22,6 +23,13 @@ from warno_ag.workshop import _workshop_config, verify_workshop_stage, verify_wo
 APP_ID = 1611600
 PRIVATE_VISIBILITY = 2
 MAX_UPLOAD_BYTES = 512 * 1024 * 1024
+
+
+def _version_note(compiled, note):
+    version = compiled.get('build_version')
+    if version is None or version.get('build', 0) < 1:
+        raise ValueError('Workshop publication needs a numbered campaign build.')
+    return f"Build {format_version(version)}: {note}"
 
 
 def _vdf_quote(value):
@@ -102,7 +110,7 @@ def prepare_create(stage, bundle, config, description):
     compiled = json.loads(Path(config).read_text(encoding='utf-8'))
     title = compiled['campaign']['title']['en'] + ' [Private Preview]'
     receipt = _vdf(folder / 'create.vdf', 0, placeholder, preview, title,
-                   _description(description), 'Private identity reservation')
+                   _description(description), _version_note(compiled, 'Private identity reservation'))
     receipt.update(source_bundle_id=verified['source_bundle_id'],
                    publisher_folder=report['publisher_folder'], steam_upload_performed=False)
     (folder / 'create-prepared.json').write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + '\n',
@@ -137,7 +145,7 @@ def prepare_full_update(stage, bundle, config, description):
         raise ValueError('Private Workshop content changed a game resource')
     receipt = _vdf(folder / 'full.vdf', item_id, full, preview,
                    compiled['campaign']['title']['en'] + ' [Private Preview]', _description(description),
-                   'Private complete campaign preview with AI-directed reserves')
+                   _version_note(compiled, 'Private complete campaign preview'))
     receipt.update(source_bundle_id=verified['source_bundle_id'],
                    publisher_folder=report['publisher_folder'], file_count=len(actual),
                    upload_bytes=upload_bytes,
@@ -175,7 +183,7 @@ def prepare_existing_update(stage, bundle, config, description, *, change_note='
         raise ValueError('Private Workshop update differs from its verified complete bundle')
     receipt = _vdf(folder / 'full.vdf', item_id, full, preview,
                    compiled['campaign']['title']['en'] + ' [Private Preview]',
-                   _description(description), change_note)
+                   _description(description), _version_note(compiled, change_note))
     receipt.update(source_bundle_id=verified['source_bundle_id'],
                    previous_publication_sha256=sha256((stage / 'previous-publication.json').read_bytes()),
                    publisher_folder=report['publisher_folder'], file_count=len(actual),

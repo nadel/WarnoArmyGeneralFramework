@@ -57,9 +57,30 @@ if (-not [string]::Equals((Split-Path -Parent $preview), $expectedPreviewParent,
 }
 $files = @(Get-ChildItem -LiteralPath $expectedContent -Recurse -File -ErrorAction Stop)
 $bytes = ($files | Measure-Object -Property Length -Sum).Sum
-if ($Phase -eq 'full' -and ($files.Count -lt 200 -or $bytes -gt 512MB) -or
-    $Phase -eq 'create' -and ($files.Count -ne 1 -or $bytes -gt 1MB)) {
-    throw "Private Workshop payload is unexpected: $($files.Count) files, $bytes bytes."
+if ($Phase -eq 'create') {
+    if ($files.Count -ne 1 -or $bytes -gt 1MB) {
+        throw "Private Workshop placeholder is unexpected: $($files.Count) files, $bytes bytes."
+    }
+} else {
+    $receiptPath = Join-Path $stagePath 'steamcmd-private/full-prepared.json'
+    $stageReportPath = Join-Path $stagePath 'stage.json'
+    if (-not (Test-Path -LiteralPath $receiptPath -PathType Leaf) -or
+        -not (Test-Path -LiteralPath $stageReportPath -PathType Leaf)) {
+        throw 'Complete Workshop upload needs its verified preparation and stage receipts.'
+    }
+    $receipt = Get-Content -LiteralPath $receiptPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $stageReport = Get-Content -LiteralPath $stageReportPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $vdfHash = (Get-FileHash -LiteralPath $vdf -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($files.Count -ne [int]$receipt.file_count -or
+        [long]$bytes -ne [long]$receipt.upload_bytes -or
+        $bytes -gt 512MB -or
+        [long]$receipt.publishedfileid -ne [long]$ids[0].Groups[1].Value -or
+        [int]$receipt.visibility -ne 2 -or
+        $receipt.vdf_sha256 -ne $vdfHash -or
+        $receipt.source_bundle_id -ne $stageReport.source_bundle_id -or
+        $receipt.publisher_folder -ne $stageReport.publisher_folder) {
+        throw "Complete Workshop payload differs from its verified preparation: $($files.Count) files, $bytes bytes."
+    }
 }
 Write-Output "Verified private $Phase upload size: $($files.Count) files, $bytes bytes."
 Write-Host "Starting Valve SteamCMD for private Workshop $Phase. Enter your password and Steam Guard code only in this local window."

@@ -62,11 +62,11 @@ class PawnEditor:
         self.fields = {key: tk.StringVar() for key in (
             'name', 'organization', 'country', 'type', 'battle_role', 'icon', 'aircraft_role', 'visual', 'emblem',
             'airfield', 'availability', 'turn', 'event', 'choice', 'withdraw_turn', 'losses',
-            'count', 'experience', 'number', 'transport')}
+            'count', 'experience', 'transport')}
         self.hq = tk.BooleanVar()
         self._build()
         for key, variable in self.fields.items():
-            if key not in ('count', 'experience', 'number', 'transport'):
+            if key not in ('count', 'experience', 'transport'):
                 variable.trace_add('write', self._form_changed)
         self.hq.trace_add('write', self._form_changed)
         for variable in (self.search, self.category):
@@ -145,8 +145,8 @@ class PawnEditor:
         actions.pack(fill='x', pady=5)
         ttk.Button(actions, text='Apply properties', command=self.apply).pack(side='left')
         ttk.Button(actions, text='Advanced properties…', command=self.advanced).pack(side='left', padx=5)
-        self.roster = self._tree(editor, ('transport', 'xp', 'number', 'count'), 'Selected platoon units', height=7)
-        for column, caption in (('transport', 'Transport'), ('xp', 'XP'), ('number', 'Units/pack'), ('count', 'Packs')):
+        self.roster = self._tree(editor, ('transport', 'xp', 'count'), 'Selected platoon units', height=7)
+        for column, caption in (('transport', 'Transport'), ('xp', 'XP'), ('count', 'Units')):
             self.roster.heading(column, text=caption)
             self.roster.column(column, width=65 if column != 'transport' else 160, stretch=column == 'transport')
         self.roster.bind('<<TreeviewSelect>>', self.select_roster)
@@ -182,12 +182,11 @@ class PawnEditor:
         ttk.Entry(settings, textvariable=self.transport_search).grid(row=0, column=1, sticky='ew', padx=3, pady=2)
         for row, (caption, key, choices) in enumerate((
                 ('Transport', 'transport', ()), ('Experience', 'experience', ('0', '1', '2', '3')),
-                ('Units per pack', 'number', None), ('Pack count', 'count', None))):
+                ('Units', 'count', None))):
             widget = self._field(settings, row + 1, caption, key, choices)
             if key == 'transport':
                 self.transport_combo = widget
         self.fields['count'].set('1')
-        self.fields['number'].set('1')
         self.fields['experience'].set('1')
         ttk.Button(browser, text='Add unit to selected platoon', command=self.add_unit).pack(fill='x', pady=4)
         ttk.Button(browser, text='Update selected roster unit', command=lambda: self.add_unit(update=True)).pack(fill='x')
@@ -297,7 +296,7 @@ class PawnEditor:
         self.loading = True
         try:
             for key in self.fields:
-                if key not in ('count', 'experience', 'number', 'transport'):
+                if key not in ('count', 'experience', 'transport'):
                     self.fields[key].set('')
             self.hq.set(False)
             self.roster.delete(*self.roster.get_children())
@@ -341,7 +340,7 @@ class PawnEditor:
                     pack = self.project.packs[entry['type']]
                     self.roster.insert('', 'end', iid=str(index), text=self.project.catalog.label(pack['unit']), values=(
                         self.project.catalog.label(pack['transport']) if pack['transport'] else '',
-                        pack['experience'], pack['number'], entry['count']))
+                        pack['experience'], entry['count']))
         finally:
             self.refresh_map_models()
             self.loading, self.form_dirty = False, False
@@ -636,8 +635,7 @@ class PawnEditor:
             return
         entry = self.project.node(self.path)['units'][int(self.roster.selection()[0])]
         pack = self.project.packs[entry['type']]
-        for key in ('experience', 'number'):
-            self.fields[key].set(str(pack[key]))
+        self.fields['experience'].set(str(pack['experience']))
         self.fields['count'].set(str(entry['count']))
         self.fields['transport'].set(self.project.catalog.label(pack['transport']) if pack['transport'] else '')
         if self.catalog_tree.exists(pack['unit']):
@@ -666,7 +664,7 @@ class PawnEditor:
                     if pack['unit'] not in self.project.catalog.units:
                         count = int(self.fields['count'].get())
                         if not 1 <= count <= 100:
-                            raise ValueError('Pack count must be from 1 to 100.')
+                            raise ValueError('Unit count must be from 1 to 100.')
                         entry['count'] = count
                         self.load_form()
                         return
@@ -678,7 +676,7 @@ class PawnEditor:
                     raise ValueError('Choose a transport from the selected catalog.')
                 transport = self.transport_choices[transport_label]
             self.project.set_unit(self.path, selected[0], transport=transport,
-                                  experience=int(self.fields['experience'].get()), number=int(self.fields['number'].get()),
+                                  experience=int(self.fields['experience'].get()), number=1,
                                   count=int(self.fields['count'].get()), index=index)
             self.load_form()
             self.refresh_unit_lists()

@@ -13,3 +13,4 @@ editor/**/bin/
 editor/**/obj/
 **.png
 **.svg
+save_debugging_samples/

@@ -275,6 +275,7 @@ def verify_workshop_subscriber(stage, bundle, config_path, item_directory):
     subscriber_config = _properties((item / 'Config.ini').read_bytes())
     properties = subscriber_config['Properties']
     if (properties.get('ID') != item.name or properties.get('Name') != source_config['Properties'].get('Name')
+            or properties.get('Version') != source_config['Properties'].get('Version')
             or properties.get('DeckFormatVersion') != source_config['Properties'].get('DeckFormatVersion')
             or properties.get('ModGenVersion') != source_config['Properties'].get('ModGenVersion')
             or properties.get('CosmeticOnly') != source_config['Properties'].get('CosmeticOnly')
@@ -305,6 +306,7 @@ def capture_official_upload(stage, bundle, config_path, *, item_directory=None):
     if not value.isdecimal() or int(value) <= 0 or int(value) >= (1 << 63):
         raise ValueError('Official uploader has not assigned a Steam Workshop ID')
     if (published_config['Properties'].get('Name') != stage_config['Properties'].get('Name')
+            or published_config['Properties'].get('Version') != stage_config['Properties'].get('Version')
             or published_config['Properties'].get('ModGenVersion') != stage_config['Properties'].get('ModGenVersion')
             or dict(published_config['Config']) != dict(stage_config['Config'])):
         raise ValueError('Official uploader changed the campaign compatibility contract')

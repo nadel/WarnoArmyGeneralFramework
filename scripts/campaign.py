@@ -69,6 +69,8 @@ def clone(source, destination, identifier):
         if map_name:
             text = text.replace(map_name, 'AGF_' + identifier)
         file.write_text(text, encoding='utf8')
+    from warno_ag.build_version import DEFAULT, FILENAME
+    (destination / FILENAME).write_text(yaml.safe_dump(DEFAULT, sort_keys=False), encoding='utf-8')
     print(json.dumps({'source': str(destination), 'campaign_id': identifier,
                       'map_name': 'AGF_' + identifier if map_name else None,
                       'installed': False}, indent=2))

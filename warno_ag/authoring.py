@@ -407,6 +407,8 @@ def compile_campaign(source, profile_path, destination=None):
     """
     root = Path(source).resolve()
     campaign = _read_yaml(root / "campaign.yaml")
+    from .build_version import FILENAME, read_version
+    build_version = read_version(root) if (root / FILENAME).is_file() else None
     _exact(campaign, {
         "schema", "id", "template", "title", "summary", "turns", "date",
         "score_to_win", "sides"
@@ -1139,6 +1141,7 @@ def compile_campaign(source, profile_path, destination=None):
     result = {
         "schema": SCHEMA,
         "format": "authored-campaign-v1",
+        **({'build_version': build_version} if build_version is not None else {}),
         "campaign": copy.deepcopy(campaign),
         "map": {"flags": resolved_flags, "influence_sources": resolved_influence,
                 "labels": resolved_labels, "runtime_positions": resolved_runtime_positions,

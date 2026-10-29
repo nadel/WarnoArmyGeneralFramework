@@ -13,11 +13,13 @@
   - save and export to the campaign
 - use `./.venv/Scripts/python.exe -B scripts/identity_editor.py campaigns/dcs_template` to set the campaign ID and description flavor text
 - use the skills/campaign-ai to update the AI tasks for the campaign
+  - `use the skills/campaign-ai skill to update the ai tasking at <campaign ai.yaml file>`
+    - add any specific instructions as necessary.
 - with warno closed, use `.\scripts\Run-TestBuild.ps1 .\campaigns\<CAMPAIGN_FOLDER> artifacts/temp-build` to try to build and install the campaign
-  - A successful build also writes `artifacts/temp-build/campaign_pawn_reference.json` before the install prompt. Keep this file with saves from that build; it contains pawn identities, deck topology, equipment/transport GUIDs and English labels for the SAV3 reader.
-  - `build-result.json` records the reference path, fingerprint and file hash. Export failure stops the script before installation.
-  - To regenerate from an existing build: `./.venv/Scripts/python.exe -B scripts/export_campaign_pawn_reference.py artifacts/temp-build`. The build's recorded compiler workspace and installed game must still be available during export; save parsing subsequently needs only the reference and parser. Optional `--workspace` and `--game` arguments support relocated build inputs.
-  - The reference retains the example proof's format and schema version. Save decoding remains limited to the tested serialization-11 profile; exporting a reference does not establish compatibility with every save revision.
+- Open WARNO, and start a campaign. Once started, save the campaign.
+- WORK IN PROGRESS
+  - create the warno pawn file
+  - create the mapping from the warno pawn file
 
 
 

@@ -973,11 +973,9 @@ translations:
       actuelles. Dans la version difficile, le débarquement des chars américains est
       compromis et deux bataillons soviétiques aéroportés attaquent depuis Saki au
       cinquième tour.
-    ? The 2nd Marine Division HQ and logistics services are available at the beachhead.
-      Review the arriving division reserve card.
-    : L'état-major de la 2e division de Marines et ses services logistiques sont disponibles
-      à la tête de pont. Consultez la carte des réserves divisionnaires qui vient
-      d'arriver.
+    The 2nd Marine Division HQ and logistics services are available at the beachhead. Review the arriving division reserve card.: L'état-major
+      de la 2e division de Marines et ses services logistiques sont disponibles à
+      la tête de pont. Consultez la carte des réserves divisionnaires qui vient d'arriver.
     ? 'Soviet coastal anti-ship missiles have sunk the tank landing ship carrying
       the heavy armor. The 2nd Tank Regiment and detached M1A1 battalion will not
       land: the Marines must advance with air and artillery support. An emergency
@@ -1203,6 +1201,17 @@ translations:
       #US DFCP 1st Air Force'
     : 'NA #US #US #US #US #US'
     This is a development campaign used as the basis for a real campaign.: NA
+    1st Infantry Regiment: NA
+    1st Mechanized Battalion: NA
+    1st Army: NA
+    1st Motor Rifle Battalion: NA
+    2nd Motor Rifle Battalion: NA
+    3rd Motor Rifle Battalion: NA
+    4th Platoon: NA
+    AA Group: NA
+    AT Platoon: NA
+    D: NA
+    Support Group: NA
   de:
     'Abkhazia: DCS template': NA
     'NATO: capture Red town 1. USSR: capture Blue town.': NA
@@ -2142,10 +2151,9 @@ translations:
     : Wählen Sie die Bedingungen der Operation. Standard behält die bisherigen Kräfte
       bei. Im schwierigeren Szenario fällt die US-Panzerlandung aus, und im fünften
       Zug greifen zwei sowjetische Luftlandebataillone aus Richtung Saky an.
-    ? The 2nd Marine Division HQ and logistics services are available at the beachhead.
-      Review the arriving division reserve card.
-    : Der Stab der 2. Marinedivision und die Versorgungskräfte sind am Brückenkopf
-      verfügbar. Prüfen Sie die eingetroffene Karte der Divisionsreserve.
+    The 2nd Marine Division HQ and logistics services are available at the beachhead. Review the arriving division reserve card.: Der
+      Stab der 2. Marinedivision und die Versorgungskräfte sind am Brückenkopf verfügbar.
+      Prüfen Sie die eingetroffene Karte der Divisionsreserve.
     ? 'Soviet coastal anti-ship missiles have sunk the tank landing ship carrying
       the heavy armor. The 2nd Tank Regiment and detached M1A1 battalion will not
       land: the Marines must advance with air and artillery support. An emergency
@@ -2372,6 +2380,17 @@ translations:
       #US DFCP 1st Air Force'
     : 'NA #US #US #US #US #US'
     This is a development campaign used as the basis for a real campaign.: NA
+    1st Infantry Regiment: NA
+    1st Mechanized Battalion: NA
+    1st Army: NA
+    1st Motor Rifle Battalion: NA
+    2nd Motor Rifle Battalion: NA
+    3rd Motor Rifle Battalion: NA
+    4th Platoon: NA
+    AA Group: NA
+    AT Platoon: NA
+    D: NA
+    Support Group: NA
   es:
     'Abkhazia: DCS template': NA
     'NATO: capture Red town 1. USSR: capture Blue town.': NA
@@ -3311,10 +3330,9 @@ translations:
     : Elija las condiciones de la operación. La versión normal mantiene las fuerzas
       actuales. En la variante difícil, se frustra el desembarco blindado estadounidense
       y dos batallones soviéticos de asalto aéreo atacan desde Saki en el quinto turno.
-    ? The 2nd Marine Division HQ and logistics services are available at the beachhead.
-      Review the arriving division reserve card.
-    : El cuartel general de la 2.ª División de Marines y los servicios logísticos
-      están disponibles en la cabeza de playa. Revise la tarjeta de reserva divisionaria
+    The 2nd Marine Division HQ and logistics services are available at the beachhead. Review the arriving division reserve card.: El
+      cuartel general de la 2.ª División de Marines y los servicios logísticos están
+      disponibles en la cabeza de playa. Revise la tarjeta de reserva divisionaria
       que acaba de llegar.
     ? 'Soviet coastal anti-ship missiles have sunk the tank landing ship carrying
       the heavy armor. The 2nd Tank Regiment and detached M1A1 battalion will not
@@ -3540,6 +3558,17 @@ translations:
       #US DFCP 1st Air Force'
     : 'NA #US #US #US #US #US'
     This is a development campaign used as the basis for a real campaign.: NA
+    1st Infantry Regiment: NA
+    1st Mechanized Battalion: NA
+    1st Army: NA
+    1st Motor Rifle Battalion: NA
+    2nd Motor Rifle Battalion: NA
+    3rd Motor Rifle Battalion: NA
+    4th Platoon: NA
+    AA Group: NA
+    AT Platoon: NA
+    D: NA
+    Support Group: NA
   pl:
     'Abkhazia: DCS template': NA
     'NATO: capture Red town 1. USSR: capture Blue town.': NA
@@ -4454,9 +4483,8 @@ translations:
     : Wybierz warunki operacji. Wariant standardowy zachowuje obecne siły. W trudniejszym
       wariancie amerykański desant czołgów zostaje udaremniony, a w piątej turze od
       strony Saki zaatakują dwa sowieckie bataliony desantowe.
-    ? The 2nd Marine Division HQ and logistics services are available at the beachhead.
-      Review the arriving division reserve card.
-    : Sztab 2. Dywizji Piechoty Morskiej i służby zaopatrzenia są dostępne na przyczółku.
+    The 2nd Marine Division HQ and logistics services are available at the beachhead. Review the arriving division reserve card.: Sztab
+      2. Dywizji Piechoty Morskiej i służby zaopatrzenia są dostępne na przyczółku.
       Sprawdź nową kartę rezerwy dywizyjnej.
     ? 'Soviet coastal anti-ship missiles have sunk the tank landing ship carrying
       the heavy armor. The 2nd Tank Regiment and detached M1A1 battalion will not
@@ -4678,6 +4706,17 @@ translations:
       #US DFCP 1st Air Force'
     : 'NA #US #US #US #US #US'
     This is a development campaign used as the basis for a real campaign.: NA
+    1st Infantry Regiment: NA
+    1st Mechanized Battalion: NA
+    1st Army: NA
+    1st Motor Rifle Battalion: NA
+    2nd Motor Rifle Battalion: NA
+    3rd Motor Rifle Battalion: NA
+    4th Platoon: NA
+    AA Group: NA
+    AT Platoon: NA
+    D: NA
+    Support Group: NA
   zh:
     'Abkhazia: DCS template': NA
     'NATO: capture Red town 1. USSR: capture Blue town.': NA
@@ -5513,9 +5552,7 @@ translations:
       variant, the US tank landing is disrupted and two Soviet air assault battalions
       attack from Saky on turn five.
     : 选择作战条件。普通方案保留目前的兵力。困难方案中，美军坦克登陆计划受挫，两个苏军空中突击营将在第5回合从萨基方向进攻。
-    ? The 2nd Marine Division HQ and logistics services are available at the beachhead.
-      Review the arriving division reserve card.
-    : 第2陆战师师部与后勤部队已可在滩头阵地投入。请查看刚刚抵达的师级预备队增援卡。
+    The 2nd Marine Division HQ and logistics services are available at the beachhead. Review the arriving division reserve card.: 第2陆战师师部与后勤部队已可在滩头阵地投入。请查看刚刚抵达的师级预备队增援卡。
     ? 'Soviet coastal anti-ship missiles have sunk the tank landing ship carrying
       the heavy armor. The 2nd Tank Regiment and detached M1A1 battalion will not
       land: the Marines must advance with air and artillery support. An emergency
@@ -5711,3 +5748,14 @@ translations:
       #US DFCP 1st Air Force'
     : 'NA #US #US #US #US #US'
     This is a development campaign used as the basis for a real campaign.: NA
+    1st Infantry Regiment: NA
+    1st Mechanized Battalion: NA
+    1st Army: NA
+    1st Motor Rifle Battalion: NA
+    2nd Motor Rifle Battalion: NA
+    3rd Motor Rifle Battalion: NA
+    4th Platoon: NA
+    AA Group: NA
+    AT Platoon: NA
+    D: NA
+    Support Group: NA
