@@ -2945,9 +2945,13 @@ battalions:
         ru: NA
     strategic:
       type: mechanized
-      battle_role: fighter
+      battle_role: auxiliary_support
       visual:
         unit: DCA_I_Hawk_US
+      icon: AA
+      support:
+        kind: air_defence
+        radius_ap: 12
     name: 1st Air Defense
     name_text:
       en: 1st Air Defense
@@ -3218,10 +3222,11 @@ battalions:
       type: mechanized
       battle_role: ground_support
       visual:
-        unit: Rifles_Dragon_NL
+        unit: M109A2_HOWZ_US
       support:
         kind: artillery
         radius_ap: 12
+      icon: howitzer
     name: 1st Artillery
     name_text:
       en: 1st Artillery
