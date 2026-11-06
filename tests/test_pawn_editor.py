@@ -469,6 +469,61 @@ class PawnProjectTests(PawnFixture):
         with self.assertRaises(ValueError):
             p.paste((2, 0), 'pact', 'army')
 
+    def test_batch_copy_pastes_each_company_into_each_parent(self):
+        p = self.project
+        p.add((0,), 'nato', 'army', 'Second company')
+        p.copy_many(((0, 0), (0, 1)))
+        added = p.paste_many(((0,), (1,)), 'nato', 'army')
+        self.assertEqual(len(added), 4)
+        self.assertEqual([len(p.node((index,))['definition']['companies']) for index in (0, 1)], [4, 3])
+        self.assertEqual(len({row['id'] for parent, row in added if parent == (0,)}), 2)
+        added[0][1]['platoons'][0]['units'][0]['count'] = 9
+        self.assertEqual(p.node((0, 0, 0))['units'][0]['count'], 3)
+        self.assertEqual(added[2][1]['platoons'][0]['units'][0]['count'], 3)
+        p.copy_many(((0,), (1,)))
+        battalions = p.paste_many(((),), 'nato', 'army')
+        self.assertEqual(len(battalions), 2)
+        self.assertEqual(len({row['id'] for _, row in battalions}), 2)
+        p.save()
+        self.assertEqual(len(PawnProject(self.campaign, self.catalog).battalions), 7)
+
+    def test_batch_unit_updates_preserve_other_fields_and_rollback_on_failure(self):
+        catalog = self.extend_nation_catalog()
+        p = PawnProject(self.campaign, catalog)
+        path = (0, 0, 0)
+        other_path = (1, 0, 0)
+        p.add_units((path, other_path), 'Rifle_US', 'Truck_US', experience=1, count=5)
+        self.assertEqual(len(p.node(other_path)['units']), 2)
+        p.update_units(path, (0, 1), 'count', 7)
+        p.update_units(path, (0, 1), 'experience', 2)
+        entries = p.node(path)['units']
+        self.assertEqual([entry['count'] for entry in entries], [7, 7])
+        self.assertEqual([p.packs[entry['type']]['experience'] for entry in entries], [2, 2])
+        self.assertEqual([p.packs[entry['type']]['unit'] for entry in entries], ['Tank_US', 'Rifle_US'])
+        self.assertEqual(p.packs[entries[1]['type']]['transport'], 'Truck_US')
+        before = copy.deepcopy(p.documents)
+        with self.assertRaisesRegex(ValueError, 'does not use a transport'):
+            p.update_units(path, (1, 0), 'transport', 'Truck_NL')
+        self.assertEqual(p.documents, before)
+        p.update_units(path, (1,), 'transport', 'Truck_NL')
+        self.assertEqual(p.packs[p.node(path)['units'][1]['type']]['transport'], 'Truck_NL')
+        before = copy.deepcopy(p.documents)
+        with self.assertRaisesRegex(ValueError, 'requires a transport'):
+            p.update_units(path, (1, 0), 'type', 'Rifle_US')
+        self.assertEqual(p.documents, before)
+        p.update_units(path, (0, 1), 'type', 'Tank_US')
+        self.assertEqual([p.packs[entry['type']]['unit'] for entry in p.node(path)['units']],
+                         ['Tank_US', 'Tank_US'])
+        self.assertEqual([p.packs[entry['type']]['experience'] for entry in p.node(path)['units']], [2, 2])
+        self.assertEqual([entry['count'] for entry in p.node(path)['units']], [7, 7])
+        self.assertEqual([p.packs[entry['type']]['transport'] for entry in p.node(path)['units']], [None, None])
+        p.update_units(path, (0, 1), 'all', {'unit': 'Tank_US', 'transport': None,
+                                           'experience': 3, 'count': 4})
+        self.assertEqual([entry['count'] for entry in p.node(path)['units']], [4, 4])
+        self.assertEqual([p.packs[entry['type']]['transport'] for entry in p.node(path)['units']], [None, None])
+        p.save()
+        PawnProject(self.campaign, catalog).validate(complete=True)
+
     def test_copy_wing_duplicates_assignment_with_new_battalion_id(self):
         p = self.project
         p.copy((3,))
@@ -559,6 +614,8 @@ class PawnProjectTests(PawnFixture):
 
     def test_stock_fob_omitted_from_csv_survives(self):
         self.project.node((0, 0, 0))['units'].append({'type': 'fob_us', 'count': 1})
+        self.project.update_units((0, 0, 0), (1,), 'count', 4)
+        self.assertEqual(self.project.node((0, 0, 0))['units'][1], {'type': 'fob_us', 'count': 4})
         self.project.validate(complete=True)
         self.project.save()
 
@@ -794,6 +851,112 @@ class PawnEditorDesktopTests(PawnFixture):
         self.app.tree.selection_set(self.app.iid(path))
         self.app.select_node()
         self.root.update()
+
+    def test_shift_and_ctrl_click_keep_hierarchy_selection_at_one_level(self):
+        self.app.tree.item('0.0', open=True)
+
+        def click(iid, state=0):
+            with patch.object(self.app.tree, 'identify_row', return_value=iid), \
+                    patch.object(self.app.tree, 'identify_element', return_value='Treeitem.text'):
+                self.app._tree_click(Mock(x=30, y=30, state=state))
+            self.root.update()
+
+        click('0')
+        click('1', 0x1)
+        self.assertEqual(self.app.selected_paths, ((0,), (1,)))
+        self.assertEqual(self.app.hierarchy_buttons['Remove'].cget('text'), 'Remove [2]')
+        click('0', 0x4)
+        self.assertEqual(self.app.selected_paths, ((1,),))
+        click('0.0', 0x4)
+        self.assertEqual(self.app.selected_paths, ((0, 0),))
+
+    def test_bulk_add_copy_and_paste_use_each_selected_parent(self):
+        self.app.tree.selection_set(('0', '1'))
+        self.app.select_node()
+        with patch('warno_ag.pawn_editor.simpledialog.askstring', return_value='New company'):
+            self.app.add(1)
+        self.assertEqual(len(self.app.project.node((0,))['definition']['companies']), 2)
+        self.assertEqual(len(self.app.project.node((1,))['definition']['companies']), 2)
+        self.app.tree.selection_set(('0.0', '1.0'))
+        self.app.select_node()
+        self.app.copy()
+        self.app.tree.selection_set(('0', '1'))
+        self.app.select_node()
+        self.assertEqual(self.app.hierarchy_buttons['Paste'].cget('text'), 'Paste [4]')
+        self.app.paste()
+        self.assertEqual(len(self.app.project.node((0,))['definition']['companies']), 4)
+        self.assertEqual(len(self.app.project.node((1,))['definition']['companies']), 4)
+
+    def test_bulk_add_platoon_and_unit_use_each_selected_parent(self):
+        self.app.tree.selection_set(('0.0', '1.0'))
+        self.app.select_node()
+        with patch('warno_ag.pawn_editor.simpledialog.askstring', return_value='Shared platoon'):
+            self.app.add(2)
+        self.assertEqual(self.app.selected_paths, ((0, 0, 1), (1, 0, 1)))
+        self.assertEqual(self.app.add_unit_button.cget('text'), 'Add unit to platoons [2]')
+        self.app.catalog_tree.selection_set('Tank_US')
+        self.app.fields['count'].set('2')
+        self.app.add_unit()
+        self.assertEqual([self.app.project.node(path)['units'][0]['count']
+                          for path in ((0, 0, 1), (1, 0, 1))], [2, 2])
+
+    def test_bulk_remove_checks_all_references_before_deleting(self):
+        events = self.app.project.documents['events.yaml']['events']
+        blocker = {'id': 'block', 'side': 'nato', 'trigger': {'turn': 1}, 'spawn': 'blue_two'}
+        events.append(blocker)
+        self.app.tree.selection_set(('0', '1'))
+        self.app.select_node()
+        with patch('warno_ag.pawn_editor.messagebox.showerror') as showerror:
+            self.app.remove()
+        showerror.assert_called_once()
+        self.assertEqual([self.app.project.node((index,))['id'] for index in (0, 1)],
+                         ['blue', 'blue_two'])
+        events.remove(blocker)
+        with patch('warno_ag.pawn_editor.messagebox.askyesno', return_value=True):
+            self.app.remove()
+        self.assertEqual([row['id'] for row in self.app.project.battalions],
+                         ['red', 'blue_air', 'red_air'])
+
+    def test_bulk_roster_field_updates_and_removal(self):
+        self.select((0, 0, 0))
+        self.app.catalog_tree.selection_set('Rifle_US')
+        self.app.fields['transport'].set(self.catalog.label('Truck_US'))
+        self.app.add_unit()
+        self.app.roster.selection_set(('0', '1'))
+        self.app.select_roster()
+        self.assertEqual(self.app.fields['count'].get(), '')
+        self.app.fields['experience'].set('2')
+        self.app.update_units('experience')
+        rows = self.app.project.node((0, 0, 0))['units']
+        self.assertEqual([row['count'] for row in rows], [3, 1])
+        self.assertEqual([self.app.project.packs[row['type']]['experience'] for row in rows], [2, 2])
+        self.app.fields['count'].set('6')
+        self.app.update_units('count')
+        self.assertEqual([row['count'] for row in rows], [6, 6])
+        self.app.catalog_tree.selection_set('Tank_US')
+        self.app.update_units('type')
+        self.assertEqual([self.app.project.packs[row['type']]['transport'] for row in rows], [None, None])
+        self.app.remove_unit()
+        self.assertEqual(rows, [])
+
+    def test_bulk_transport_update_preserves_unit_xp_and_counts(self):
+        self.catalog = self.extend_nation_catalog()
+        self.app.open()
+        self.select((0, 0, 0))
+        self.app.project.add_units(((0, 0, 0),), 'Rifle_US', 'Truck_US', experience=2, count=5)
+        self.app.project.add_units(((0, 0, 0),), 'Rifles_Dragon_NL', 'Truck_NL', experience=1, count=7)
+        self.app.load_form()
+        self.app.roster.selection_set(('1', '2'))
+        self.app.select_roster()
+        self.app.fields['transport'].set(self.catalog.label('Truck_US'))
+        self.app.update_units('transport')
+        rows = self.app.project.node((0, 0, 0))['units'][1:]
+        self.assertEqual([self.app.project.packs[row['type']]['transport'] for row in rows],
+                         ['Truck_US', 'Truck_US'])
+        self.assertEqual([self.app.project.packs[row['type']]['unit'] for row in rows],
+                         ['Rifle_US', 'Rifles_Dragon_NL'])
+        self.assertEqual([self.app.project.packs[row['type']]['experience'] for row in rows], [2, 1])
+        self.assertEqual([row['count'] for row in rows], [5, 7])
 
     def open_with_emblems(self):
         self.write('emblems.yaml', {'schema': 1, 'emblems': [

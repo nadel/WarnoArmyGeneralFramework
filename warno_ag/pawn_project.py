@@ -365,36 +365,58 @@ class PawnProject:
         self.aviation['wings'].append(wing)
 
     def copy(self, path):
-        battalion = self.node(path[:1])
-        self.clipboard = {'depth': len(path), 'side': battalion['side'], 'mode': self.mode(battalion),
-                          'row': copy.deepcopy(self.node(path)),
-                          'wing': copy.deepcopy(self.wing(battalion)) if len(path) == 1 else None}
+        self.copy_many((path,))
+
+    def copy_many(self, paths):
+        paths = tuple(paths)
+        if not paths or len({len(path) for path in paths}) != 1:
+            raise ValueError('Copy pawns at one hierarchy level.')
+        battalion = self.node(paths[0][:1])
+        side, mode = battalion['side'], self.mode(battalion)
+        if any((self.node(path[:1])['side'], self.mode(self.node(path[:1]))) != (side, mode)
+               for path in paths):
+            raise ValueError('Copy pawns in one coalition and Air/Army view.')
+        rows = [{'row': copy.deepcopy(self.node(path)),
+                 'wing': copy.deepcopy(self.wing(self.node(path[:1]))) if len(path) == 1 else None}
+                for path in paths]
+        self.clipboard = {'depth': len(paths[0]), 'side': side, 'mode': mode, 'rows': rows,
+                          'row': rows[0]['row'], 'wing': rows[0]['wing']}
 
     def paste(self, parent, side, mode):
+        return self.paste_many((parent,), side, mode)[0][1]
+
+    def paste_many(self, parents, side, mode):
         clip = self.clipboard
-        if not clip or clip['depth'] != len(parent) + 1:
+        parents = tuple(dict.fromkeys(tuple(parent) for parent in parents))
+        if not clip or not parents or any(clip['depth'] != len(parent) + 1 for parent in parents):
             raise ValueError('Select a destination parent for the copied battalion, company or platoon.')
         if (side, mode) != (clip['side'], clip['mode']):
             raise ValueError('Paste within the same coalition and Air/Army view.')
-        if parent:
+        for parent in parents:
+            if not parent:
+                continue
             battalion = self.node(parent[:1])
             if (battalion['side'], self.mode(battalion)) != (side, mode):
                 raise ValueError('Choose a parent in the current coalition and Air/Army view.')
-        rows = self.children(parent)
-        row = copy.deepcopy(clip['row'])
-        named_row = row['definition'] if not parent else row
-        sibling_rows = ([b['definition'] for b in self.battalions
-                         if b['side'] == side and self.mode(b) == mode] if not parent else rows)
-        name = first_available_ordinal_name(display_name(named_row),
-                                            (display_name(sibling) for sibling in sibling_rows))
-        if name != display_name(named_row):
-            set_name(named_row, name)
-        stem = battalion_id(row['definition']['name']) if not parent else row['id']
-        row['id'] = unique_id(stem, self.battalions if not parent else rows)
-        rows.append(row)
-        if not parent:
-            self._bind_new_wing(row, clip['wing'])
-        return row
+        added = []
+        for parent in parents:
+            rows = self.children(parent)
+            for item in clip['rows']:
+                row = copy.deepcopy(item['row'])
+                named_row = row['definition'] if not parent else row
+                sibling_rows = ([b['definition'] for b in self.battalions
+                                 if b['side'] == side and self.mode(b) == mode] if not parent else rows)
+                name = first_available_ordinal_name(display_name(named_row),
+                                                    (display_name(sibling) for sibling in sibling_rows))
+                if name != display_name(named_row):
+                    set_name(named_row, name)
+                stem = battalion_id(row['definition']['name']) if not parent else row['id']
+                row['id'] = unique_id(stem, self.battalions if not parent else rows)
+                rows.append(row)
+                if not parent:
+                    self._bind_new_wing(row, item['wing'])
+                added.append((parent, row))
+        return added
 
     def deletion_info(self, path):
         if len(path) != 1:
@@ -442,7 +464,7 @@ class PawnProject:
         else:
             self.children(path[:-1]).remove(row)
 
-    def set_unit(self, path, unit, transport=None, experience=1, number=1, count=1, index=None):
+    def _prepared_unit(self, path, unit, transport, experience, number, count, new_packs):
         if len(path) != 3:
             raise ValueError('Select a platoon to edit units.')
         battalion = self.node(path[:1])
@@ -461,22 +483,78 @@ class PawnProject:
         _integer(number, 1, 10, 'Units per pack')
         _integer(count, 1, 100, 'Pack count')
         signature = dict(unit=unit, transport=transport or None, experience=experience, number=number)
+        available = {**self.packs, **{row['id']: row for row in new_packs}}
         if unit in self.catalog.stock_fob_packs:
             pack_id = self.catalog.stock_fob_packs[unit].get(experience) if number == 1 else None
             if pack_id is None:
                 raise ValueError(f'{self.catalog.label(unit)} requires an available stock FOB pack.')
         else:
-            pack_id = next((key for key, value in self.packs.items()
+            pack_id = next((key for key, value in available.items()
                             if all(value[k] == v for k, v in signature.items())), None)
             if pack_id is None:
-                pack_id = unique_id('pawn_' + unit.lower(), list(self.packs.values()))
-                self.documents['packs.yaml']['packs'].append({'id': pack_id, **signature})
+                pack_id = unique_id('pawn_' + unit.lower(), list(available.values()))
+                new_packs.append({'id': pack_id, **signature})
+        return {'type': pack_id, 'count': count}
+
+    def set_unit(self, path, unit, transport=None, experience=1, number=1, count=1, index=None):
+        new_packs = []
+        entry = self._prepared_unit(path, unit, transport, experience, number, count, new_packs)
         entries = self.node(path)['units']
-        entry = {'type': pack_id, 'count': count}
+        if index is not None and not 0 <= index < len(entries):
+            raise ValueError('Select an existing roster unit to update.')
+        self.documents['packs.yaml']['packs'].extend(new_packs)
         if index is None:
             entries.append(entry)
         else:
             entries[index] = entry
+
+    def add_units(self, paths, unit, transport=None, experience=1, number=1, count=1):
+        paths = tuple(paths)
+        if not paths:
+            raise ValueError('Select a platoon first.')
+        new_packs = []
+        entries = [(path, self._prepared_unit(path, unit, transport, experience, number, count, new_packs))
+                   for path in paths]
+        self.documents['packs.yaml']['packs'].extend(new_packs)
+        for path, entry in entries:
+            self.node(path)['units'].append(entry)
+
+    def update_units(self, path, indices, field, value):
+        if len(path) != 3:
+            raise ValueError('Select a platoon to edit units.')
+        rows = self.node(path)['units']
+        indices = tuple(dict.fromkeys(indices))
+        if not indices or any(type(index) is not int or not 0 <= index < len(rows) for index in indices):
+            raise ValueError('Select roster units to update.')
+        if field not in ('all', 'type', 'experience', 'count', 'transport'):
+            raise ValueError('Choose a roster field to update.')
+        if field == 'count':
+            _integer(value, 1, 100, 'Pack count')
+            for index in indices:
+                rows[index]['count'] = value
+            return
+        new_packs, updates = [], []
+        for index in indices:
+            old = rows[index]
+            pack = self.packs[old['type']]
+            unit, transport = pack['unit'], pack['transport']
+            experience, number, count = pack['experience'], pack['number'], old['count']
+            if field == 'all':
+                unit, transport = value['unit'], value['transport']
+                experience, number, count = value['experience'], 1, value['count']
+            elif field == 'type':
+                unit = value
+            elif field == 'experience':
+                experience = value
+            elif field == 'transport':
+                if not self.catalog.requires_transport(unit):
+                    raise ValueError(f'{self.catalog.label(unit)} does not use a transport.')
+                transport = value
+            prepared = self._prepared_unit(path, unit, transport, experience, number, count, new_packs)
+            updates.append((index, prepared if field == 'all' else {**old, **prepared}))
+        self.documents['packs.yaml']['packs'].extend(new_packs)
+        for index, entry in updates:
+            rows[index] = entry
 
     def _check_unit(self, identifier, side, mode, *, include_stock_fobs=False):
         source = self.catalog.picker_units if include_stock_fobs else self.catalog.units

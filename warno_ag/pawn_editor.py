@@ -87,6 +87,10 @@ class PropertiesDialog(simpledialog.Dialog):
 class PawnEditor:
     def __init__(self, root):
         self.root, self.project, self.path = root, None, None
+        self.selected_paths = ()
+        self.selection_anchor = None
+        self.selection_syncing = False
+        self.property_widgets = {}
         self.loading = False
         self.form_dirty = False
         self.auto_map_models = set()
@@ -114,6 +118,7 @@ class PawnEditor:
             'count', 'experience', 'transport')}
         self.hq = tk.BooleanVar()
         self._build()
+        self._update_action_buttons()
         for key, variable in self.fields.items():
             if key not in ('count', 'experience', 'transport'):
                 variable.trace_add('write', self._form_changed)
@@ -147,18 +152,25 @@ class PawnEditor:
         panes.pack(fill='both', expand=True, padx=8, pady=8)
         hierarchy = ttk.Frame(panes)
         panes.add(hierarchy, weight=2)
-        self.tree = self._tree(hierarchy, (), 'Battalions / companies / platoons')
+        self.tree = self._tree(hierarchy, (), 'Battalions / companies / platoons', selectmode='extended')
         self.tree.bind('<<TreeviewSelect>>', self.select_node)
+        self.tree.bind('<Button-1>', self._tree_click)
         tools = ttk.Frame(hierarchy)
         tools.pack(fill='x', pady=4)
+        self.add_buttons = {}
         for label, command in (('Add battalion', lambda: self.add(0)), ('Add company', lambda: self.add(1)),
                                ('Add platoon', lambda: self.add(2))):
-            ttk.Button(tools, text=label, command=command).pack(side='left', padx=1)
+            button = ttk.Button(tools, text=label, command=command)
+            button.pack(side='left', padx=1)
+            self.add_buttons[label] = button
         tools = ttk.Frame(hierarchy)
         tools.pack(fill='x')
+        self.hierarchy_buttons = {}
         for label, command in (('Rename', self.rename), ('Remove', self.remove),
                                ('Copy', self.copy), ('Paste', self.paste)):
-            ttk.Button(tools, text=label, command=command).pack(side='left', padx=1)
+            button = ttk.Button(tools, text=label, command=command)
+            button.pack(side='left', padx=1)
+            self.hierarchy_buttons[label] = button
         editor = ttk.Frame(panes)
         panes.add(editor, weight=3)
         self.selection_label = ttk.Label(editor, text='Select a pawn', font=('TkDefaultFont', 11, 'bold'))
@@ -170,7 +182,8 @@ class PawnEditor:
         notebook.add(general, text='Names / HQ')
         self._field(general, 0, 'Name (English)', 'name')
         self._field(general, 1, 'Organization', 'organization')
-        ttk.Checkbutton(general, text='HQ company / platoon', variable=self.hq).grid(row=2, column=1, sticky='w')
+        self.hq_widget = ttk.Checkbutton(general, text='HQ company / platoon', variable=self.hq)
+        self.hq_widget.grid(row=2, column=1, sticky='w')
         strategic = ttk.LabelFrame(general, text='Strategic pawn', padding=6)
         strategic.grid(row=3, column=0, columnspan=2, sticky='ew', pady=(4, 0))
         self.strategic_frame = strategic
@@ -200,9 +213,12 @@ class PawnEditor:
                 self.airfield_combo = widget
         actions = ttk.Frame(editor)
         actions.pack(fill='x', pady=5)
-        ttk.Button(actions, text='Apply properties', command=self.apply).pack(side='left')
-        ttk.Button(actions, text='Advanced properties…', command=self.advanced).pack(side='left', padx=5)
-        self.roster = self._tree(editor, ('transport', 'xp', 'count', 'transport_type'), 'Selected platoon units', height=7)
+        self.apply_button = ttk.Button(actions, text='Apply properties', command=self.apply)
+        self.apply_button.pack(side='left')
+        self.advanced_button = ttk.Button(actions, text='Advanced properties…', command=self.advanced)
+        self.advanced_button.pack(side='left', padx=5)
+        self.roster = self._tree(editor, ('transport', 'xp', 'count', 'transport_type'),
+                                 'Selected platoon units', height=7, selectmode='extended')
         for column, caption in (('transport', 'Transport'), ('xp', 'XP'), ('count', 'Units')):
             self.roster.heading(column, text=caption)
             self.roster.column(column, width=65 if column != 'transport' else 160, stretch=column == 'transport')
@@ -210,7 +226,8 @@ class PawnEditor:
         self.roster.column('transport_type', width=160, stretch=True)
         self.roster.configure(displaycolumns=('transport', 'xp', 'count'))
         self.roster.bind('<<TreeviewSelect>>', self.select_roster)
-        ttk.Button(editor, text='Remove selected unit', command=self.remove_unit).pack(anchor='w', pady=3)
+        self.remove_unit_button = ttk.Button(editor, text='Remove units [0]', command=self.remove_unit)
+        self.remove_unit_button.pack(anchor='w', pady=3)
         browser = ttk.Frame(panes)
         panes.add(browser, weight=3)
         ttk.Label(browser, text='Unit catalog (English names)', font=('TkDefaultFont', 11, 'bold')).pack(anchor='w')
@@ -234,6 +251,8 @@ class PawnEditor:
         self.catalog_tree.column('category', width=90, stretch=False)
         self.catalog_tree.bind('<<TreeviewSelect>>', self.select_catalog)
         self.catalog_tree.bind('<Double-1>', lambda _: self.add_unit())
+        self.update_type_button = ttk.Button(browser, text='Update type [0]', command=lambda: self.update_units('type'))
+        self.update_type_button.pack(anchor='w', pady=2)
         self.unit_info = tk.StringVar(value='Select a unit to see its ID and tags.')
         ttk.Label(browser, textvariable=self.unit_info, wraplength=350).pack(fill='x', pady=4)
         settings = ttk.Frame(browser)
@@ -248,16 +267,25 @@ class PawnEditor:
                 self.transport_combo = widget
             elif key == 'experience':
                 self.experience_combo = widget
+        self.unit_update_buttons = {}
+        for row, (label, field) in enumerate((('Update transport', 'transport'),
+                                              ('Update XP', 'experience'), ('Update count', 'count')), start=1):
+            button = ttk.Button(settings, text=f'{label} [0]', command=lambda f=field: self.update_units(f))
+            button.grid(row=row, column=2, padx=3)
+            self.unit_update_buttons[field] = button
+        settings.columnconfigure(1, weight=1)
         self.fields['count'].set('1')
         self.fields['experience'].set('1')
-        ttk.Button(browser, text='Add unit to selected platoon', command=self.add_unit).pack(fill='x', pady=4)
-        ttk.Button(browser, text='Update selected roster unit', command=lambda: self.add_unit(update=True)).pack(fill='x')
+        self.add_unit_button = ttk.Button(browser, text='Add unit to selected platoon', command=self.add_unit)
+        self.add_unit_button.pack(fill='x', pady=4)
+        self.update_all_button = ttk.Button(browser, text='Update all [0]', command=lambda: self.update_units('all'))
+        self.update_all_button.pack(fill='x')
         ttk.Label(self.root, textvariable=self.status, padding=8, wraplength=1300).pack(fill='x')
 
-    def _tree(self, parent, columns, caption, height=15):
+    def _tree(self, parent, columns, caption, height=15, selectmode='browse'):
         frame = ttk.Frame(parent)
         frame.pack(fill='both', expand=True)
-        tree = ttk.Treeview(frame, columns=columns, selectmode='browse', height=height)
+        tree = ttk.Treeview(frame, columns=columns, selectmode=selectmode, height=height)
         tree.heading('#0', text=caption)
         tree.column('#0', width=220)
         scroll = ttk.Scrollbar(frame, orient='vertical', command=tree.yview)
@@ -275,6 +303,7 @@ class PawnEditor:
         widget = (ttk.Entry(frame, textvariable=self.fields[key]) if choices is None else
                   ttk.Combobox(frame, textvariable=self.fields[key], values=choices, state='readonly'))
         widget.grid(row=row, column=1, sticky='ew', padx=3, pady=2)
+        self.property_widgets[key] = widget
         frame.columnconfigure(1, weight=1)
         return widget
 
@@ -346,26 +375,34 @@ class PawnEditor:
         return '.'.join(map(str, path))
 
     def refresh(self, selected=None):
-        self.tree.delete(*self.tree.get_children())
-        if not self.project:
-            return
-        for b, row in enumerate(self.project.battalions):
-            if row['side'] != self.side.get() or self.project.mode(row) != self.mode.get():
-                continue
-            parent = self.iid((b,))
-            self.tree.insert('', 'end', iid=parent, text=display_name(row['definition']), open=True)
-            for c, company in enumerate(row['definition']['companies']):
-                child = self.iid((b, c))
-                self.tree.insert(parent, 'end', iid=child, text=display_name(company), open=False)
-                for p, platoon in enumerate(company['platoons']):
-                    self.tree.insert(child, 'end', iid=self.iid((b, c, p)), text=display_name(platoon))
-        self.path = None
+        selected_paths = (() if selected is None else
+                          (selected,) if selected and isinstance(selected[0], int) else tuple(selected))
+        self.selection_syncing = True
+        try:
+            self.tree.delete(*self.tree.get_children())
+            if not self.project:
+                self.selected_paths, self.path = (), None
+                return
+            for b, row in enumerate(self.project.battalions):
+                if row['side'] != self.side.get() or self.project.mode(row) != self.mode.get():
+                    continue
+                parent = self.iid((b,))
+                self.tree.insert('', 'end', iid=parent, text=display_name(row['definition']), open=True)
+                for c, company in enumerate(row['definition']['companies']):
+                    child = self.iid((b, c))
+                    self.tree.insert(parent, 'end', iid=child, text=display_name(company), open=False)
+                    for p, platoon in enumerate(company['platoons']):
+                        self.tree.insert(child, 'end', iid=self.iid((b, c, p)), text=display_name(platoon))
+            self.selected_paths = tuple(path for path in selected_paths if self.tree.exists(self.iid(path)))
+            self.path = self.selected_paths[0] if len(self.selected_paths) == 1 else None
+            if self.selected_paths:
+                self.tree.selection_set(tuple(self.iid(path) for path in self.selected_paths))
+                for path in self.selected_paths:
+                    self.tree.see(self.iid(path))
+            self.selection_anchor = self.selected_paths[-1] if self.selected_paths else None
+        finally:
+            self.selection_syncing = False
         self.load_form()
-        if selected is not None and self.tree.exists(self.iid(selected)):
-            self.tree.selection_set(self.iid(selected))
-            self.tree.see(self.iid(selected))
-            self.path = selected
-            self.load_form()
         self.refresh_nations()
         self.refresh_unit_lists()
 
@@ -377,23 +414,131 @@ class PawnEditor:
         self.last_view = (self.side.get(), self.mode.get())
         self.refresh()
 
-    def select_node(self, _=None):
-        selection = self.tree.selection()
-        if not selection:
+    def _visible_paths(self, depth):
+        def visit(parent):
+            for iid in self.tree.get_children(parent):
+                path = tuple(map(int, iid.split('.')))
+                if len(path) == depth:
+                    yield path
+                if self.tree.item(iid, 'open'):
+                    yield from visit(iid)
+        return tuple(visit(''))
+
+    def _tree_click(self, event):
+        iid = self.tree.identify_row(event.y)
+        if not iid:
             return
-        path = tuple(map(int, selection[0].split('.')))
-        if path == self.path:
+        if 'indicator' in self.tree.identify_element(event.x, event.y):
+            self.tree.item(iid, open=not self.tree.item(iid, 'open'))
+            return 'break'
+        clicked = tuple(map(int, iid.split('.')))
+        old_anchor = self.selection_anchor
+        current = self.selected_paths if self.selected_paths and len(self.selected_paths[0]) == len(clicked) else ()
+        if event.state & 0x1:
+            visible = self._visible_paths(len(clicked))
+            anchor = self.selection_anchor if self.selection_anchor in visible else clicked
+            if len(anchor) != len(clicked):
+                anchor = clicked
+            start, end = sorted((visible.index(anchor), visible.index(clicked)))
+            paths = visible[start:end + 1]
+        elif event.state & 0x4:
+            paths = tuple(path for path in current if path != clicked)
+            if clicked not in current:
+                paths += (clicked,)
+            self.selection_anchor = clicked
+        else:
+            paths = (clicked,)
+            self.selection_anchor = clicked
+        if not self.apply():
+            self.selection_anchor = old_anchor
+            return 'break'
+        self.selection_syncing = True
+        try:
+            self.tree.selection_set(tuple(self.iid(path) for path in paths))
+            self.tree.focus(iid)
+        finally:
+            self.selection_syncing = False
+        self.select_node()
+        if event.state & 0x1:
+            self.selection_anchor = anchor
+        return 'break'
+
+    def select_node(self, _=None):
+        if self.selection_syncing:
+            return
+        selection = tuple(tuple(map(int, iid.split('.'))) for iid in self.tree.selection())
+        if selection and len({len(path) for path in selection}) > 1:
+            depth = len(selection[0])
+            selection = tuple(path for path in selection if len(path) == depth)
+            self.selection_syncing = True
+            try:
+                self.tree.selection_set(tuple(self.iid(path) for path in selection))
+            finally:
+                self.selection_syncing = False
+        paths = tuple(sorted(selection))
+        if paths == self.selected_paths:
             return
         if not self.apply():
-            if self.path is not None:
-                self.tree.selection_set(self.iid(self.path))
+            self.selection_syncing = True
+            try:
+                self.tree.selection_set(tuple(self.iid(path) for path in self.selected_paths))
+            finally:
+                self.selection_syncing = False
             return
-        self.path = path
+        self.selected_paths = paths
+        self.path = paths[0] if len(paths) == 1 else None
+        self.selection_anchor = paths[-1] if paths else None
         self.load_form()
+
+    def _paste_parents(self):
+        if not self.project or not self.project.clipboard:
+            return ()
+        clip = self.project.clipboard
+        if (self.side.get(), self.mode.get()) != (clip['side'], clip['mode']):
+            return ()
+        if clip['depth'] == 1:
+            return ((),)
+        depth = clip['depth'] - 1
+        return tuple(dict.fromkeys(path[:depth] for path in self.selected_paths if len(path) >= depth))
+
+    def _update_action_buttons(self):
+        if not hasattr(self, 'hierarchy_buttons'):
+            return
+        paths = self.selected_paths
+        depth = len(paths[0]) if paths else 0
+        count = len(paths)
+        parents = self._paste_parents()
+        paste_count = len(parents) * len(self.project.clipboard['rows']) if parents else 0
+        for label, amount in (('Remove', count), ('Copy', count), ('Paste', paste_count)):
+            self.hierarchy_buttons[label].configure(text=f'{label} [{amount}]', state='normal' if amount else 'disabled')
+        self.hierarchy_buttons['Rename'].configure(state='normal' if count == 1 else 'disabled')
+        self.apply_button.configure(state='normal' if count == 1 else 'disabled')
+        self.advanced_button.configure(state='normal' if count == 1 else 'disabled')
+        self.add_buttons['Add battalion'].configure(state='normal' if self.project else 'disabled')
+        self.add_buttons['Add company'].configure(state='normal' if depth == 1 else 'disabled')
+        self.add_buttons['Add platoon'].configure(state='normal' if depth == 2 else 'disabled')
+        self.add_unit_button.configure(text=f'Add unit to platoons [{count if depth == 3 else 0}]',
+                                       state='normal' if depth == 3 else 'disabled')
+        roster_count = len(self.roster.selection()) if self.path is not None and len(self.path) == 3 else 0
+        self.remove_unit_button.configure(text=f'Remove units [{roster_count}]',
+                                          state='normal' if roster_count else 'disabled')
+        self.update_type_button.configure(text=f'Update type [{roster_count}]',
+                                          state='normal' if roster_count else 'disabled')
+        self.update_all_button.configure(text=f'Update all [{roster_count}]',
+                                         state='normal' if roster_count else 'disabled')
+        for field, button in self.unit_update_buttons.items():
+            label = {'transport': 'Update transport', 'experience': 'Update XP', 'count': 'Update count'}[field]
+            button.configure(text=f'{label} [{roster_count}]', state='normal' if roster_count else 'disabled')
 
     def load_form(self):
         self.loading = True
         try:
+            editable = self.path is not None
+            for key, widget in self.property_widgets.items():
+                if key not in ('count', 'experience', 'transport'):
+                    widget.configure(state=('normal' if isinstance(widget, ttk.Entry) else 'readonly')
+                                     if editable else 'disabled')
+            self.hq_widget.configure(state='normal' if editable else 'disabled')
             self._update_tabs()
             for key in self.fields:
                 if key not in ('count', 'experience', 'transport'):
@@ -407,6 +552,9 @@ class PawnEditor:
             self.support_combo.configure(state='disabled')
             self.support_radius_entry.configure(state='disabled')
             if self.path is None:
+                if self.selected_paths:
+                    names = {1: 'battalions', 2: 'companies', 3: 'platoons'}
+                    self.selection_label.configure(text=f'{len(self.selected_paths)} {names[len(self.selected_paths[0])]} selected')
                 return
             node = self.project.node(self.path)
             row = node['definition'] if len(self.path) == 1 else node
@@ -463,6 +611,7 @@ class PawnEditor:
         finally:
             self.refresh_map_models()
             self.loading, self.form_dirty = False, False
+            self._update_action_buttons()
 
     def apply(self):
         if not self.project or self.path is None or not self.form_dirty:
@@ -630,21 +779,22 @@ class PawnEditor:
     def add(self, depth):
         if not self.project or not self.apply():
             return
-        if depth and (self.path is None or len(self.path) < depth):
+        if depth and (not self.selected_paths or len(self.selected_paths[0]) != depth):
             self.error('Select a battalion for a company, or a company for a platoon.')
             return
         name = simpledialog.askstring('Add pawn', 'English name (up to 30 characters):', parent=self.root)
         if not name:
             return
         try:
-            parent = self.path[:depth] if depth else ()
-            row = self.project.add(parent, self.side.get(), self.mode.get(), name)
+            parents = self.selected_paths if depth else ((),)
+            added = [(parent, self.project.add(parent, self.side.get(), self.mode.get(), name))
+                     for parent in parents]
             if depth == 0:
-                self.auto_map_models.add(id(row))
-            selected = ((self.project.battalions.index(row),) if not parent else
-                        (*parent, self.project.children(parent).index(row)))
+                self.auto_map_models.add(id(added[0][1]))
+            selected = tuple((self.project.battalions.index(row),) if not parent else
+                             (*parent, self.project.children(parent).index(row)) for parent, row in added)
             self.refresh(selected)
-            self.status.set('Pawn added. Save creates any missing army deployments at [-1, -1] for placement in the terrain editor.')
+            self.status.set(f'Added {len(added)} pawn(s). Save creates any missing army deployments at [-1, -1] for placement in the terrain editor.')
         except ValueError as error:
             self.error(error)
 
@@ -658,39 +808,45 @@ class PawnEditor:
             self.apply()
 
     def remove(self):
-        if self.path is None or not self.apply():
+        if not self.selected_paths or not self.apply():
             return
-        removable, blocked = self.project.deletion_info(self.path)
+        paths = self.selected_paths
+        blocked = [f'{self.iid(path)}: {reference}' for path in paths
+                   for reference in self.project.deletion_info(path)[1]]
         if blocked:
             self.error('Remove campaign references first: ' + ', '.join(blocked))
             return
-        detail = '\nAlso removes its air-wing assignment, direct deployments/reinforcements and their AI orders.' if len(self.path) == 1 else ''
-        if not messagebox.askyesno('Remove pawn', f'Remove this pawn and all of its children?{detail}', parent=self.root):
+        detail = '\nAlso removes air-wing assignments, direct deployments/reinforcements and their AI orders.' if len(paths[0]) == 1 else ''
+        if not messagebox.askyesno('Remove pawn', f'Remove {len(paths)} selected pawn(s) and all their children?{detail}', parent=self.root):
             return
-        self.project.remove(self.path)
+        for path in sorted(paths, reverse=True):
+            self.project.remove(path)
         self.refresh()
-        self.status.set('Pawn removed. Press Save to write the campaign.')
+        self.status.set(f'Removed {len(paths)} pawn(s). Press Save to write the campaign.')
 
     def copy(self):
-        if self.path is not None and self.apply():
-            self.project.copy(self.path)
-            if len(self.path) == 1 and id(self.project.node(self.path)) in self.auto_map_models:
-                self.project.clipboard['row']['definition']['map_model_auto'] = True
-            self.status.set('Copied. Select a destination parent and press Paste; battalions paste into the current view.')
+        if self.selected_paths and self.apply():
+            self.project.copy_many(self.selected_paths)
+            if len(self.selected_paths[0]) == 1:
+                for path, item in zip(self.selected_paths, self.project.clipboard['rows']):
+                    if id(self.project.node(path)) in self.auto_map_models:
+                        item['row']['definition']['map_model_auto'] = True
+            self._update_action_buttons()
+            self.status.set(f'Copied {len(self.selected_paths)} pawn(s). Select a destination parent and press Paste; battalions paste into the current view.')
 
     def paste(self):
         if not self.project or not self.apply():
             return
         try:
-            depth = self.project.clipboard['depth'] if self.project.clipboard else 1
-            parent = self.path[:depth - 1] if self.path and len(self.path) >= depth - 1 else ()
-            row = self.project.paste(parent, self.side.get(), self.mode.get())
-            if not parent and row['definition'].get('map_model_auto') is True:
-                self.auto_map_models.add(id(row))
-            selected = ((self.project.battalions.index(row),) if not parent else
-                        (*parent, self.project.children(parent).index(row)))
+            parents = self._paste_parents()
+            added = self.project.paste_many(parents, self.side.get(), self.mode.get())
+            for parent, row in added:
+                if not parent and row['definition'].get('map_model_auto') is True:
+                    self.auto_map_models.add(id(row))
+            selected = tuple((self.project.battalions.index(row),) if not parent else
+                             (*parent, self.project.children(parent).index(row)) for parent, row in added)
             self.refresh(selected)
-            self.status.set('Pasted an independent copy. Save creates any missing army deployments at [-1, -1] for placement in the terrain editor.')
+            self.status.set(f'Pasted {len(added)} independent pawn(s). Save creates any missing army deployments at [-1, -1] for placement in the terrain editor.')
         except ValueError as error:
             self.error(error)
 
@@ -768,7 +924,7 @@ class PawnEditor:
             stock = self.project.catalog.stock_fob_packs.get(unit['id'])
             choices = tuple(map(str, sorted(stock))) if stock else ('0', '1', '2', '3')
             self.experience_combo.configure(values=choices)
-            if self.fields['experience'].get() not in choices:
+            if len(self.roster.selection()) <= 1 and self.fields['experience'].get() not in choices:
                 self.fields['experience'].set(choices[-1])
             transport = 'required' if self.project.catalog.requires_transport(unit['id']) else 'not used'
             detail = f'\nWARNO stock packs: {", ".join(stock.values())}' if stock else ''
@@ -776,43 +932,40 @@ class PawnEditor:
                                f'\nTransport: {transport}{detail}')
 
     def select_roster(self, _=None):
-        if self.path is None or len(self.path) != 3 or not self.roster.selection():
+        selection = self.roster.selection()
+        self._update_action_buttons()
+        if self.path is None or len(self.path) != 3 or not selection:
             return
-        entry = self.project.node(self.path)['units'][int(self.roster.selection()[0])]
-        pack = self.project.packs[entry['type']]
-        self.fields['experience'].set(str(pack['experience']))
-        self.fields['count'].set(str(entry['count']))
-        self.fields['transport'].set(self.project.catalog.label(pack['transport']) if pack['transport'] else '')
-        if self.catalog_tree.exists(pack['unit']):
-            self.catalog_tree.selection_set(pack['unit'])
-            self.catalog_tree.see(pack['unit'])
+        entries = [self.project.node(self.path)['units'][int(iid)] for iid in selection]
+        packs = [self.project.packs[entry['type']] for entry in entries]
+        units = {pack['unit'] for pack in packs}
+        if len(units) == 1 and self.catalog_tree.exists(next(iter(units))):
+            unit = next(iter(units))
+            self.catalog_tree.selection_set(unit)
+            self.catalog_tree.see(unit)
         else:
             self.catalog_tree.selection_remove(*self.catalog_tree.selection())
-            self.unit_info.set(self.project.catalog.label(pack['unit']) + '\nClear filters to find this unit; omitted stock units can have their count updated.')
+            self.unit_info.set('Multiple unit types selected.' if len(units) > 1 else
+                               self.project.catalog.label(next(iter(units))) +
+                               '\nClear filters to find this unit; omitted stock units can have their count updated.')
+        for key, values in (('experience', [str(pack['experience']) for pack in packs]),
+                            ('count', [str(entry['count']) for entry in entries]),
+                            ('transport', [self.project.catalog.label(pack['transport']) if pack['transport'] else ''
+                                           for pack in packs])):
+            self.fields[key].set(values[0] if len(set(values)) == 1 else '')
 
     def add_unit(self, update=False):
-        roster_selection = self.roster.selection()
+        if update:
+            self.update_units('all')
+            return
         if not self.project or not self.apply():
             return
         try:
-            if self.path is None or len(self.path) != 3:
+            paths = self.selected_paths
+            if not paths or len(paths[0]) != 3:
                 raise ValueError('Select a platoon first.')
             selected = self.catalog_tree.selection()
-            index = int(roster_selection[0]) if update and roster_selection else None
-            if update and index is None:
-                raise ValueError('Select a roster unit to update.')
             if not selected:
-                # Existing stock FOBs absent from units.csv can retain their pack.
-                if index is not None:
-                    entry = self.project.node(self.path)['units'][index]
-                    pack = self.project.packs[entry['type']]
-                    if pack['unit'] not in self.project.catalog.units:
-                        count = int(self.fields['count'].get())
-                        if not 1 <= count <= 100:
-                            raise ValueError('Unit count must be from 1 to 100.')
-                        entry['count'] = count
-                        self.load_form()
-                        return
                 raise ValueError('Select a catalog unit first.')
             transport = None
             if self.project.catalog.requires_transport(selected[0]):
@@ -820,21 +973,71 @@ class PawnEditor:
                 if transport_label not in self.transport_choices:
                     raise ValueError('Choose a transport from the selected catalog.')
                 transport = self.transport_choices[transport_label]
-            self.project.set_unit(self.path, selected[0], transport=transport,
-                                  experience=int(self.fields['experience'].get()), number=1,
-                                  count=int(self.fields['count'].get()), index=index)
+            self.project.add_units(paths, selected[0], transport=transport,
+                                   experience=int(self.fields['experience'].get()), number=1,
+                                   count=int(self.fields['count'].get()))
             self.load_form()
             self.refresh_unit_lists()
-            self.status.set('Roster updated. Shared packs remain unchanged; press Save to write the campaign.')
+            self.status.set(f'Added a unit to {len(paths)} platoon(s). Press Save to write the campaign.')
+        except (ValueError, KeyError) as error:
+            self.error(error)
+
+    def update_units(self, field):
+        indices = tuple(int(iid) for iid in self.roster.selection())
+        if not self.project or not self.apply():
+            return
+        try:
+            if self.path is None or len(self.path) != 3:
+                raise ValueError('Select one platoon to update roster units.')
+            if not indices:
+                raise ValueError('Select roster units to update.')
+            if field in ('type', 'all'):
+                selected = self.catalog_tree.selection()
+                if not selected:
+                    if field == 'all' and all(
+                            self.project.packs[self.project.node(self.path)['units'][index]['type']]['unit']
+                            not in self.project.catalog.units for index in indices):
+                        field = 'count'
+                    else:
+                        raise ValueError('Select a catalog unit first.')
+            if field == 'type':
+                value = selected[0]
+            elif field == 'experience':
+                value = int(self.fields['experience'].get())
+            elif field == 'count':
+                value = int(self.fields['count'].get())
+            elif field == 'transport':
+                label = self.fields['transport'].get()
+                if label not in self.transport_choices or not self.transport_choices[label]:
+                    raise ValueError('Choose a transport from the selected catalog.')
+                value = self.transport_choices[label]
+            else:
+                transport = None
+                if self.project.catalog.requires_transport(selected[0]):
+                    label = self.fields['transport'].get()
+                    if label not in self.transport_choices:
+                        raise ValueError('Choose a transport from the selected catalog.')
+                    transport = self.transport_choices[label]
+                value = {'unit': selected[0], 'transport': transport,
+                         'experience': int(self.fields['experience'].get()),
+                         'count': int(self.fields['count'].get())}
+            self.project.update_units(self.path, indices, field, value)
+            self.load_form()
+            self.roster.selection_set(tuple(str(index) for index in indices))
+            self.select_roster()
+            self.refresh_unit_lists()
+            self.status.set(f'Updated {len(indices)} roster unit(s). Shared packs remain unchanged; press Save to write the campaign.')
         except (ValueError, KeyError) as error:
             self.error(error)
 
     def remove_unit(self):
         selection = self.roster.selection()
         if self.path is not None and len(self.path) == 3 and selection and self.apply():
-            del self.project.node(self.path)['units'][int(selection[0])]
+            for index in sorted((int(iid) for iid in selection), reverse=True):
+                del self.project.node(self.path)['units'][index]
             self.load_form()
             self.refresh_unit_lists()
+            self.status.set(f'Removed {len(selection)} roster unit(s). Press Save to write the campaign.')
 
     def check(self):
         if not self.project or not self.apply():

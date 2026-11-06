@@ -625,6 +625,15 @@ battalions:
         name_text:
           en: Platoon HQ
           ru: NA
+      - id: platoon_6
+        hq: false
+        units:
+        - type: FOB_US_2
+          count: 1
+        name: Supply Group
+        name_text:
+          en: Supply Group
+          ru: NA
       name: HQ
       name_text:
         en: HQ
@@ -851,6 +860,15 @@ battalions:
         name: Recon Platoon
         name_text:
           en: Recon Platoon
+          ru: NA
+      - id: platoon_6
+        hq: false
+        units:
+        - type: FOB_US_2
+          count: 1
+        name: Supply Group
+        name_text:
+          en: Supply Group
           ru: NA
       name: HQ
       name_text:
@@ -1208,6 +1226,15 @@ battalions:
         name_text:
           en: Recon Platoon
           ru: NA
+      - id: platoon_6
+        hq: false
+        units:
+        - type: FOB_US_2
+          count: 1
+        name: Supply Group
+        name_text:
+          en: Supply Group
+          ru: NA
       name: HQ
       name_text:
         en: HQ
@@ -1549,6 +1576,15 @@ battalions:
         name: Support Group
         name_text:
           en: Support Group
+          ru: NA
+      - id: platoon_6
+        hq: false
+        units:
+        - type: FOB_SOV_2
+          count: 1
+        name: Supply Group
+        name_text:
+          en: Supply Group
           ru: NA
       name: HQ
       name_text:
@@ -2650,6 +2686,15 @@ battalions:
         name_text:
           en: Security Detatchment
           ru: NA
+      - id: platoon_6
+        hq: false
+        units:
+        - type: FOB_SOV_2
+          count: 1
+        name: Supply Group
+        name_text:
+          en: Supply Group
+          ru: NA
       name: Battery HQ
       name_text:
         en: Battery HQ
@@ -2871,6 +2916,15 @@ battalions:
         name_text:
           en: Logistics Group
           ru: NA
+      - id: platoon_6
+        hq: false
+        units:
+        - type: FOB_US_2
+          count: 1
+        name: Supply Group
+        name_text:
+          en: Supply Group
+          ru: NA
       name: HQ
       name_text:
         en: HQ
@@ -3005,6 +3059,15 @@ battalions:
         name: Logistics Group
         name_text:
           en: Logistics Group
+          ru: NA
+      - id: platoon_6
+        hq: false
+        units:
+        - type: FOB_US_2
+          count: 3
+        name: Supply Group
+        name_text:
+          en: Supply Group
           ru: NA
       name: HQ
       name_text:
@@ -3295,6 +3358,15 @@ battalions:
         name: Support Group
         name_text:
           en: Support Group
+          ru: NA
+      - id: platoon_6
+        hq: false
+        units:
+        - type: FOB_SOV_2
+          count: 1
+        name: Supply Group
+        name_text:
+          en: Supply Group
           ru: NA
       name: HQ
       name_text:
@@ -3619,6 +3691,15 @@ battalions:
         name: Support Group
         name_text:
           en: Support Group
+          ru: NA
+      - id: platoon_6
+        hq: false
+        units:
+        - type: FOB_SOV_2
+          count: 1
+        name: Supply Group
+        name_text:
+          en: Supply Group
           ru: NA
       name: HQ
       name_text:
