@@ -142,6 +142,14 @@ class PawnFixture(unittest.TestCase):
                 ('plamya_team', 'HMGteam_AGS17_SOV', 'Truck_SOV', 1, 1)))
         return UnitCatalog(self.catalog_folder)
 
+    def extend_stock_fob_catalog(self):
+        with (self.catalog_folder / 'packs.csv').open('a', encoding='utf-8', newline='') as stream:
+            csv.writer(stream).writerows((
+                ('FOB_US_2', 'FOB_US', '', 2, 1),
+                ('FOB_SOV_1', 'FOB_SOV', '', 1, 1),
+                ('FOB_SOV_2', 'FOB_SOV', '', 2, 1)))
+        return UnitCatalog(self.catalog_folder)
+
 
 class PawnProjectTests(PawnFixture):
     def test_new_battalion_records_automatic_map_model_preference(self):
@@ -182,6 +190,29 @@ class PawnProjectTests(PawnFixture):
         self.assertEqual(list(battalion_units(self.project, battalion)),
                          [('Rifle_US', 'Truck_US'), ('Tank_US', None)])
         self.assertEqual(common_map_model(self.project, battalion), 'Rifle_US')
+
+    def test_stock_fob_picker_aliases_write_only_real_warno_packs(self):
+        self.assertNotIn('FOB_US', self.catalog.picker_units)
+        catalog = self.extend_stock_fob_catalog()
+        self.assertEqual([row['name_en'] for row in catalog.search(
+            'nato', text='farp', include_stock_fobs=True)], ['FOB/FARP_US'])
+        self.assertEqual([row['name_en'] for row in catalog.search(
+            'pact', text='FOB', include_stock_fobs=True)], ['FOB/FARP_SOV'])
+        self.assertEqual(catalog.search('nato', text='farp'), [])  # Not a map model.
+        project = PawnProject(self.campaign, catalog)
+        project.set_unit((0, 0, 0), 'FOB_US', experience=2)
+        project.set_unit((2, 0, 0), 'FOB_SOV', experience=1)
+        self.assertEqual(project.node((0, 0, 0))['units'][-1], {'type': 'FOB_US_2', 'count': 1})
+        self.assertEqual(project.node((2, 0, 0))['units'][-1], {'type': 'FOB_SOV_1', 'count': 1})
+        with self.assertRaisesRegex(ValueError, 'available stock FOB pack'):
+            project.set_unit((0, 0, 0), 'FOB_US', experience=1)
+        with self.assertRaisesRegex(ValueError, 'army battalions'):
+            project.set_unit((3, 0, 0), 'FOB_US', experience=2)
+        self.assertEqual(project.documents['packs.yaml']['packs'], [])
+        project.validate(complete=True)
+        project.save()
+        self.assertEqual(PawnProject(self.campaign, catalog).node((0, 0, 0))['units'][-1]['type'],
+                         'FOB_US_2')
 
     def test_paste_claims_first_ordinal_at_each_hierarchy_level(self):
         p = self.project
@@ -923,6 +954,35 @@ class PawnEditorDesktopTests(PawnFixture):
         self.app.open()
         self.select((0,))
         self.assertEqual(self.app.fields['visual'].get(), self.catalog.label('Tank_US'))
+
+    def test_search_farp_adds_stock_fob_to_each_side(self):
+        self.catalog = self.extend_stock_fob_catalog()
+        self.app.open()
+        self.root.update()
+        self.assertIn('logistics', self.app.category_combo['values'])
+        for side, path, identifier, pack_id in (
+                ('nato', (0, 0, 0), 'FOB_US', 'FOB_US_2'),
+                ('pact', (2, 0, 0), 'FOB_SOV', 'FOB_SOV_2')):
+            with self.subTest(side=side):
+                self.app.side.set(side)
+                self.app.change_view()
+                self.select(path)
+                self.app.search.set('FARP')
+                self.assertEqual(self.app.catalog_tree.get_children(), (identifier,))
+                self.app.catalog_tree.selection_set(identifier)
+                self.app.select_catalog()
+                self.assertIn('WARNO stock packs:', self.app.unit_info.get())
+                self.assertEqual(self.app.fields['experience'].get(), '2')
+                self.app.add_unit()
+                self.assertEqual(self.app.project.node(path)['units'][-1]['type'], pack_id)
+                self.app.search.set('')
+        self.app.mode.set('air')
+        self.app.change_view()
+        self.app.search.set('FARP')
+        self.assertEqual(self.app.catalog_tree.get_children(), ())
+        self.assertTrue(self.app.save())
+        self.assertEqual(PawnProject(self.campaign, self.catalog).node((2, 0, 0))['units'][-1]['type'],
+                         'FOB_SOV_2')
 
     def test_pending_name_is_applied_when_switching_selection_and_saved(self):
         self.select((0,))

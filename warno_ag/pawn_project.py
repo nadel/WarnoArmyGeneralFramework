@@ -18,6 +18,7 @@ COUNTRIES = {
     'nato': ('US', 'UK', 'FR', 'RFA', 'BEL', 'NL', 'CAN', 'ESP', 'DK', 'LUX'),
     'pact': ('SOV', 'DDR', 'POL', 'TCH', 'CUB'),
 }
+FOB_PICKER_NAMES = {'FOB_US': 'FOB/FARP_US', 'FOB_SOV': 'FOB/FARP_SOV'}
 ID = re.compile(r'[a-z][a-z0-9_]*\Z')
 
 
@@ -159,6 +160,25 @@ class UnitCatalog:
                     target[row['id']] = row
         if not self.units:
             raise ValueError('The unit catalog is empty.')
+        # Stock FOBs are omitted from units.csv. Expose only packs actually
+        # present in the verified game catalog; the picker name is an alias.
+        self.stock_fob_packs = {}
+        self.stock_fob_units = {}
+        for identifier, name in FOB_PICKER_NAMES.items():
+            choices = {pack['experience']: pack['id'] for pack in self.packs.values()
+                       if pack['unit'] == identifier and pack['transport'] is None
+                       and pack['number'] == 1
+                       and pack['id'] == f'{identifier}_{pack["experience"]}'}
+            if not choices:
+                continue
+            self.stock_fob_packs[identifier] = choices
+            nation = identifier.rsplit('_', 1)[-1]
+            self.stock_fob_units[identifier] = {
+                'id': identifier, 'name_en': name, 'category': 'logistics',
+                'tags': ('FOB', 'FARP'), 'nation': nation,
+                'side': next(side for side, countries in COUNTRIES.items() if nation in countries),
+            }
+        self.picker_units = {**self.units, **self.stock_fob_units}
         # packs.csv provides transport classification even when units.csv has no tags.
         self.transports = {p['transport'] for p in self.packs.values() if p['transport']}
         self.transports.update(u['id'] for u in self.units.values()
@@ -166,18 +186,19 @@ class UnitCatalog:
                                       for tag in u['tags']))
 
     def requires_transport(self, identifier):
-        unit = self.units[identifier]
+        unit = self.picker_units[identifier]
         return (unit['category'] == 'infantry' or
                 unit['category'] == 'vehicle' and
                 ('Unite_transportable' in unit['tags'] or
                  {'Crew', 'Infanterie'} <= set(unit['tags'])))
 
     def nations(self, side):
-        return sorted({unit['nation'] for unit in self.units.values() if unit['side'] == side})
+        return sorted({unit['nation'] for unit in self.picker_units.values() if unit['side'] == side})
 
-    def search(self, side, *, category='', text='', mode=None, nations=None):
+    def search(self, side, *, category='', text='', mode=None, nations=None, include_stock_fobs=False):
         words = text.casefold().split()
-        return sorted((row for row in self.units.values()
+        source = self.picker_units if include_stock_fobs else self.units
+        return sorted((row for row in source.values()
                        if row['side'] == side
                        and (nations is None or row['nation'] in nations)
                        and (mode is None or (row['category'] == 'airplane') == (mode == 'air'))
@@ -186,7 +207,7 @@ class UnitCatalog:
                       key=lambda row: (row['name_en'].casefold(), row['id']))
 
     def label(self, identifier):
-        row = self.units.get(identifier)
+        row = self.picker_units.get(identifier)
         return f'{row["name_en"]} [{identifier}]' if row else f'Unknown [{identifier}]'
 
 
@@ -425,7 +446,9 @@ class PawnProject:
         if len(path) != 3:
             raise ValueError('Select a platoon to edit units.')
         battalion = self.node(path[:1])
-        self._check_unit(unit, battalion['side'], self.mode(battalion))
+        if unit in self.catalog.stock_fob_packs and self.mode(battalion) == 'air':
+            raise ValueError('FOBs can only be added to army battalions.')
+        self._check_unit(unit, battalion['side'], self.mode(battalion), include_stock_fobs=True)
         if self.catalog.requires_transport(unit):
             if not transport:
                 raise ValueError(f'{self.catalog.label(unit)} requires a transport.')
@@ -438,11 +461,16 @@ class PawnProject:
         _integer(number, 1, 10, 'Units per pack')
         _integer(count, 1, 100, 'Pack count')
         signature = dict(unit=unit, transport=transport or None, experience=experience, number=number)
-        pack_id = next((key for key, value in self.packs.items()
-                        if all(value[k] == v for k, v in signature.items())), None)
-        if pack_id is None:
-            pack_id = unique_id('pawn_' + unit.lower(), list(self.packs.values()))
-            self.documents['packs.yaml']['packs'].append({'id': pack_id, **signature})
+        if unit in self.catalog.stock_fob_packs:
+            pack_id = self.catalog.stock_fob_packs[unit].get(experience) if number == 1 else None
+            if pack_id is None:
+                raise ValueError(f'{self.catalog.label(unit)} requires an available stock FOB pack.')
+        else:
+            pack_id = next((key for key, value in self.packs.items()
+                            if all(value[k] == v for k, v in signature.items())), None)
+            if pack_id is None:
+                pack_id = unique_id('pawn_' + unit.lower(), list(self.packs.values()))
+                self.documents['packs.yaml']['packs'].append({'id': pack_id, **signature})
         entries = self.node(path)['units']
         entry = {'type': pack_id, 'count': count}
         if index is None:
@@ -450,8 +478,9 @@ class PawnProject:
         else:
             entries[index] = entry
 
-    def _check_unit(self, identifier, side, mode):
-        unit = self.catalog.units.get(identifier)
+    def _check_unit(self, identifier, side, mode, *, include_stock_fobs=False):
+        source = self.catalog.picker_units if include_stock_fobs else self.catalog.units
+        unit = source.get(identifier)
         if not unit or unit['side'] != side:
             raise ValueError(f'Unit {identifier} is missing from the selected {side.upper()} catalog.')
 
