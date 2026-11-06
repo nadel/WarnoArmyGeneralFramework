@@ -317,6 +317,7 @@ class PawnProject:
             row['id'] = unique_id(battalion_id(name), self.battalions)
             row['side'] = side
             row['definition'] = {'country': COUNTRIES[side][0], 'companies': [],
+                                 'map_model_auto': True,
                                  'strategic': {'type': 'airplane' if mode == 'air' else 'mechanized',
                                                'battle_role': 'air_support' if mode == 'air' else 'fighter'}}
             set_name(row['definition'], name)
@@ -497,6 +498,8 @@ class PawnProject:
             if country is not None and country not in COUNTRIES[side] and not (country == 'RDA' and side == 'pact'):
                 raise ValueError('Battalion country must belong to its coalition.')
             strategy = definition.get('strategic', {})
+            if 'map_model_auto' in definition and type(definition['map_model_auto']) is not bool:
+                raise ValueError('map_model_auto must be true or false.')
             kind, role = strategy.get('type'), strategy.get('battle_role')
             if kind not in ('mechanized', 'helicopter', 'airplane') or role not in (
                     'fighter', 'ground_support', 'auxiliary_support', 'air_support'):

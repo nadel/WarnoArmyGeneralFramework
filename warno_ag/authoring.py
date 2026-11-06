@@ -132,7 +132,7 @@ def _load_battalions(root):
         definition = row["definition"]
         full_fields = {"name", "organization", "companies", "strategic"}
         localized_fields = {"name_text", "organization_text"}
-        optional_fields = localized_fields | {"formation", "initial_state"}
+        optional_fields = localized_fields | {"formation", "initial_state", "map_model_auto"}
         fields = set(definition) if isinstance(definition, dict) else set()
         if (not isinstance(definition, dict)
                 or fields != {"catalog"} and not any(
@@ -151,6 +151,8 @@ def _load_battalions(root):
         if 'country' in definition and (not isinstance(definition['country'], str)
                 or re.fullmatch(r'[A-Z]{2,3}', definition['country']) is None):
             raise ValueError(f"{where}.definition.country must be a country code")
+        if 'map_model_auto' in definition and type(definition['map_model_auto']) is not bool:
+            raise ValueError(f"{where}.definition.map_model_auto must be true or false")
         if 'formation' in definition:
             formation = definition['formation']
             _exact(formation, {'division_id', 'division_text', 'regiment_id'},

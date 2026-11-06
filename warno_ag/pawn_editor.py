@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import copy
 import math
+from collections import defaultdict
 from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
@@ -33,6 +34,29 @@ def support_from_fields(kind: str, radius_text: str) -> dict | None:
     if not 0 < radius <= 1000 or not math.isfinite(radius):
         raise ValueError('Support radius must be greater than 0 and at most 1000 AP cells.')
     return {'kind': kind, 'radius_ap': radius}
+
+
+def battalion_units(project, battalion):
+    """Aggregate actual units by unit and transport, most numerous first."""
+    totals = defaultdict(int)
+    for company in battalion['definition']['companies']:
+        for platoon in company['platoons']:
+            for entry in platoon['units']:
+                pack = project.packs[entry['type']]
+                totals[(pack['unit'], pack['transport'])] += entry['count'] * pack['number']
+    return dict(sorted(totals.items(), key=lambda item: -item[1]))
+
+
+def common_map_model(project, battalion):
+    """Choose the most numerous roster unit that can serve as a map model."""
+    totals = defaultdict(int)
+    for (unit, _transport), count in battalion_units(project, battalion).items():
+        if unit in project.catalog.units and (
+                (project.catalog.units[unit]['category'] == 'airplane') == (project.mode(battalion) == 'air')):
+            totals[unit] += count
+    if not totals:
+        return None
+    return max(totals, key=totals.get)
 
 
 class PropertiesDialog(simpledialog.Dialog):
@@ -65,6 +89,8 @@ class PawnEditor:
         self.root, self.project, self.path = root, None, None
         self.loading = False
         self.form_dirty = False
+        self.auto_map_models = set()
+        self.manual_map_models = set()
         self.last_view = ('nato', 'army')
         root.title('Pawn editor')
         root.geometry('1440x920')
@@ -91,6 +117,7 @@ class PawnEditor:
         for key, variable in self.fields.items():
             if key not in ('count', 'experience', 'transport'):
                 variable.trace_add('write', self._form_changed)
+        self.fields['visual'].trace_add('write', self._visual_changed)
         self.hq.trace_add('write', self._form_changed)
         for variable in (self.search, self.category):
             variable.trace_add('write', lambda *_: self.refresh_catalog())
@@ -138,13 +165,15 @@ class PawnEditor:
         self.selection_label.pack(anchor='w', pady=4)
         notebook = ttk.Notebook(editor)
         notebook.pack(fill='x')
-        general, strategic, wing = (ttk.Frame(notebook, padding=6) for _ in range(3))
+        general, wing = (ttk.Frame(notebook, padding=6) for _ in range(2))
+        self.notebook, self.wing_tab = notebook, wing
         notebook.add(general, text='Names / HQ')
-        notebook.add(strategic, text='Strategic pawn')
-        notebook.add(wing, text='Air wing')
         self._field(general, 0, 'Name (English)', 'name')
         self._field(general, 1, 'Organization', 'organization')
         ttk.Checkbutton(general, text='HQ company / platoon', variable=self.hq).grid(row=2, column=1, sticky='w')
+        strategic = ttk.LabelFrame(general, text='Strategic pawn', padding=6)
+        strategic.grid(row=3, column=0, columnspan=2, sticky='ew', pady=(4, 0))
+        self.strategic_frame = strategic
         for row, (label, key, choices) in enumerate((
                 ('Country', 'country', sum(COUNTRIES.values(), ())),
                 ('Type', 'type', ('mechanized', 'helicopter', 'airplane')),
@@ -173,10 +202,13 @@ class PawnEditor:
         actions.pack(fill='x', pady=5)
         ttk.Button(actions, text='Apply properties', command=self.apply).pack(side='left')
         ttk.Button(actions, text='Advanced properties…', command=self.advanced).pack(side='left', padx=5)
-        self.roster = self._tree(editor, ('transport', 'xp', 'count'), 'Selected platoon units', height=7)
+        self.roster = self._tree(editor, ('transport', 'xp', 'count', 'transport_type'), 'Selected platoon units', height=7)
         for column, caption in (('transport', 'Transport'), ('xp', 'XP'), ('count', 'Units')):
             self.roster.heading(column, text=caption)
             self.roster.column(column, width=65 if column != 'transport' else 160, stretch=column == 'transport')
+        self.roster.heading('transport_type', text='Transport type')
+        self.roster.column('transport_type', width=160, stretch=True)
+        self.roster.configure(displaycolumns=('transport', 'xp', 'count'))
         self.roster.bind('<<TreeviewSelect>>', self.select_roster)
         ttk.Button(editor, text='Remove selected unit', command=self.remove_unit).pack(anchor='w', pady=3)
         browser = ttk.Frame(panes)
@@ -248,6 +280,33 @@ class PawnEditor:
         if not self.loading and self.path is not None:
             self.form_dirty = True
 
+    def _visual_changed(self, *_):
+        if not self.loading and self.project and self.path is not None and len(self.path) == 1:
+            identifier = id(self.project.node(self.path))
+            self.auto_map_models.discard(identifier)
+            self.manual_map_models.add(identifier)
+
+    def _update_tabs(self):
+        if self.path is not None and len(self.path) == 1:
+            self.strategic_frame.grid()
+        else:
+            self.strategic_frame.grid_remove()
+        if self.mode.get() == 'air':
+            if str(self.wing_tab) not in self.notebook.tabs():
+                self.notebook.add(self.wing_tab, text='Air wing')
+        elif str(self.wing_tab) in self.notebook.tabs():
+            self.notebook.forget(self.wing_tab)
+
+    def _sync_auto_map_model(self, battalion):
+        if id(battalion) not in self.auto_map_models:
+            return
+        model = common_map_model(self.project, battalion)
+        if model is not None:
+            definition = battalion['definition']
+            if definition['strategic'].get('visual') != {'unit': model}:
+                definition['strategic']['visual'] = {'unit': model}
+                definition['map_model_auto'] = True
+
     def error(self, error):
         messagebox.showerror('Pawn editor', str(error), parent=self.root)
 
@@ -265,6 +324,16 @@ class PawnEditor:
             self.error(error)
             return
         self.project, self.path, self.form_dirty = project, None, False
+        self.auto_map_models = set()
+        self.manual_map_models = set()
+        for battalion in project.battalions:
+            preference = battalion['definition'].get('map_model_auto')
+            visual = battalion['definition']['strategic'].get('visual')
+            current = visual.get('unit') if isinstance(visual, dict) else visual
+            choices = project.catalog.search(battalion['side'], mode=project.mode(battalion))
+            default = choices[0]['id'] if choices else None
+            if preference is True or preference is None and (current is None or current == default):
+                self.auto_map_models.add(id(battalion))
         self.last_view = (self.side.get(), self.mode.get())
         self.category_combo.configure(values=['', *sorted({u['category'] for u in project.catalog.units.values()})])
         self.refresh()
@@ -323,11 +392,14 @@ class PawnEditor:
     def load_form(self):
         self.loading = True
         try:
+            self._update_tabs()
             for key in self.fields:
                 if key not in ('count', 'experience', 'transport'):
                     self.fields[key].set('')
             self.hq.set(False)
             self.roster.delete(*self.roster.get_children())
+            self.roster.heading('#0', text='Selected platoon units')
+            self.roster.configure(displaycolumns=('transport', 'xp', 'count'))
             self.selection_label.configure(text='Select a pawn')
             self.emblem_combo.configure(values=('', *self.project.emblem_tokens), state='disabled')
             self.support_combo.configure(state='disabled')
@@ -340,6 +412,8 @@ class PawnEditor:
             self.fields['name'].set(display_name(row))
             self.hq.set(row.get('hq', False))
             if len(self.path) == 1:
+                battalion = node
+                self._sync_auto_map_model(battalion)
                 self.support_combo.configure(state='readonly')
                 self.support_radius_entry.configure(state='normal')
                 emblem = row.get('formation', {}).get('emblem', '')
@@ -370,12 +444,20 @@ class PawnEditor:
                         self.fields[key].set(str(available.get(key, '')))
                     self.fields['withdraw_turn'].set(str(wing.get('withdraw_turn', '')))
                     self.fields['losses'].set(str(wing.get('initial_losses', {}).get('max_percent', '')))
+                self.roster.heading('#0', text='Unit type')
+                self.roster.heading('count', text='Count')
+                self.roster.configure(displaycolumns=('count', 'transport_type'))
+                for index, ((unit, transport), count) in enumerate(battalion_units(self.project, battalion).items()):
+                    self.roster.insert('', 'end', iid=f'summary:{index}', text=self.project.catalog.label(unit),
+                                       values=('', '', count,
+                                               self.project.catalog.label(transport) if transport else ''))
             if len(self.path) == 3:
+                self.roster.heading('count', text='Units')
                 for index, entry in enumerate(row['units']):
                     pack = self.project.packs[entry['type']]
                     self.roster.insert('', 'end', iid=str(index), text=self.project.catalog.label(pack['unit']), values=(
                         self.project.catalog.label(pack['transport']) if pack['transport'] else '',
-                        pack['experience'], entry['count']))
+                        pack['experience'], entry['count'], ''))
         finally:
             self.refresh_map_models()
             self.loading, self.form_dirty = False, False
@@ -441,6 +523,8 @@ class PawnEditor:
                 visual = self.fields['visual'].get()
                 if visual in self.visual_choices:
                     strategy['visual'] = {'unit': self.visual_choices[visual]}
+                if id(original) in getattr(self, 'manual_map_models', ()):
+                    row['map_model_auto'] = False
                 if kind == 'airplane':
                     strategy.pop('icon', None)
                     if strategy['battle_role'] != 'air_support' or strategy.get('aircraft_role') not in ('fighter', 'bomber', 'sead'):
@@ -468,6 +552,8 @@ class PawnEditor:
                 raise
             self.tree.item(self.iid(self.path), text=display_name(row))
             self.load_form()
+            if hasattr(self, 'manual_map_models'):
+                self.manual_map_models.discard(id(original))
             self.status.set('Properties applied. Press Save to write the campaign.')
             return True
         except (ValueError, KeyError, TypeError) as error:
@@ -551,6 +637,8 @@ class PawnEditor:
         try:
             parent = self.path[:depth] if depth else ()
             row = self.project.add(parent, self.side.get(), self.mode.get(), name)
+            if depth == 0:
+                self.auto_map_models.add(id(row))
             selected = ((self.project.battalions.index(row),) if not parent else
                         (*parent, self.project.children(parent).index(row)))
             self.refresh(selected)
@@ -584,6 +672,8 @@ class PawnEditor:
     def copy(self):
         if self.path is not None and self.apply():
             self.project.copy(self.path)
+            if len(self.path) == 1 and id(self.project.node(self.path)) in self.auto_map_models:
+                self.project.clipboard['row']['definition']['map_model_auto'] = True
             self.status.set('Copied. Select a destination parent and press Paste; battalions paste into the current view.')
 
     def paste(self):
@@ -593,6 +683,8 @@ class PawnEditor:
             depth = self.project.clipboard['depth'] if self.project.clipboard else 1
             parent = self.path[:depth - 1] if self.path and len(self.path) >= depth - 1 else ()
             row = self.project.paste(parent, self.side.get(), self.mode.get())
+            if not parent and row['definition'].get('map_model_auto') is True:
+                self.auto_map_models.add(id(row))
             selected = ((self.project.battalions.index(row),) if not parent else
                         (*parent, self.project.children(parent).index(row)))
             self.refresh(selected)
@@ -745,6 +837,8 @@ class PawnEditor:
         if not self.project or not self.apply():
             return False
         try:
+            for battalion in self.project.battalions:
+                self._sync_auto_map_model(battalion)
             previous_count = len(self.project.documents['deployments.yaml']['deployments'])
             backup = self.project.save()
             self.load_form()

@@ -13,7 +13,7 @@ import yaml
 from warno_ag.pawn_project import (
     PawnProject, UnitCatalog, battalion_id, display_name, first_available_ordinal_name, set_name,
 )
-from warno_ag.pawn_editor import PawnEditor, support_from_fields
+from warno_ag.pawn_editor import PawnEditor, battalion_units, common_map_model, support_from_fields
 
 
 class SupportFieldsTests(unittest.TestCase):
@@ -144,6 +144,45 @@ class PawnFixture(unittest.TestCase):
 
 
 class PawnProjectTests(PawnFixture):
+    def test_new_battalion_records_automatic_map_model_preference(self):
+        row = self.project.add((), 'nato', 'army', 'New battalion')
+        self.assertTrue(row['definition']['map_model_auto'])
+        self.project.save()
+        reopened = PawnProject(self.campaign, self.catalog)
+        self.assertTrue(reopened.battalions[-1]['definition']['map_model_auto'])
+        from warno_ag.authoring import _load_battalions
+        self.assertTrue(_load_battalions(self.campaign)[-1]['definition']['map_model_auto'])
+
+    def test_automatic_map_model_tracks_dominant_unit_across_save(self):
+        battalion = self.project.node((0,))
+        self.project.set_unit((0, 0, 0), 'Rifle_US', 'Truck_US', count=5)
+        editor = PawnEditor.__new__(PawnEditor)
+        editor.project = self.project
+        editor.auto_map_models = {id(battalion)}
+        editor._sync_auto_map_model(battalion)
+        self.assertEqual(battalion['definition']['strategic']['visual'], {'unit': 'Rifle_US'})
+        self.assertTrue(battalion['definition']['map_model_auto'])
+        self.project.save()
+        reopened = PawnProject(self.campaign, self.catalog).node((0,))['definition']
+        self.assertTrue(reopened['map_model_auto'])
+        self.assertEqual(reopened['strategic']['visual'], {'unit': 'Rifle_US'})
+
+    def test_battalion_summary_combines_units_and_transports_across_platoons(self):
+        battalion = self.project.node((0,))
+        battalion['definition']['companies'][0]['platoons'].append({
+            'id': 'p2', 'name': 'Second platoon', 'hq': False,
+            'units': [{'type': 'tank_us', 'count': 2}, {'type': 'rifle_us', 'count': 4}]})
+        self.project.node((0, 0, 0))['units'].append({'type': 'rifle_us', 'count': 1})
+        self.assertEqual(dict(battalion_units(self.project, battalion)), {
+            ('Tank_US', None): 5, ('Rifle_US', 'Truck_US'): 5})
+        self.assertEqual(list(battalion_units(self.project, battalion)),
+                         [('Tank_US', None), ('Rifle_US', 'Truck_US')])
+        self.assertEqual(common_map_model(self.project, battalion), 'Tank_US')
+        battalion['definition']['companies'][0]['platoons'][1]['units'][1]['count'] = 6
+        self.assertEqual(list(battalion_units(self.project, battalion)),
+                         [('Rifle_US', 'Truck_US'), ('Tank_US', None)])
+        self.assertEqual(common_map_model(self.project, battalion), 'Rifle_US')
+
     def test_paste_claims_first_ordinal_at_each_hierarchy_level(self):
         p = self.project
         destination = p.add((), 'nato', 'army', 'Empty Battalion')
@@ -849,6 +888,41 @@ class PawnEditorDesktopTests(PawnFixture):
         self.app.mode.set('air')
         self.app.change_view()
         self.assertEqual(self.app.tree.get_children(), ('4',))
+
+    def test_selection_controls_strategic_and_air_wing_options(self):
+        self.select((0,))
+        self.assertEqual(self.app.strategic_frame.winfo_manager(), 'grid')
+        self.assertNotIn(str(self.app.wing_tab), self.app.notebook.tabs())
+        self.select((0, 0))
+        self.assertEqual(self.app.strategic_frame.winfo_manager(), '')
+        self.app.mode.set('air')
+        self.app.change_view()
+        self.assertIn(str(self.app.wing_tab), self.app.notebook.tabs())
+        self.select((3,))
+        self.assertEqual(self.app.strategic_frame.winfo_manager(), 'grid')
+
+    def test_battalion_summary_and_automatic_map_model_follow_roster(self):
+        self.select((0, 0, 0))
+        self.app.project.set_unit((0, 0, 0), 'Rifle_US', 'Truck_US', count=5)
+        self.select((0,))
+        self.assertEqual(self.app.roster['displaycolumns'], ('count', 'transport_type'))
+        rows = [self.app.roster.item(item) for item in self.app.roster.get_children()]
+        self.assertEqual([(row['text'], int(row['values'][2]), row['values'][3]) for row in rows], [
+            (self.catalog.label('Rifle_US'), 5, self.catalog.label('Truck_US')),
+            (self.catalog.label('Tank_US'), 3, '')])
+        self.assertEqual(self.app.fields['visual'].get(), self.catalog.label('Rifle_US'))
+        self.assertEqual(self.app.project.node((0,))['definition']['strategic']['visual'],
+                         {'unit': 'Rifle_US'})
+        self.app.fields['visual'].set(self.catalog.label('Tank_US'))
+        self.select((0, 0, 0))
+        self.assertFalse(self.app.project.node((0,))['definition']['map_model_auto'])
+        self.app.project.set_unit((0, 0, 0), 'Rifle_US', 'Truck_US', count=8)
+        self.select((0,))
+        self.assertEqual(self.app.fields['visual'].get(), self.catalog.label('Tank_US'))
+        self.assertTrue(self.app.save())
+        self.app.open()
+        self.select((0,))
+        self.assertEqual(self.app.fields['visual'].get(), self.catalog.label('Tank_US'))
 
     def test_pending_name_is_applied_when_switching_selection_and_saved(self):
         self.select((0,))
