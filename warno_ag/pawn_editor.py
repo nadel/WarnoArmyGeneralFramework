@@ -214,6 +214,8 @@ class PawnEditor:
             widget = self._field(settings, row + 1, caption, key, choices)
             if key == 'transport':
                 self.transport_combo = widget
+            elif key == 'experience':
+                self.experience_combo = widget
         self.fields['count'].set('1')
         self.fields['experience'].set('1')
         ttk.Button(browser, text='Add unit to selected platoon', command=self.add_unit).pack(fill='x', pady=4)
@@ -266,7 +268,7 @@ class PawnEditor:
             return
         self.project, self.path, self.form_dirty = project, None, False
         self.last_view = (self.side.get(), self.mode.get())
-        self.category_combo.configure(values=['', *sorted({u['category'] for u in project.catalog.units.values()})])
+        self.category_combo.configure(values=['', *sorted({u['category'] for u in project.catalog.picker_units.values()})])
         self.refresh()
         self.status.set(f'Opened {project.folder} — {len(project.battalions)} battalions. Changes save only when you press Save.')
 
@@ -636,7 +638,10 @@ class PawnEditor:
             return
         allowed = self.project.used_units if self.only_force.get() else None
         for unit in self.project.catalog.search(self.side.get(), category=self.category.get(),
-                                                text=self.search.get(), nations=self.selected_nations()):
+                                                text=self.search.get(), nations=self.selected_nations(),
+                                                include_stock_fobs=True):
+            if self.mode.get() == 'air' and unit['id'] in self.project.catalog.stock_fob_units:
+                continue
             if allowed is not None and unit['id'] not in allowed:
                 continue
             self.catalog_tree.insert('', 'end', iid=unit['id'], text=unit['name_en'], values=(unit['category'],))
@@ -667,9 +672,16 @@ class PawnEditor:
     def select_catalog(self, _=None):
         selected = self.catalog_tree.selection()
         if selected:
-            unit = self.project.catalog.units[selected[0]]
+            unit = self.project.catalog.picker_units[selected[0]]
+            stock = self.project.catalog.stock_fob_packs.get(unit['id'])
+            choices = tuple(map(str, sorted(stock))) if stock else ('0', '1', '2', '3')
+            self.experience_combo.configure(values=choices)
+            if self.fields['experience'].get() not in choices:
+                self.fields['experience'].set(choices[-1])
             transport = 'required' if self.project.catalog.requires_transport(unit['id']) else 'not used'
-            self.unit_info.set(f'{unit["id"]}\nTags: {", ".join(unit["tags"]) or "(none)"}\nTransport: {transport}')
+            detail = f'\nWARNO stock packs: {", ".join(stock.values())}' if stock else ''
+            self.unit_info.set(f'{unit["id"]}\nTags: {", ".join(unit["tags"]) or "(none)"}'
+                               f'\nTransport: {transport}{detail}')
 
     def select_roster(self, _=None):
         if self.path is None or len(self.path) != 3 or not self.roster.selection():
