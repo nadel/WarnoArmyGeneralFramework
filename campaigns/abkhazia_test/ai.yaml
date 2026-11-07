@@ -1,0 +1,61 @@
+schema: 1
+orders:
+- unit: dep_bn_1st_armor_battalion
+  type: reserve
+  target: flag_r48c78
+  start_turn: 1
+- unit: dep_bn_2nd_armor_battalion
+  type: attack
+  target: flag_r11c29
+  start_turn: 1
+  route: [flag_r24c40, sukhumi_south_gate, flag_r11c29]
+- unit: dep_bn_1st_mechanized_battalion
+  type: attack
+  target: flag_r4c8
+  start_turn: 1
+  route: [sukhumi_south_gate, flag_r11c29, north_coastal_pass, flag_r4c8]
+- unit: dep_bn_1st_motor_rifle_battalion
+  type: defend
+  target: sukhumi_south_gate
+  start_turn: 1
+- unit: dep_bn_8th_armored_cavalry
+  type: attack
+  target: flag_r4c8
+  start_turn: 1
+  route: [sukhumi_inland_flank, flag_r11c29, north_coastal_pass, flag_r4c8]
+- unit: dep_bn_6th_air_defense_sa_6
+  type: support
+  target: gudauta_east_screen
+  start_turn: 1
+- unit: dep_bn_11th_air_defense_sa_11
+  type: support
+  target: gudauta_west_screen
+  start_turn: 1
+- unit: dep_bn_3rd_air_defense_sa_3
+  type: defend
+  target: flag_r4c8
+  start_turn: 1
+- unit: dep_bn_2nd_air_defense_sa_2
+  type: support
+  target: gudauta_air_defence
+  start_turn: 1
+- unit: dep_bn_1st_artillery
+  type: support
+  target: sukhumi_north_guns
+  start_turn: 1
+- unit: dep_bn_1st_air_defense
+  type: defend
+  target: flag_r24c40
+  start_turn: 1
+- unit: dep_bn_1st_artillery_2
+  type: move_to
+  target: babushara_gun_position
+  start_turn: 1
+- unit: dep_bn_2nd_motor_rifle_battalion
+  type: defend
+  target: flag_r11c29
+  start_turn: 1
+- unit: dep_bn_3rd_motor_rifle_battalion
+  type: reserve
+  target: flag_r11c29
+  start_turn: 1

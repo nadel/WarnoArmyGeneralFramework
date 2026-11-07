@@ -1,0 +1,50 @@
+{
+  "backup_directory": ".terrain-export-backups/6b0083b183e64f2a8cd8be9c59d15905",
+  "bake_inputs_sha256": "97878df59dacb01343f527ea734c2ef10499610966bced01a0e341c2aba05be3",
+  "campaign_id": "dcs_abkhazia_template",
+  "changed_files": [
+    "localization.yaml"
+  ],
+  "format": "agf-campaign-terrain-export/v1",
+  "geographic_bounds_changed": false,
+  "georeference": {
+    "bounds_wgs84": [
+      40.4426,
+      41.80650234455893,
+      42.2881257063595,
+      43.16745
+    ],
+    "crs": "EPSG:4326",
+    "elevation_ceiling_m": 1200.0,
+    "raster_origin": "northwest",
+    "source_sha256": "05c4b38fa6c1b762aa9c52e3d3f5c8fe1818bda0490fb88c5da43996b3a9525d"
+  },
+  "map_name": "AGF_dcs_abkhazia_template_97878df59dac",
+  "placement_review": [],
+  "previous_georeference": {
+    "bounds_wgs84": [
+      40.4426,
+      41.80650234455893,
+      42.2881257063595,
+      43.16745
+    ],
+    "crs": "EPSG:4326",
+    "elevation_ceiling_m": 1200.0,
+    "raster_origin": "northwest",
+    "source_sha256": "05c4b38fa6c1b762aa9c52e3d3f5c8fe1818bda0490fb88c5da43996b3a9525d"
+  },
+  "previous_world_bounds": [
+    0,
+    0,
+    1310720,
+    1310720
+  ],
+  "scenery_objects": 25557,
+  "world_bounds": [
+    0,
+    0,
+    1310720,
+    1310720
+  ],
+  "world_bounds_changed": false
+}

@@ -1,0 +1,204 @@
+{
+  "attribution": [
+    "Contains modified Copernicus DEM data (2021)",
+    "Map data © OpenStreetMap contributors (ODbL)"
+  ],
+  "bounds_wgs84": [
+    40.4426,
+    41.80650234455893,
+    42.2881257063595,
+    43.16745
+  ],
+  "dem": {
+    "attribution": "Contains modified Copernicus DEM data (2021)",
+    "format": "agf-copernicus-dem-download/v1",
+    "license_url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
+    "mosaic_bounds_wgs84": [
+      40.239592172300455,
+      41.656798102460414,
+      42.491133534059045,
+      43.31715424209852
+    ],
+    "mosaic_sha256": "05c4b38fa6c1b762aa9c52e3d3f5c8fe1818bda0490fb88c5da43996b3a9525d",
+    "mosaic_size": [
+      8106,
+      5978
+    ],
+    "requested_bounds_wgs84": [
+      40.4426,
+      41.80650234455893,
+      42.2881257063595,
+      43.16745
+    ],
+    "runtime_verified": false,
+    "source_tiles": [
+      {
+        "bytes": 3244267,
+        "id": "Copernicus_DSM_COG_10_N41_00_E040_00_DEM",
+        "path": "C:\\DCS-Dev\\WarnoArmyGeneralFramework\\artifacts\\geodata-cache\\copernicus-glo30\\Copernicus_DSM_COG_10_N41_00_E040_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N41_00_E040_00_DEM/Copernicus_DSM_COG_10_N41_00_E040_00_DEM.tif",
+        "sha256": "4e142281772f68882d6b722bfcccf34946cb8710b7e21284fa566e0da94fe813",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N41_00_E040_00_DEM/Copernicus_DSM_COG_10_N41_00_E040_00_DEM.tif"
+      },
+      {
+        "bytes": 26220220,
+        "id": "Copernicus_DSM_COG_10_N41_00_E041_00_DEM",
+        "path": "C:\\DCS-Dev\\WarnoArmyGeneralFramework\\artifacts\\geodata-cache\\copernicus-glo30\\Copernicus_DSM_COG_10_N41_00_E041_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N41_00_E041_00_DEM/Copernicus_DSM_COG_10_N41_00_E041_00_DEM.tif",
+        "sha256": "ce33e6ee644454773c27c0bfd0e3a9fa81ba90dd0e1aee642e45014fb049e265",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N41_00_E041_00_DEM/Copernicus_DSM_COG_10_N41_00_E041_00_DEM.tif"
+      },
+      {
+        "bytes": 41897513,
+        "id": "Copernicus_DSM_COG_10_N41_00_E042_00_DEM",
+        "path": "C:\\DCS-Dev\\WarnoArmyGeneralFramework\\artifacts\\geodata-cache\\copernicus-glo30\\Copernicus_DSM_COG_10_N41_00_E042_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N41_00_E042_00_DEM/Copernicus_DSM_COG_10_N41_00_E042_00_DEM.tif",
+        "sha256": "235b437e0687983e68947b4b5829c7e93ad4017912e9ce542a61d0c8f5065842",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N41_00_E042_00_DEM/Copernicus_DSM_COG_10_N41_00_E042_00_DEM.tif"
+      },
+      {
+        "bytes": 127135,
+        "id": "Copernicus_DSM_COG_10_N42_00_E040_00_DEM",
+        "path": "C:\\DCS-Dev\\WarnoArmyGeneralFramework\\artifacts\\geodata-cache\\copernicus-glo30\\Copernicus_DSM_COG_10_N42_00_E040_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N42_00_E040_00_DEM/Copernicus_DSM_COG_10_N42_00_E040_00_DEM.tif",
+        "sha256": "9e0f6e6c3cfe81fb69ac3276856c9479657ba346575e04a23957d9300e8c7567",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N42_00_E040_00_DEM/Copernicus_DSM_COG_10_N42_00_E040_00_DEM.tif"
+      },
+      {
+        "bytes": 25795102,
+        "id": "Copernicus_DSM_COG_10_N42_00_E041_00_DEM",
+        "path": "C:\\DCS-Dev\\WarnoArmyGeneralFramework\\artifacts\\geodata-cache\\copernicus-glo30\\Copernicus_DSM_COG_10_N42_00_E041_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N42_00_E041_00_DEM/Copernicus_DSM_COG_10_N42_00_E041_00_DEM.tif",
+        "sha256": "a350642635356b7240e6234aa36192e29cc8895f25dbcc904b567315a1e10554",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N42_00_E041_00_DEM/Copernicus_DSM_COG_10_N42_00_E041_00_DEM.tif"
+      },
+      {
+        "bytes": 44863277,
+        "id": "Copernicus_DSM_COG_10_N42_00_E042_00_DEM",
+        "path": "C:\\DCS-Dev\\WarnoArmyGeneralFramework\\artifacts\\geodata-cache\\copernicus-glo30\\Copernicus_DSM_COG_10_N42_00_E042_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N42_00_E042_00_DEM/Copernicus_DSM_COG_10_N42_00_E042_00_DEM.tif",
+        "sha256": "e001d026d08ca5f14851b9535de1c54568227718c04525cf949ac7465195301b",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N42_00_E042_00_DEM/Copernicus_DSM_COG_10_N42_00_E042_00_DEM.tif"
+      },
+      {
+        "bytes": 36580521,
+        "id": "Copernicus_DSM_COG_10_N43_00_E040_00_DEM",
+        "path": "C:\\DCS-Dev\\WarnoArmyGeneralFramework\\artifacts\\geodata-cache\\copernicus-glo30\\Copernicus_DSM_COG_10_N43_00_E040_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N43_00_E040_00_DEM/Copernicus_DSM_COG_10_N43_00_E040_00_DEM.tif",
+        "sha256": "49e7ef0de441d943645ee1b8aa9941f35a2d3e7c1574be23135b339612d58493",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N43_00_E040_00_DEM/Copernicus_DSM_COG_10_N43_00_E040_00_DEM.tif"
+      },
+      {
+        "bytes": 42263695,
+        "id": "Copernicus_DSM_COG_10_N43_00_E041_00_DEM",
+        "path": "C:\\DCS-Dev\\WarnoArmyGeneralFramework\\artifacts\\geodata-cache\\copernicus-glo30\\Copernicus_DSM_COG_10_N43_00_E041_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N43_00_E041_00_DEM/Copernicus_DSM_COG_10_N43_00_E041_00_DEM.tif",
+        "sha256": "376f995483e276b38451f8bafe304e51f236f274c86e4f394750ab3a22f1aab4",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N43_00_E041_00_DEM/Copernicus_DSM_COG_10_N43_00_E041_00_DEM.tif"
+      },
+      {
+        "bytes": 41375641,
+        "id": "Copernicus_DSM_COG_10_N43_00_E042_00_DEM",
+        "path": "C:\\DCS-Dev\\WarnoArmyGeneralFramework\\artifacts\\geodata-cache\\copernicus-glo30\\Copernicus_DSM_COG_10_N43_00_E042_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N43_00_E042_00_DEM/Copernicus_DSM_COG_10_N43_00_E042_00_DEM.tif",
+        "sha256": "c21e795d4e769850be0bccac480f742ab00abe8f36202be3dd8583e1ff0c7eba",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N43_00_E042_00_DEM/Copernicus_DSM_COG_10_N43_00_E042_00_DEM.tif"
+      }
+    ]
+  },
+  "dem_source_sha256": "05c4b38fa6c1b762aa9c52e3d3f5c8fe1818bda0490fb88c5da43996b3a9525d",
+  "format": "agf-geographic-map-import/v1",
+  "georeference": {
+    "bounds_wgs84": [
+      40.4426,
+      41.80650234455893,
+      42.2881257063595,
+      43.16745
+    ],
+    "crs": "EPSG:4326",
+    "elevation_ceiling_m": 1200.0,
+    "raster_origin": "northwest",
+    "source_sha256": "05c4b38fa6c1b762aa9c52e3d3f5c8fe1818bda0490fb88c5da43996b3a9525d"
+  },
+  "heightmap": "artwork/heightmap.png",
+  "osm": {
+    "archive": {
+      "bytes": 199240711,
+      "resolved_url": "https://download.geofabrik.de/europe/georgia-261023-free.gpkg.zip",
+      "sha256": "d8d368ab3df70af5a3612aa9f891b92614bfa0138681887b9dc291a981d365aa",
+      "url": "https://download.geofabrik.de/europe/georgia-latest-free.gpkg.zip"
+    },
+    "attribution": "Map data © OpenStreetMap contributors (ODbL)",
+    "format": "agf-osm-extract-download/v1",
+    "geopackage_sha256": "6cb988a623b944cdd3353ea5e91209e00dcfdb89f48cd6323058e57d91796ea3",
+    "region_id": "georgia",
+    "requested_bounds_wgs84": [
+      40.4426,
+      41.80650234455893,
+      42.2881257063595,
+      43.16745
+    ],
+    "runtime_verified": false,
+    "source_url": "https://download.geofabrik.de/europe/georgia-latest-free.gpkg.zip",
+    "tile_server_bulk_downloaded": false
+  },
+  "raster_origin": "northwest",
+  "render": {
+    "bounds_wgs84": [
+      40.4426,
+      41.80650234455893,
+      42.2881257063595,
+      43.16745
+    ],
+    "dem": "../dem/dem-source.tif",
+    "dem_sha256": "05c4b38fa6c1b762aa9c52e3d3f5c8fe1818bda0490fb88c5da43996b3a9525d",
+    "feature_counts": {
+      "buildings": 127288,
+      "city_labels": 0,
+      "gis_osm_landuse_a_free": 27096,
+      "gis_osm_natural_a_free": 131,
+      "gis_osm_water_a_free": 1862,
+      "railways": 703,
+      "roads": 45712,
+      "waterways": 5401
+    },
+    "format": "agf-osm-raster-tiles/v1",
+    "grid_dimensions": {
+      "height": 101,
+      "width": 101
+    },
+    "labels_rendered": false,
+    "raster_origin": "northwest",
+    "runtime_verified": false,
+    "source": "../osm/source.gpkg",
+    "source_attribution": "Map data © OpenStreetMap contributors (ODbL)",
+    "source_sha256": "6cb988a623b944cdd3353ea5e91209e00dcfdb89f48cd6323058e57d91796ea3",
+    "surface_size": [
+      4096,
+      4096
+    ],
+    "terrain_cells": {
+      "StrategicForest": 2535,
+      "StrategicPlain": 1855,
+      "StrategicSemiUrban": 251,
+      "StrategicUrban": 136,
+      "StrategicWater": 5424
+    },
+    "tile_count": 484,
+    "tile_range": [
+      2508,
+      1502,
+      2530,
+      1524
+    ],
+    "zoom": 12
+  },
+  "runtime_verified": false,
+  "source_rasters": {
+    "artwork/heightmap.png": "5e72ab58a7fc2a6a5f1da12957ab52a350e4155d9921bea834ccf9c89948532d",
+    "artwork/surface.png": "c321c83411a47fb0986c44f02375c84a35770def68420e73ae9a72805166cf14"
+  },
+  "surface": "artwork/surface.png",
+  "tile_server_bulk_downloaded": false,
+  "world_source": "world.yaml"
+}

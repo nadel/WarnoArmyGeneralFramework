@@ -1,8 +1,8 @@
 # General workflow
 - generate the terrain you want to use
 - copy a campaign to use as a baseline
-- use scripts/identity_editor.py to give the copy a unique campaign ID, name, region, flags and descriptions
-- use scripts/pawn_editor.py to edit the pawns in the campaign
+- use `scripts/identity_editor.py` to give the copy a unique campaign ID, name, region, flags and descriptions
+- use `scripts/pawn_editor.py` to edit the pawns in the campaign
   - both sides, air and ground
 - use scripts/terrain_editor.py to load the map and campaign you want
   - make any relevant terrain cell type edits
@@ -11,12 +11,13 @@
   - place labels for any noteworthy points
   - place 1 airbase per side, all wings should be assigned to that airbase
   - save and export to the campaign
-- use `./.venv/Scripts/python.exe -B scripts/identity_editor.py campaigns/dcs_template` to set the campaign ID and description flavor text
+- use `scripts/identity_editor.py` to set the campaign ID and description flavor text
 - use the skills/campaign-ai to update the AI tasks for the campaign
   - `use the skills/campaign-ai skill to update the ai tasking at <campaign ai.yaml file>`
     - add any specific instructions as necessary.
 - with warno closed, use `.\scripts\Run-TestBuild.ps1 .\campaigns\<CAMPAIGN_FOLDER> artifacts/temp-build` to try to build and install the campaign
 - Open WARNO, and start a campaign. Once started, save the campaign.
+  - SAVE THE GAME FIRST, DONT DO ANYTHING ELSE
 - from strategic_dcs, launch the WARNO Mapping Editor
   - map units 1:1
   - for any complicated units (ie, SAMS), create a specific rule for that type of platoon

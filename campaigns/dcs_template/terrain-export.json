@@ -1,9 +1,9 @@
 {
-  "backup_directory": ".terrain-export-backups/7a89c91ae7a54f14976424ea26acbc6a",
+  "backup_directory": ".terrain-export-backups/6b0083b183e64f2a8cd8be9c59d15905",
   "bake_inputs_sha256": "97878df59dacb01343f527ea734c2ef10499610966bced01a0e341c2aba05be3",
   "campaign_id": "dcs_abkhazia_template",
   "changed_files": [
-    "aviation.yaml"
+    "localization.yaml"
   ],
   "format": "agf-campaign-terrain-export/v1",
   "geographic_bounds_changed": false,
