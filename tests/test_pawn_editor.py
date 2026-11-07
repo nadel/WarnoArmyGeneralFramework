@@ -152,6 +152,58 @@ class PawnFixture(unittest.TestCase):
 
 
 class PawnProjectTests(PawnFixture):
+    def test_reorder_each_formation_level_and_roster_survives_save(self):
+        project = self.project
+        self.assertEqual(project.move((1,), (0,)), (0,))
+        self.assertEqual([row['id'] for row in project.battalions[:3]],
+                         ['blue_two', 'blue', 'red'])
+        project.add((0,), 'nato', 'army', 'Second company')
+        self.assertEqual(project.move((0, 1), (0, 0)), (0, 0))
+        project.add((0, 0), 'nato', 'army', 'First platoon')
+        project.add((0, 0), 'nato', 'army', 'Second platoon')
+        self.assertEqual(project.move((0, 0, 1), (0, 0, 0)), (0, 0, 0))
+        platoon = project.node((0, 0, 1))
+        platoon['units'].extend(({'type': 'tank_us', 'count': 3},
+                                 {'type': 'rifle_us', 'count': 2}))
+        self.assertEqual(project.move((0, 0, 1, 1), (0, 0, 1, 0)), (0, 0, 1, 0))
+        self.assertEqual([row['type'] for row in platoon['units']], ['rifle_us', 'tank_us'])
+        project.save()
+        reopened = PawnProject(self.campaign, self.catalog)
+        self.assertEqual([row['id'] for row in reopened.battalions[:3]],
+                         ['blue_two', 'blue', 'red'])
+        self.assertEqual([row['name'] for row in reopened.node((0,))['definition']['companies']],
+                         ['Second company', 'Company'])
+        self.assertEqual([row['name'] for row in reopened.node((0, 0))['platoons']],
+                         ['Second platoon', 'First platoon'])
+        self.assertEqual([row['type'] for row in reopened.node((0, 0, 1))['units']],
+                         ['rifle_us', 'tank_us'])
+
+    def test_reorder_rejects_reparenting_and_cross_view_moves(self):
+        project = self.project
+        project.add((0,), 'nato', 'army', 'Second company')
+        with self.assertRaisesRegex(ValueError, 'current parent'):
+            project.move((0, 0, 0), (0, 1, 0))
+        with self.assertRaisesRegex(ValueError, 'coalition'):
+            project.move((0,), (2,))
+        with self.assertRaisesRegex(ValueError, 'Army/Air'):
+            project.move((0,), (3,))
+        self.assertEqual([row['id'] for row in project.battalions[:3]],
+                         ['blue', 'blue_two', 'red'])
+
+    def test_reorder_battalions_across_force_files_preserves_references(self):
+        extra = self.project.documents['battalions/forces.yaml']['battalions'].pop(1)
+        self.write('battalions/forces.yaml', self.project.documents['battalions/forces.yaml'])
+        self.write('battalions/extra.yaml', {'schema': 1, 'battalions': [extra]})
+        project = PawnProject(self.campaign, self.catalog)
+        self.assertEqual(project.move((0,), (1,), after=True), (1,))
+        self.assertEqual([row['id'] for row in project.battalions],
+                         ['blue', 'blue_two', 'red', 'blue_air', 'red_air'])
+        project.save()
+        reopened = PawnProject(self.campaign, self.catalog)
+        self.assertEqual([row['id'] for row in reopened.battalions],
+                         ['blue', 'blue_two', 'red', 'blue_air', 'red_air'])
+        self.assertEqual(reopened.documents['deployments.yaml']['deployments'][0]['battalion'], 'blue')
+
     def test_new_battalion_records_automatic_map_model_preference(self):
         row = self.project.add((), 'nato', 'army', 'New battalion')
         self.assertTrue(row['definition']['map_model_auto'])
@@ -851,6 +903,79 @@ class PawnEditorDesktopTests(PawnFixture):
         self.app.tree.selection_set(self.app.iid(path))
         self.app.select_node()
         self.root.update()
+
+    def drag(self, widget, source, target, after=False):
+        press = Mock(x=30, y=30, state=0)
+        drop = Mock(x=40, y=65 if after else 55, state=0)
+        with patch.object(widget, 'identify_row', return_value=source), \
+                patch.object(widget, 'identify_element', return_value='Treeitem.text'):
+            if widget is self.app.tree:
+                self.app._tree_click(press)
+            else:
+                self.app._drag_press(press, widget)
+        with patch.object(widget, 'identify_row', return_value=target), \
+                patch.object(widget, 'bbox', return_value=(0, 50, 100, 20)):
+            self.app._drag_motion(drop, widget)
+            self.app._drag_release(drop, widget)
+        self.root.update()
+
+    def test_drag_formation_and_roster_rows_changes_order_without_new_controls(self):
+        self.drag(self.app.tree, '1', '0')
+        self.assertEqual(self.app.project.node((0,))['id'], 'blue_two')
+        self.assertEqual(self.app.selected_paths, ((0,),))
+        self.app.project.add((0,), 'nato', 'army', 'Second company')
+        self.app.refresh((0,))
+        self.drag(self.app.tree, '0.1', '0.0')
+        self.assertEqual(self.app.project.node((0, 0))['name'], 'Second company')
+        self.app.project.add((0, 0), 'nato', 'army', 'First platoon')
+        self.app.project.add((0, 0), 'nato', 'army', 'Second platoon')
+        self.app.refresh((0, 0))
+        self.drag(self.app.tree, '0.0.1', '0.0.0')
+        self.assertEqual(self.app.project.node((0, 0, 0))['name'], 'Second platoon')
+        self.select((0, 0, 1))
+        self.app.project.node((0, 0, 1))['units'].extend((
+            {'type': 'tank_us', 'count': 3}, {'type': 'rifle_us', 'count': 2}))
+        self.app.load_form()
+        self.drag(self.app.roster, '1', '0')
+        self.assertEqual([row['type'] for row in self.app.project.node((0, 0, 1))['units']],
+                         ['rifle_us', 'tank_us'])
+        self.assertEqual(self.app.roster.selection(), ('0',))
+
+    def test_drag_to_another_parent_cancels_without_mutation(self):
+        self.app.project.add((0,), 'nato', 'army', 'Second company')
+        self.app.refresh((0,))
+        before = copy.deepcopy(self.app.project.documents['battalions/forces.yaml'])
+        self.drag(self.app.tree, '0.0.0', '0.1')
+        self.assertEqual(self.app.project.documents['battalions/forces.yaml'], before)
+
+    def test_drag_preserves_expanded_state_of_moved_and_other_formations(self):
+        tree = self.app.tree
+        tree.item('0', open=False)
+        tree.item('1', open=True)
+        self.drag(tree, '1', '0')
+        self.assertTrue(tree.item('0', 'open'))
+        self.assertFalse(tree.item('1', 'open'))
+        self.app.project.add((0,), 'nato', 'army', 'Second company')
+        self.app.refresh((0,))
+        tree.item('0.0', open=True)
+        tree.item('0.1', open=False)
+        self.drag(tree, '0.1', '0.0')
+        self.assertFalse(tree.item('0.0', 'open'))
+        self.assertTrue(tree.item('0.1', 'open'))
+        self.assertFalse(tree.item('1', 'open'))
+
+    def test_collapse_all_leaves_only_battalions_visible_and_stays_collapsed_after_drag(self):
+        tree = self.app.tree
+        tree.item('0.0', open=True)
+        tree.item('1.0', open=True)
+        self.app.collapse_button.invoke()
+        for iid in ('0', '0.0', '1', '1.0'):
+            self.assertFalse(tree.item(iid, 'open'))
+        self.assertEqual(tree.get_children(''), ('0', '1'))
+        self.drag(tree, '1', '0')
+        for iid in ('0', '0.0', '1', '1.0'):
+            self.assertFalse(tree.item(iid, 'open'))
+
 
     def test_shift_and_ctrl_click_keep_hierarchy_selection_at_one_level(self):
         self.app.tree.item('0.0', open=True)

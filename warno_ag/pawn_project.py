@@ -320,6 +320,35 @@ class PawnProject:
             return self.documents[self.force_files[0]]['battalions']
         return self.node(path)['definition']['companies'] if len(path) == 1 else self.node(path)['platoons']
 
+    def move(self, path, target, after=False):
+        """Move one formation or roster entry beside a peer, preserving its data."""
+        if len(path) != len(target) or len(path) not in (1, 2, 3, 4):
+            raise ValueError('Drag a row onto another row at the same level.')
+        if len(path) == 1:
+            source = self.node(path)
+            destination = self.node(target)
+            if (source['side'], self.mode(source)) != (destination['side'], self.mode(destination)):
+                raise ValueError('Move battalions within the same coalition and Army/Air view.')
+            source_rows = next(self.documents[name]['battalions'] for name in self.force_files
+                               if any(row is source for row in self.documents[name]['battalions']))
+            target_rows = next(self.documents[name]['battalions'] for name in self.force_files
+                               if any(row is destination for row in self.documents[name]['battalions']))
+        else:
+            if path[:-1] != target[:-1]:
+                raise ValueError('Move rows within their current parent.')
+            parent = path[:-1]
+            source_rows = target_rows = (self.node(parent)['units'] if len(path) == 4
+                                         else self.children(parent))
+            source, destination = source_rows[path[-1]], target_rows[target[-1]]
+        if source is destination:
+            return path
+        source_rows.pop(next(index for index, row in enumerate(source_rows) if row is source))
+        destination_index = next(index for index, row in enumerate(target_rows) if row is destination)
+        target_rows.insert(destination_index + int(after), source)
+        if len(path) == 1:
+            return (next(index for index, row in enumerate(self.battalions) if row is source),)
+        return (*path[:-1], next(index for index, row in enumerate(target_rows) if row is source))
+
     def mode(self, battalion):
         return 'air' if battalion['definition'].get('strategic', {}).get('type') == 'airplane' else 'army'
 

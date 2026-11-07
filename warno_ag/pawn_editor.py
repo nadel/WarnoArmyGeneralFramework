@@ -90,6 +90,8 @@ class PawnEditor:
         self.selected_paths = ()
         self.selection_anchor = None
         self.selection_syncing = False
+        self.tree_nodes = {}
+        self.drag = None
         self.property_widgets = {}
         self.loading = False
         self.form_dirty = False
@@ -155,6 +157,9 @@ class PawnEditor:
         self.tree = self._tree(hierarchy, (), 'Battalions / companies / platoons', selectmode='extended')
         self.tree.bind('<<TreeviewSelect>>', self.select_node)
         self.tree.bind('<Button-1>', self._tree_click)
+        self.tree.bind('<B1-Motion>', lambda event: self._drag_motion(event, self.tree))
+        self.tree.bind('<ButtonRelease-1>', lambda event: self._drag_release(event, self.tree))
+        self.tree.tag_configure('drop-target', background='#dbeafe')
         tools = ttk.Frame(hierarchy)
         tools.pack(fill='x', pady=4)
         self.add_buttons = {}
@@ -171,6 +176,8 @@ class PawnEditor:
             button = ttk.Button(tools, text=label, command=command)
             button.pack(side='left', padx=1)
             self.hierarchy_buttons[label] = button
+        self.collapse_button = ttk.Button(hierarchy, text='Collapse all', command=self.collapse_all)
+        self.collapse_button.pack(anchor='e', pady=(2, 0))
         editor = ttk.Frame(panes)
         panes.add(editor, weight=3)
         self.selection_label = ttk.Label(editor, text='Select a pawn', font=('TkDefaultFont', 11, 'bold'))
@@ -226,6 +233,10 @@ class PawnEditor:
         self.roster.column('transport_type', width=160, stretch=True)
         self.roster.configure(displaycolumns=('transport', 'xp', 'count'))
         self.roster.bind('<<TreeviewSelect>>', self.select_roster)
+        self.roster.bind('<ButtonPress-1>', lambda event: self._drag_press(event, self.roster))
+        self.roster.bind('<B1-Motion>', lambda event: self._drag_motion(event, self.roster))
+        self.roster.bind('<ButtonRelease-1>', lambda event: self._drag_release(event, self.roster))
+        self.roster.tag_configure('drop-target', background='#dbeafe')
         self.remove_unit_button = ttk.Button(editor, text='Remove units [0]', command=self.remove_unit)
         self.remove_unit_button.pack(anchor='w', pady=3)
         browser = ttk.Frame(panes)
@@ -355,6 +366,7 @@ class PawnEditor:
             self.error(error)
             return
         self.project, self.path, self.form_dirty = project, None, False
+        self.tree_nodes = {}
         self.auto_map_models = set()
         self.manual_map_models = set()
         for battalion in project.battalions:
@@ -374,12 +386,27 @@ class PawnEditor:
     def iid(path):
         return '.'.join(map(str, path))
 
-    def refresh(self, selected=None):
+    def _expanded_nodes(self):
+        return {id(node): bool(self.tree.item(iid, 'open'))
+                for iid, node in self.tree_nodes.items()
+                if iid.count('.') < 2 and self.tree.exists(iid)}
+
+    def collapse_all(self):
+        if not self.project:
+            return
+        for iid in self.tree_nodes:
+            if iid.count('.') < 2 and self.tree.exists(iid):
+                self.tree.item(iid, open=False)
+
+    def refresh(self, selected=None, expanded=None):
         selected_paths = (() if selected is None else
                           (selected,) if selected and isinstance(selected[0], int) else tuple(selected))
+        if expanded is None:
+            expanded = self._expanded_nodes()
         self.selection_syncing = True
         try:
             self.tree.delete(*self.tree.get_children())
+            self.tree_nodes = {}
             if not self.project:
                 self.selected_paths, self.path = (), None
                 return
@@ -387,10 +414,14 @@ class PawnEditor:
                 if row['side'] != self.side.get() or self.project.mode(row) != self.mode.get():
                     continue
                 parent = self.iid((b,))
-                self.tree.insert('', 'end', iid=parent, text=display_name(row['definition']), open=True)
+                self.tree.insert('', 'end', iid=parent, text=display_name(row['definition']),
+                                 open=expanded.get(id(row), True))
+                self.tree_nodes[parent] = row
                 for c, company in enumerate(row['definition']['companies']):
                     child = self.iid((b, c))
-                    self.tree.insert(parent, 'end', iid=child, text=display_name(company), open=False)
+                    self.tree.insert(parent, 'end', iid=child, text=display_name(company),
+                                     open=expanded.get(id(company), False))
+                    self.tree_nodes[child] = company
                     for p, platoon in enumerate(company['platoons']):
                         self.tree.insert(child, 'end', iid=self.iid((b, c, p)), text=display_name(platoon))
             self.selected_paths = tuple(path for path in selected_paths if self.tree.exists(self.iid(path)))
@@ -461,6 +492,98 @@ class PawnEditor:
         self.select_node()
         if event.state & 0x1:
             self.selection_anchor = anchor
+        if not event.state & 0x5:
+            self._drag_press(event, self.tree)
+        return 'break'
+
+    def _drag_press(self, event, widget):
+        self._drag_clear()
+        if widget is self.roster and (self.path is None or len(self.path) != 3):
+            return
+        iid = widget.identify_row(event.y)
+        if not iid or (widget is self.tree and 'indicator' in widget.identify_element(event.x, event.y)):
+            return
+        if widget is self.roster and not iid.isdigit():
+            return
+        self.drag = {'widget': widget, 'source': iid, 'start': (event.x, event.y),
+                     'active': False, 'target': None, 'after': False, 'tags': (),
+                     'cursor': widget.cget('cursor')}
+
+    def _drag_target(self, event, widget):
+        iid = widget.identify_row(event.y)
+        if not iid or iid == self.drag['source']:
+            return None, False
+        if widget is self.tree:
+            source = tuple(map(int, self.drag['source'].split('.')))
+            target = tuple(map(int, iid.split('.')))
+            if len(source) != len(target) or len(source) > 1 and source[:-1] != target[:-1]:
+                return None, False
+        elif not iid.isdigit():
+            return None, False
+        bounds = widget.bbox(iid)
+        return iid, bool(bounds and event.y >= bounds[1] + bounds[3] / 2)
+
+    def _drag_motion(self, event, widget):
+        if not self.drag or self.drag['widget'] is not widget:
+            return
+        drag = self.drag
+        if not drag['active']:
+            if max(abs(event.x - drag['start'][0]), abs(event.y - drag['start'][1])) < 5:
+                return
+            drag['active'] = True
+            widget.configure(cursor='fleur')
+        iid, after = self._drag_target(event, widget)
+        if (iid, after) == (drag['target'], drag['after']):
+            return 'break'
+        if drag['target'] and widget.exists(drag['target']):
+            widget.item(drag['target'], tags=drag['tags'])
+        drag['target'], drag['after'] = iid, after
+        if iid:
+            drag['tags'] = widget.item(iid, 'tags')
+            widget.item(iid, tags=(*drag['tags'], 'drop-target'))
+            self.status.set(f'Drop {"after" if after else "before"} {widget.item(iid, "text")}.')
+        else:
+            self.status.set('Drop on another row at the same level and under the same parent.')
+        return 'break'
+
+    def _drag_clear(self):
+        if not self.drag:
+            return
+        drag = self.drag
+        widget = drag['widget']
+        if drag['target'] and widget.exists(drag['target']):
+            widget.item(drag['target'], tags=drag['tags'])
+        widget.configure(cursor=drag['cursor'])
+        self.drag = None
+
+    def _drag_release(self, event, widget):
+        if not self.drag or self.drag['widget'] is not widget:
+            return
+        drag = self.drag
+        iid, after = self._drag_target(event, widget) if drag['active'] else (None, False)
+        source = drag['source']
+        self._drag_clear()
+        if not iid:
+            if drag['active']:
+                self.status.set('Move cancelled.')
+                return 'break'
+            return
+        if not self.apply():
+            return
+        try:
+            if widget is self.tree:
+                expanded = self._expanded_nodes()
+                new_path = self.project.move(tuple(map(int, source.split('.'))),
+                                             tuple(map(int, iid.split('.'))), after)
+                self.refresh(new_path, expanded=expanded)
+            else:
+                new_path = self.project.move((*self.path, int(source)), (*self.path, int(iid)), after)
+                self.load_form()
+                self.roster.selection_set(str(new_path[-1]))
+                self.select_roster()
+            self.status.set('Order changed. Press Save to write the campaign.')
+        except ValueError as error:
+            self.error(error)
         return 'break'
 
     def select_node(self, _=None):
@@ -512,6 +635,7 @@ class PawnEditor:
         for label, amount in (('Remove', count), ('Copy', count), ('Paste', paste_count)):
             self.hierarchy_buttons[label].configure(text=f'{label} [{amount}]', state='normal' if amount else 'disabled')
         self.hierarchy_buttons['Rename'].configure(state='normal' if count == 1 else 'disabled')
+        self.collapse_button.configure(state='normal' if self.project else 'disabled')
         self.apply_button.configure(state='normal' if count == 1 else 'disabled')
         self.advanced_button.configure(state='normal' if count == 1 else 'disabled')
         self.add_buttons['Add battalion'].configure(state='normal' if self.project else 'disabled')

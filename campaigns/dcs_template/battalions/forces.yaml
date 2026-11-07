@@ -1654,60 +1654,6 @@ battalions:
       name_text:
         en: A
         ru: NA
-    - id: company_3
-      hq: false
-      platoons:
-      - id: platoon
-        hq: true
-        units:
-        - type: T80B_CMD_SOV_1
-          count: 1
-        - type: BRDM_2_SOV_1
-          count: 1
-        name: Platoon HQ
-        name_text:
-          en: Platoon HQ
-          ru: NA
-      - id: platoon_2
-        hq: false
-        units:
-        - type: pawn_t80b_sov
-          count: 4
-        name: 1st Platoon
-        name_text:
-          en: 1st Platoon
-          ru: NA
-      - id: platoon_2_2
-        hq: false
-        units:
-        - type: pawn_t80b_sov
-          count: 4
-        name: 2nd Platoon
-        name_text:
-          en: 2nd Platoon
-          ru: NA
-      - id: platoon_2_3
-        hq: false
-        units:
-        - type: pawn_t80b_sov
-          count: 4
-        name: 3rd Platoon
-        name_text:
-          en: 3rd Platoon
-          ru: NA
-      - id: platoon_3
-        hq: false
-        units:
-        - type: pawn_2s1_gvozdika_sov_2
-          count: 2
-        name: Support Group
-        name_text:
-          en: Support Group
-          ru: NA
-      name: Armor Company
-      name_text:
-        en: Armor Company
-        ru: NA
     - id: company_2_2
       hq: false
       platoons:
@@ -1835,6 +1781,60 @@ battalions:
       name: C
       name_text:
         en: C
+        ru: NA
+    - id: company_3
+      hq: false
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: T80B_CMD_SOV_1
+          count: 1
+        - type: BRDM_2_SOV_1
+          count: 1
+        name: Platoon HQ
+        name_text:
+          en: Platoon HQ
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: pawn_t80b_sov
+          count: 4
+        name: 1st Platoon
+        name_text:
+          en: 1st Platoon
+          ru: NA
+      - id: platoon_2_2
+        hq: false
+        units:
+        - type: pawn_t80b_sov
+          count: 4
+        name: 2nd Platoon
+        name_text:
+          en: 2nd Platoon
+          ru: NA
+      - id: platoon_2_3
+        hq: false
+        units:
+        - type: pawn_t80b_sov
+          count: 4
+        name: 3rd Platoon
+        name_text:
+          en: 3rd Platoon
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: pawn_2s1_gvozdika_sov_2
+          count: 2
+        name: Support Group
+        name_text:
+          en: Support Group
+          ru: NA
+      name: Armor Company
+      name_text:
+        en: Armor Company
         ru: NA
     strategic:
       type: mechanized
@@ -2121,6 +2121,672 @@ battalions:
         en: New organization
         ru: NA
       emblem: Texture_Division_Emblem_AGF_DFCP
+- id: bn_2nd_motor_rifle_battalion
+  side: pact
+  definition:
+    country: SOV
+    companies:
+    - id: company
+      hq: true
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: BMP_1_CMD_SOV_1
+          count: 1
+        - type: UAZ_469_CMD_SOV_1
+          count: 1
+        - type: pawn_t62mv_sov
+          count: 2
+        name: Platoon HQ
+        name_text:
+          en: Platoon HQ
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: pawn_zsu_23_shilka_naval_sov
+          count: 2
+        - type: pawn_brdm_strela_1_sov
+          count: 2
+        name: AA Group
+        name_text:
+          en: AA Group
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: pawn_ural_4320_sov
+          count: 12
+        name: Logistics Group
+        name_text:
+          en: Logistics Group
+          ru: NA
+      - id: platoon_4
+        hq: false
+        units:
+        - type: BRDM_2_SOV_1
+          count: 1
+        name: Recon Group
+        name_text:
+          en: Recon Group
+          ru: NA
+      - id: platoon_5
+        hq: false
+        units:
+        - type: pawn_2s1_gvozdika_sov
+          count: 4
+        - type: pawn_mortier_2b9_vasilek_nonpara_sov
+          count: 6
+        name: Support Group
+        name_text:
+          en: Support Group
+          ru: NA
+      - id: platoon_6
+        hq: false
+        units:
+        - type: FOB_SOV_2
+          count: 1
+        name: Supply Group
+        name_text:
+          en: Supply Group
+          ru: NA
+      name: HQ
+      name_text:
+        en: HQ
+        ru: NA
+    - id: company_2
+      hq: false
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: BMP_1P_SOV_MotRifles_CMD_SOV_1
+          count: 1
+        - type: BMP_1P_SOV_MotRifles_Metis_SOV_1
+          count: 1
+        name: Platoon HQ
+        name_text:
+          en: Platoon HQ
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: pawn_motrifles_sov
+          count: 3
+        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
+          count: 1
+        name: 1st Platoon
+        name_text:
+          en: 1st Platoon
+          ru: NA
+      - id: platoon_2_2
+        hq: false
+        units:
+        - type: pawn_motrifles_sov
+          count: 3
+        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
+          count: 1
+        name: 2nd Platoon
+        name_text:
+          en: 2nd Platoon
+          ru: NA
+      - id: platoon_2_3
+        hq: false
+        units:
+        - type: pawn_motrifles_sov
+          count: 3
+        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
+          count: 1
+        - type: UAZ_469_SOV_MANPAD_Igla_SOV_1
+          count: 1
+        name: 3rd Platoon
+        name_text:
+          en: 3rd Platoon
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: pawn_hmgteam_ags17_sov_2
+          count: 2
+        - type: pawn_hmgteam_nsv_sov_2
+          count: 4
+        name: 4th Platoon
+        name_text:
+          en: 4th Platoon
+          ru: NA
+      name: A
+      name_text:
+        en: A
+        ru: NA
+    - id: company_2_2
+      hq: false
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: BMP_1P_SOV_MotRifles_CMD_SOV_1
+          count: 1
+        - type: BMP_1P_SOV_MotRifles_Metis_SOV_1
+          count: 1
+        name: Platoon HQ
+        name_text:
+          en: Platoon HQ
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: pawn_motrifles_sov
+          count: 3
+        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
+          count: 1
+        name: 1st Platoon
+        name_text:
+          en: 1st Platoon
+          ru: NA
+      - id: platoon_2_2
+        hq: false
+        units:
+        - type: pawn_motrifles_sov
+          count: 3
+        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
+          count: 1
+        name: 2nd Platoon
+        name_text:
+          en: 2nd Platoon
+          ru: NA
+      - id: platoon_2_3
+        hq: false
+        units:
+        - type: pawn_motrifles_sov
+          count: 3
+        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
+          count: 1
+        - type: UAZ_469_SOV_MANPAD_Igla_SOV_1
+          count: 1
+        name: 3rd Platoon
+        name_text:
+          en: 3rd Platoon
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: pawn_hmgteam_ags17_sov_2
+          count: 2
+        - type: pawn_hmgteam_nsv_sov_2
+          count: 4
+        name: 4th Platoon
+        name_text:
+          en: 4th Platoon
+          ru: NA
+      name: B
+      name_text:
+        en: B
+        ru: NA
+    - id: company_2_3
+      hq: false
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: BMP_1P_SOV_MotRifles_CMD_SOV_1
+          count: 1
+        - type: BMP_1P_SOV_MotRifles_Metis_SOV_1
+          count: 1
+        name: Platoon HQ
+        name_text:
+          en: Platoon HQ
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: pawn_motrifles_sov
+          count: 3
+        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
+          count: 1
+        name: 1st Platoon
+        name_text:
+          en: 1st Platoon
+          ru: NA
+      - id: platoon_2_2
+        hq: false
+        units:
+        - type: pawn_motrifles_sov
+          count: 3
+        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
+          count: 1
+        name: 2nd Platoon
+        name_text:
+          en: 2nd Platoon
+          ru: NA
+      - id: platoon_2_3
+        hq: false
+        units:
+        - type: pawn_motrifles_sov
+          count: 3
+        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
+          count: 1
+        - type: UAZ_469_SOV_MANPAD_Igla_SOV_1
+          count: 1
+        name: 3rd Platoon
+        name_text:
+          en: 3rd Platoon
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: pawn_hmgteam_ags17_sov_2
+          count: 2
+        - type: pawn_hmgteam_nsv_sov_2
+          count: 4
+        name: 4th Platoon
+        name_text:
+          en: 4th Platoon
+          ru: NA
+      name: C
+      name_text:
+        en: C
+        ru: NA
+    - id: company_3
+      hq: false
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: T80B_CMD_SOV_1
+          count: 1
+        - type: BRDM_2_SOV_1
+          count: 1
+        name: Platoon HQ
+        name_text:
+          en: Platoon HQ
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: pawn_t80b_sov
+          count: 4
+        name: 1st Platoon
+        name_text:
+          en: 1st Platoon
+          ru: NA
+      - id: platoon_2_2
+        hq: false
+        units:
+        - type: pawn_t80b_sov
+          count: 4
+        name: 2nd Platoon
+        name_text:
+          en: 2nd Platoon
+          ru: NA
+      - id: platoon_2_3
+        hq: false
+        units:
+        - type: pawn_t80b_sov
+          count: 4
+        name: 3rd Platoon
+        name_text:
+          en: 3rd Platoon
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: pawn_2s1_gvozdika_sov_2
+          count: 2
+        name: Support Group
+        name_text:
+          en: Support Group
+          ru: NA
+      name: Armor Company
+      name_text:
+        en: Armor Company
+        ru: NA
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: BMP_1_SP2_SOV
+    name: 2nd Motor Rifle Battalion
+    name_text:
+      en: 2nd Motor Rifle Battalion
+      ru: NA
+    organization: 1st Army
+    organization_text:
+      en: 1st Army
+      ru: NA
+- id: bn_3rd_motor_rifle_battalion
+  side: pact
+  definition:
+    country: SOV
+    companies:
+    - id: company
+      hq: true
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: BMP_1_CMD_SOV_1
+          count: 1
+        - type: UAZ_469_CMD_SOV_1
+          count: 1
+        - type: pawn_t62mv_sov
+          count: 2
+        name: Platoon HQ
+        name_text:
+          en: Platoon HQ
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: pawn_zsu_23_shilka_naval_sov
+          count: 2
+        - type: pawn_brdm_strela_1_sov
+          count: 2
+        name: AA Group
+        name_text:
+          en: AA Group
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: pawn_ural_4320_sov
+          count: 12
+        name: Logistics Group
+        name_text:
+          en: Logistics Group
+          ru: NA
+      - id: platoon_4
+        hq: false
+        units:
+        - type: BRDM_2_SOV_1
+          count: 1
+        name: Recon Group
+        name_text:
+          en: Recon Group
+          ru: NA
+      - id: platoon_5
+        hq: false
+        units:
+        - type: pawn_2s1_gvozdika_sov
+          count: 4
+        - type: pawn_mortier_2b9_vasilek_nonpara_sov
+          count: 6
+        name: Support Group
+        name_text:
+          en: Support Group
+          ru: NA
+      - id: platoon_6
+        hq: false
+        units:
+        - type: FOB_SOV_2
+          count: 1
+        name: Supply Group
+        name_text:
+          en: Supply Group
+          ru: NA
+      name: HQ
+      name_text:
+        en: HQ
+        ru: NA
+    - id: company_2
+      hq: false
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: BMP_1P_SOV_MotRifles_CMD_SOV_1
+          count: 1
+        - type: BMP_1P_SOV_MotRifles_Metis_SOV_1
+          count: 1
+        name: Platoon HQ
+        name_text:
+          en: Platoon HQ
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: pawn_motrifles_sov
+          count: 3
+        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
+          count: 1
+        name: 1st Platoon
+        name_text:
+          en: 1st Platoon
+          ru: NA
+      - id: platoon_2_2
+        hq: false
+        units:
+        - type: pawn_motrifles_sov
+          count: 3
+        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
+          count: 1
+        name: 2nd Platoon
+        name_text:
+          en: 2nd Platoon
+          ru: NA
+      - id: platoon_2_3
+        hq: false
+        units:
+        - type: pawn_motrifles_sov
+          count: 3
+        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
+          count: 1
+        - type: UAZ_469_SOV_MANPAD_Igla_SOV_1
+          count: 1
+        name: 3rd Platoon
+        name_text:
+          en: 3rd Platoon
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: pawn_hmgteam_ags17_sov_2
+          count: 2
+        - type: pawn_hmgteam_nsv_sov_2
+          count: 4
+        name: 4th Platoon
+        name_text:
+          en: 4th Platoon
+          ru: NA
+      name: A
+      name_text:
+        en: A
+        ru: NA
+    - id: company_2_2
+      hq: false
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: BMP_1P_SOV_MotRifles_CMD_SOV_1
+          count: 1
+        - type: BMP_1P_SOV_MotRifles_Metis_SOV_1
+          count: 1
+        name: Platoon HQ
+        name_text:
+          en: Platoon HQ
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: pawn_motrifles_sov
+          count: 3
+        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
+          count: 1
+        name: 1st Platoon
+        name_text:
+          en: 1st Platoon
+          ru: NA
+      - id: platoon_2_2
+        hq: false
+        units:
+        - type: pawn_motrifles_sov
+          count: 3
+        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
+          count: 1
+        name: 2nd Platoon
+        name_text:
+          en: 2nd Platoon
+          ru: NA
+      - id: platoon_2_3
+        hq: false
+        units:
+        - type: pawn_motrifles_sov
+          count: 3
+        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
+          count: 1
+        - type: UAZ_469_SOV_MANPAD_Igla_SOV_1
+          count: 1
+        name: 3rd Platoon
+        name_text:
+          en: 3rd Platoon
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: pawn_hmgteam_ags17_sov_2
+          count: 2
+        - type: pawn_hmgteam_nsv_sov_2
+          count: 4
+        name: 4th Platoon
+        name_text:
+          en: 4th Platoon
+          ru: NA
+      name: B
+      name_text:
+        en: B
+        ru: NA
+    - id: company_2_3
+      hq: false
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: BMP_1P_SOV_MotRifles_CMD_SOV_1
+          count: 1
+        - type: BMP_1P_SOV_MotRifles_Metis_SOV_1
+          count: 1
+        name: Platoon HQ
+        name_text:
+          en: Platoon HQ
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: pawn_motrifles_sov
+          count: 3
+        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
+          count: 1
+        name: 1st Platoon
+        name_text:
+          en: 1st Platoon
+          ru: NA
+      - id: platoon_2_2
+        hq: false
+        units:
+        - type: pawn_motrifles_sov
+          count: 3
+        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
+          count: 1
+        name: 2nd Platoon
+        name_text:
+          en: 2nd Platoon
+          ru: NA
+      - id: platoon_2_3
+        hq: false
+        units:
+        - type: pawn_motrifles_sov
+          count: 3
+        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
+          count: 1
+        - type: UAZ_469_SOV_MANPAD_Igla_SOV_1
+          count: 1
+        name: 3rd Platoon
+        name_text:
+          en: 3rd Platoon
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: pawn_hmgteam_ags17_sov_2
+          count: 2
+        - type: pawn_hmgteam_nsv_sov_2
+          count: 4
+        name: 4th Platoon
+        name_text:
+          en: 4th Platoon
+          ru: NA
+      name: C
+      name_text:
+        en: C
+        ru: NA
+    - id: company_3
+      hq: false
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: T80B_CMD_SOV_1
+          count: 1
+        - type: BRDM_2_SOV_1
+          count: 1
+        name: Platoon HQ
+        name_text:
+          en: Platoon HQ
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: pawn_t80b_sov
+          count: 4
+        name: 1st Platoon
+        name_text:
+          en: 1st Platoon
+          ru: NA
+      - id: platoon_2_2
+        hq: false
+        units:
+        - type: pawn_t80b_sov
+          count: 4
+        name: 2nd Platoon
+        name_text:
+          en: 2nd Platoon
+          ru: NA
+      - id: platoon_2_3
+        hq: false
+        units:
+        - type: pawn_t80b_sov
+          count: 4
+        name: 3rd Platoon
+        name_text:
+          en: 3rd Platoon
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: pawn_2s1_gvozdika_sov_2
+          count: 2
+        name: Support Group
+        name_text:
+          en: Support Group
+          ru: NA
+      name: Armor Company
+      name_text:
+        en: Armor Company
+        ru: NA
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: BMP_1_SP2_SOV
+    name: 3rd Motor Rifle Battalion
+    name_text:
+      en: 3rd Motor Rifle Battalion
+      ru: NA
+    organization: 1st Army
+    organization_text:
+      en: 1st Army
+      ru: NA
 - id: bn_6th_air_defense_sa_6
   side: pact
   definition:
@@ -3297,670 +3963,4 @@ battalions:
     organization: New organization
     organization_text:
       en: New organization
-      ru: NA
-- id: bn_2nd_motor_rifle_battalion
-  side: pact
-  definition:
-    country: SOV
-    companies:
-    - id: company
-      hq: true
-      platoons:
-      - id: platoon
-        hq: true
-        units:
-        - type: BMP_1_CMD_SOV_1
-          count: 1
-        - type: UAZ_469_CMD_SOV_1
-          count: 1
-        - type: pawn_t62mv_sov
-          count: 2
-        name: Platoon HQ
-        name_text:
-          en: Platoon HQ
-          ru: NA
-      - id: platoon_2
-        hq: false
-        units:
-        - type: pawn_zsu_23_shilka_naval_sov
-          count: 2
-        - type: pawn_brdm_strela_1_sov
-          count: 2
-        name: AA Group
-        name_text:
-          en: AA Group
-          ru: NA
-      - id: platoon_3
-        hq: false
-        units:
-        - type: pawn_ural_4320_sov
-          count: 12
-        name: Logistics Group
-        name_text:
-          en: Logistics Group
-          ru: NA
-      - id: platoon_4
-        hq: false
-        units:
-        - type: BRDM_2_SOV_1
-          count: 1
-        name: Recon Group
-        name_text:
-          en: Recon Group
-          ru: NA
-      - id: platoon_5
-        hq: false
-        units:
-        - type: pawn_2s1_gvozdika_sov
-          count: 4
-        - type: pawn_mortier_2b9_vasilek_nonpara_sov
-          count: 6
-        name: Support Group
-        name_text:
-          en: Support Group
-          ru: NA
-      - id: platoon_6
-        hq: false
-        units:
-        - type: FOB_SOV_2
-          count: 1
-        name: Supply Group
-        name_text:
-          en: Supply Group
-          ru: NA
-      name: HQ
-      name_text:
-        en: HQ
-        ru: NA
-    - id: company_2
-      hq: false
-      platoons:
-      - id: platoon
-        hq: true
-        units:
-        - type: BMP_1P_SOV_MotRifles_CMD_SOV_1
-          count: 1
-        - type: BMP_1P_SOV_MotRifles_Metis_SOV_1
-          count: 1
-        name: Platoon HQ
-        name_text:
-          en: Platoon HQ
-          ru: NA
-      - id: platoon_2
-        hq: false
-        units:
-        - type: pawn_motrifles_sov
-          count: 3
-        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
-          count: 1
-        name: 1st Platoon
-        name_text:
-          en: 1st Platoon
-          ru: NA
-      - id: platoon_2_2
-        hq: false
-        units:
-        - type: pawn_motrifles_sov
-          count: 3
-        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
-          count: 1
-        name: 2nd Platoon
-        name_text:
-          en: 2nd Platoon
-          ru: NA
-      - id: platoon_2_3
-        hq: false
-        units:
-        - type: pawn_motrifles_sov
-          count: 3
-        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
-          count: 1
-        - type: UAZ_469_SOV_MANPAD_Igla_SOV_1
-          count: 1
-        name: 3rd Platoon
-        name_text:
-          en: 3rd Platoon
-          ru: NA
-      - id: platoon_3
-        hq: false
-        units:
-        - type: pawn_hmgteam_ags17_sov_2
-          count: 2
-        - type: pawn_hmgteam_nsv_sov_2
-          count: 4
-        name: 4th Platoon
-        name_text:
-          en: 4th Platoon
-          ru: NA
-      name: A
-      name_text:
-        en: A
-        ru: NA
-    - id: company_3
-      hq: false
-      platoons:
-      - id: platoon
-        hq: true
-        units:
-        - type: T80B_CMD_SOV_1
-          count: 1
-        - type: BRDM_2_SOV_1
-          count: 1
-        name: Platoon HQ
-        name_text:
-          en: Platoon HQ
-          ru: NA
-      - id: platoon_2
-        hq: false
-        units:
-        - type: pawn_t80b_sov
-          count: 4
-        name: 1st Platoon
-        name_text:
-          en: 1st Platoon
-          ru: NA
-      - id: platoon_2_2
-        hq: false
-        units:
-        - type: pawn_t80b_sov
-          count: 4
-        name: 2nd Platoon
-        name_text:
-          en: 2nd Platoon
-          ru: NA
-      - id: platoon_2_3
-        hq: false
-        units:
-        - type: pawn_t80b_sov
-          count: 4
-        name: 3rd Platoon
-        name_text:
-          en: 3rd Platoon
-          ru: NA
-      - id: platoon_3
-        hq: false
-        units:
-        - type: pawn_2s1_gvozdika_sov_2
-          count: 2
-        name: Support Group
-        name_text:
-          en: Support Group
-          ru: NA
-      name: Armor Company
-      name_text:
-        en: Armor Company
-        ru: NA
-    - id: company_2_2
-      hq: false
-      platoons:
-      - id: platoon
-        hq: true
-        units:
-        - type: BMP_1P_SOV_MotRifles_CMD_SOV_1
-          count: 1
-        - type: BMP_1P_SOV_MotRifles_Metis_SOV_1
-          count: 1
-        name: Platoon HQ
-        name_text:
-          en: Platoon HQ
-          ru: NA
-      - id: platoon_2
-        hq: false
-        units:
-        - type: pawn_motrifles_sov
-          count: 3
-        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
-          count: 1
-        name: 1st Platoon
-        name_text:
-          en: 1st Platoon
-          ru: NA
-      - id: platoon_2_2
-        hq: false
-        units:
-        - type: pawn_motrifles_sov
-          count: 3
-        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
-          count: 1
-        name: 2nd Platoon
-        name_text:
-          en: 2nd Platoon
-          ru: NA
-      - id: platoon_2_3
-        hq: false
-        units:
-        - type: pawn_motrifles_sov
-          count: 3
-        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
-          count: 1
-        - type: UAZ_469_SOV_MANPAD_Igla_SOV_1
-          count: 1
-        name: 3rd Platoon
-        name_text:
-          en: 3rd Platoon
-          ru: NA
-      - id: platoon_3
-        hq: false
-        units:
-        - type: pawn_hmgteam_ags17_sov_2
-          count: 2
-        - type: pawn_hmgteam_nsv_sov_2
-          count: 4
-        name: 4th Platoon
-        name_text:
-          en: 4th Platoon
-          ru: NA
-      name: B
-      name_text:
-        en: B
-        ru: NA
-    - id: company_2_3
-      hq: false
-      platoons:
-      - id: platoon
-        hq: true
-        units:
-        - type: BMP_1P_SOV_MotRifles_CMD_SOV_1
-          count: 1
-        - type: BMP_1P_SOV_MotRifles_Metis_SOV_1
-          count: 1
-        name: Platoon HQ
-        name_text:
-          en: Platoon HQ
-          ru: NA
-      - id: platoon_2
-        hq: false
-        units:
-        - type: pawn_motrifles_sov
-          count: 3
-        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
-          count: 1
-        name: 1st Platoon
-        name_text:
-          en: 1st Platoon
-          ru: NA
-      - id: platoon_2_2
-        hq: false
-        units:
-        - type: pawn_motrifles_sov
-          count: 3
-        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
-          count: 1
-        name: 2nd Platoon
-        name_text:
-          en: 2nd Platoon
-          ru: NA
-      - id: platoon_2_3
-        hq: false
-        units:
-        - type: pawn_motrifles_sov
-          count: 3
-        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
-          count: 1
-        - type: UAZ_469_SOV_MANPAD_Igla_SOV_1
-          count: 1
-        name: 3rd Platoon
-        name_text:
-          en: 3rd Platoon
-          ru: NA
-      - id: platoon_3
-        hq: false
-        units:
-        - type: pawn_hmgteam_ags17_sov_2
-          count: 2
-        - type: pawn_hmgteam_nsv_sov_2
-          count: 4
-        name: 4th Platoon
-        name_text:
-          en: 4th Platoon
-          ru: NA
-      name: C
-      name_text:
-        en: C
-        ru: NA
-    strategic:
-      type: mechanized
-      battle_role: fighter
-      visual:
-        unit: BMP_1_SP2_SOV
-    name: 2nd Motor Rifle Battalion
-    name_text:
-      en: 2nd Motor Rifle Battalion
-      ru: NA
-    organization: 1st Army
-    organization_text:
-      en: 1st Army
-      ru: NA
-- id: bn_3rd_motor_rifle_battalion
-  side: pact
-  definition:
-    country: SOV
-    companies:
-    - id: company
-      hq: true
-      platoons:
-      - id: platoon
-        hq: true
-        units:
-        - type: BMP_1_CMD_SOV_1
-          count: 1
-        - type: UAZ_469_CMD_SOV_1
-          count: 1
-        - type: pawn_t62mv_sov
-          count: 2
-        name: Platoon HQ
-        name_text:
-          en: Platoon HQ
-          ru: NA
-      - id: platoon_2
-        hq: false
-        units:
-        - type: pawn_zsu_23_shilka_naval_sov
-          count: 2
-        - type: pawn_brdm_strela_1_sov
-          count: 2
-        name: AA Group
-        name_text:
-          en: AA Group
-          ru: NA
-      - id: platoon_3
-        hq: false
-        units:
-        - type: pawn_ural_4320_sov
-          count: 12
-        name: Logistics Group
-        name_text:
-          en: Logistics Group
-          ru: NA
-      - id: platoon_4
-        hq: false
-        units:
-        - type: BRDM_2_SOV_1
-          count: 1
-        name: Recon Group
-        name_text:
-          en: Recon Group
-          ru: NA
-      - id: platoon_5
-        hq: false
-        units:
-        - type: pawn_2s1_gvozdika_sov
-          count: 4
-        - type: pawn_mortier_2b9_vasilek_nonpara_sov
-          count: 6
-        name: Support Group
-        name_text:
-          en: Support Group
-          ru: NA
-      - id: platoon_6
-        hq: false
-        units:
-        - type: FOB_SOV_2
-          count: 1
-        name: Supply Group
-        name_text:
-          en: Supply Group
-          ru: NA
-      name: HQ
-      name_text:
-        en: HQ
-        ru: NA
-    - id: company_2
-      hq: false
-      platoons:
-      - id: platoon
-        hq: true
-        units:
-        - type: BMP_1P_SOV_MotRifles_CMD_SOV_1
-          count: 1
-        - type: BMP_1P_SOV_MotRifles_Metis_SOV_1
-          count: 1
-        name: Platoon HQ
-        name_text:
-          en: Platoon HQ
-          ru: NA
-      - id: platoon_2
-        hq: false
-        units:
-        - type: pawn_motrifles_sov
-          count: 3
-        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
-          count: 1
-        name: 1st Platoon
-        name_text:
-          en: 1st Platoon
-          ru: NA
-      - id: platoon_2_2
-        hq: false
-        units:
-        - type: pawn_motrifles_sov
-          count: 3
-        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
-          count: 1
-        name: 2nd Platoon
-        name_text:
-          en: 2nd Platoon
-          ru: NA
-      - id: platoon_2_3
-        hq: false
-        units:
-        - type: pawn_motrifles_sov
-          count: 3
-        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
-          count: 1
-        - type: UAZ_469_SOV_MANPAD_Igla_SOV_1
-          count: 1
-        name: 3rd Platoon
-        name_text:
-          en: 3rd Platoon
-          ru: NA
-      - id: platoon_3
-        hq: false
-        units:
-        - type: pawn_hmgteam_ags17_sov_2
-          count: 2
-        - type: pawn_hmgteam_nsv_sov_2
-          count: 4
-        name: 4th Platoon
-        name_text:
-          en: 4th Platoon
-          ru: NA
-      name: A
-      name_text:
-        en: A
-        ru: NA
-    - id: company_3
-      hq: false
-      platoons:
-      - id: platoon
-        hq: true
-        units:
-        - type: T80B_CMD_SOV_1
-          count: 1
-        - type: BRDM_2_SOV_1
-          count: 1
-        name: Platoon HQ
-        name_text:
-          en: Platoon HQ
-          ru: NA
-      - id: platoon_2
-        hq: false
-        units:
-        - type: pawn_t80b_sov
-          count: 4
-        name: 1st Platoon
-        name_text:
-          en: 1st Platoon
-          ru: NA
-      - id: platoon_2_2
-        hq: false
-        units:
-        - type: pawn_t80b_sov
-          count: 4
-        name: 2nd Platoon
-        name_text:
-          en: 2nd Platoon
-          ru: NA
-      - id: platoon_2_3
-        hq: false
-        units:
-        - type: pawn_t80b_sov
-          count: 4
-        name: 3rd Platoon
-        name_text:
-          en: 3rd Platoon
-          ru: NA
-      - id: platoon_3
-        hq: false
-        units:
-        - type: pawn_2s1_gvozdika_sov_2
-          count: 2
-        name: Support Group
-        name_text:
-          en: Support Group
-          ru: NA
-      name: Armor Company
-      name_text:
-        en: Armor Company
-        ru: NA
-    - id: company_2_2
-      hq: false
-      platoons:
-      - id: platoon
-        hq: true
-        units:
-        - type: BMP_1P_SOV_MotRifles_CMD_SOV_1
-          count: 1
-        - type: BMP_1P_SOV_MotRifles_Metis_SOV_1
-          count: 1
-        name: Platoon HQ
-        name_text:
-          en: Platoon HQ
-          ru: NA
-      - id: platoon_2
-        hq: false
-        units:
-        - type: pawn_motrifles_sov
-          count: 3
-        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
-          count: 1
-        name: 1st Platoon
-        name_text:
-          en: 1st Platoon
-          ru: NA
-      - id: platoon_2_2
-        hq: false
-        units:
-        - type: pawn_motrifles_sov
-          count: 3
-        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
-          count: 1
-        name: 2nd Platoon
-        name_text:
-          en: 2nd Platoon
-          ru: NA
-      - id: platoon_2_3
-        hq: false
-        units:
-        - type: pawn_motrifles_sov
-          count: 3
-        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
-          count: 1
-        - type: UAZ_469_SOV_MANPAD_Igla_SOV_1
-          count: 1
-        name: 3rd Platoon
-        name_text:
-          en: 3rd Platoon
-          ru: NA
-      - id: platoon_3
-        hq: false
-        units:
-        - type: pawn_hmgteam_ags17_sov_2
-          count: 2
-        - type: pawn_hmgteam_nsv_sov_2
-          count: 4
-        name: 4th Platoon
-        name_text:
-          en: 4th Platoon
-          ru: NA
-      name: B
-      name_text:
-        en: B
-        ru: NA
-    - id: company_2_3
-      hq: false
-      platoons:
-      - id: platoon
-        hq: true
-        units:
-        - type: BMP_1P_SOV_MotRifles_CMD_SOV_1
-          count: 1
-        - type: BMP_1P_SOV_MotRifles_Metis_SOV_1
-          count: 1
-        name: Platoon HQ
-        name_text:
-          en: Platoon HQ
-          ru: NA
-      - id: platoon_2
-        hq: false
-        units:
-        - type: pawn_motrifles_sov
-          count: 3
-        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
-          count: 1
-        name: 1st Platoon
-        name_text:
-          en: 1st Platoon
-          ru: NA
-      - id: platoon_2_2
-        hq: false
-        units:
-        - type: pawn_motrifles_sov
-          count: 3
-        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
-          count: 1
-        name: 2nd Platoon
-        name_text:
-          en: 2nd Platoon
-          ru: NA
-      - id: platoon_2_3
-        hq: false
-        units:
-        - type: pawn_motrifles_sov
-          count: 3
-        - type: BMP_1P_SOV_MotRifles_HMG_SOV_1
-          count: 1
-        - type: UAZ_469_SOV_MANPAD_Igla_SOV_1
-          count: 1
-        name: 3rd Platoon
-        name_text:
-          en: 3rd Platoon
-          ru: NA
-      - id: platoon_3
-        hq: false
-        units:
-        - type: pawn_hmgteam_ags17_sov_2
-          count: 2
-        - type: pawn_hmgteam_nsv_sov_2
-          count: 4
-        name: 4th Platoon
-        name_text:
-          en: 4th Platoon
-          ru: NA
-      name: C
-      name_text:
-        en: C
-        ru: NA
-    strategic:
-      type: mechanized
-      battle_role: fighter
-      visual:
-        unit: BMP_1_SP2_SOV
-    name: 3rd Motor Rifle Battalion
-    name_text:
-      en: 3rd Motor Rifle Battalion
-      ru: NA
-    organization: 1st Army
-    organization_text:
-      en: 1st Army
       ru: NA

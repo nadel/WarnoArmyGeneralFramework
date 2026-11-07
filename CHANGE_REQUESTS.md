@@ -9,5 +9,5 @@ It also reveals a second obstacle to the request’s success criterion. I compar
 
 So fixing the activation script alone would still leave two incompatible mods. To show both campaigns at once, the build process would likely need to combine them into one mod with both scenarios and their shared data merged, or produce independently compatible packages through a larger packaging redesign. I made no changes.
 
-## pawn editor:
-- give me drag/drop or at least an up/down arrow to change the ordering of companies/platoons/units
+## pawn editor: formation ordering
+- give me drag/drop or at least an up/down arrow to change the ordering of battalions/companies/platoons/units
