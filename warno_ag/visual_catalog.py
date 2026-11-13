@@ -37,7 +37,7 @@ def build_visual_catalog(template_root):
     if len(textures) != len(set(textures)):
         raise ValueError('Ambiguous tactical unit texture registration')
     textures = set(textures)
-    units_path = root / 'GameData/Generated/Gameplay/Gfx/UniteDescriptor.ndf'
+    units_path = root / 'GameData/Generated/Gameplay/TacticalUnits.ndf'
     text = _source(units_path)
     blocks = re.split(r'\bexport\s+Descriptor_Unit_(\w+)\s+is\s+TEntityDescriptor\b', text)
     catalog = {}

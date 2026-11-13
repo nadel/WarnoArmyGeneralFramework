@@ -19,7 +19,7 @@ def bounded_loss_budget(costs, max_percent):
 
 @lru_cache(maxsize=1)
 def unit_ticket_costs():
-    source = Path(__file__).resolve().parents[1] / 'artifacts/modgen-201602-template/GameData/Generated/Gameplay/Gfx/UniteDescriptor.ndf'
+    source = Path(__file__).resolve().parents[1] / 'artifacts/modgen-201602-template/GameData/Generated/Gameplay/TacticalUnits.ndf'
     text = source.read_text(encoding='utf-8')
     result = {}
     for match in re.finditer(r'(?ms)^export (Descriptor_Unit_\w+) is TEntityDescriptor\s*\(.*?(?=^export |\Z)', text):

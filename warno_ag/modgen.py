@@ -45,7 +45,7 @@ def strategic_pack_signatures():
 @lru_cache(maxsize=1)
 def _tactical_unit_source():
     return _read(Path(__file__).resolve().parents[1] /
-                 'artifacts/modgen-201602-template/GameData/Generated/Gameplay/Gfx/UniteDescriptor.ndf')
+                 'artifacts/modgen-201602-template/GameData/Generated/Gameplay/TacticalUnits.ndf')
 
 
 @lru_cache(maxsize=512)

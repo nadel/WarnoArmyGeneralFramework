@@ -24,7 +24,7 @@ from warno_ag.label_tokens import label_token_key
 
 FILENAME = 'campaign_pawn_reference.json'
 EQUIPMENT_MEMBERS = (
-    'GameData/Generated/Gameplay/Gfx/UniteDescriptor.ndf',
+    'GameData/Generated/Gameplay/TacticalUnits.ndf',
     'GameData/Generated/Gameplay/Gfx/BuildingDescriptors.ndf',
 )
 ZERO_GUID = str(uuid.UUID(int=0))

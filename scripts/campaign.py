@@ -130,7 +130,7 @@ def catalog(game, template, output):
         raise ValueError(units.get('error', 'Unit catalog unavailable'))
     reader = NativeCampaignReader(GameResources(game))
     scenario = 'CampagneStrat_Bruderkrieg'
-    raw = (template / 'GameData/Generated/Gameplay/Gfx/UniteDescriptor.ndf').read_text(encoding='utf-8-sig')
+    raw = (template / 'GameData/Generated/Gameplay/TacticalUnits.ndf').read_text(encoding='utf-8-sig')
     blocks = re.split(r'\bexport\s+Descriptor_Unit_(\w+)\s+is\s+TEntityDescriptor\b', raw)
     tokens = {identifier: re.findall(r'\bNameToken\s*=\s*[\'\"](\w+)', block)
               for identifier, block in zip(blocks[1::2], blocks[2::2])}

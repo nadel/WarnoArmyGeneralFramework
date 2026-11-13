@@ -21,7 +21,7 @@ ARTIFACTS = ROOT / "artifacts"
 DESTINATION = ARTIFACTS / "modgen-201602-template"
 REQUIRED = (
     "GameData/Generated/Gameplay/Decks/StrategicPacks.ndf",
-    "GameData/Generated/Gameplay/Gfx/UniteDescriptor.ndf",
+    "GameData/Generated/Gameplay/TacticalUnits.ndf",
     "GameData/Generated/Gameplay/Decks/DivisionRules.ndf",
 )
 MAX_ENTRIES = 10_000
@@ -45,8 +45,9 @@ def prepare(game_root: Path) -> dict:
             if len(members) > MAX_ENTRIES or sum(item.file_size for item in members) > MAX_UNCOMPRESSED:
                 raise ValueError("Official source archive exceeds the bounded extraction limit")
             names = {item.filename.replace("\\", "/") for item in members}
-            if not set(REQUIRED) <= names:
-                raise ValueError("WARNO source archive lacks required ModGen catalogs")
+            missing = sorted(set(REQUIRED) - names)
+            if missing:
+                raise ValueError("WARNO source archive lacks required ModGen catalogs: " + ", ".join(missing))
             temporary.mkdir()
             count = 0
             total = 0

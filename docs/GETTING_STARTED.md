@@ -28,7 +28,7 @@ $game = 'D:\SteamLibrary\steamapps\common\WARNO'
 
 Replace the path with yours. Set `$game` again in each new terminal. Quoted paths can contain spaces. Preparation extracts the official catalog to ignored `artifacts/modgen-201602-template` and creates local dictionaries in `artifacts/compatibility`. It neither runs WARNO nor installs a mod. Repeated preparation checks the catalog against `base.zip`.
 
-The adapter remains pinned to the compatible **201602** layout and archive hashes. A new game layout needs an appropriate adapter; do not replace expected hashes to defeat a compatibility error.
+The adapter expects the current **201602** ModGen layout, including `GameData/Generated/Gameplay/TacticalUnits.ndf`. Preparation checks the archive contents and records its hash. After a WARNO update, prepare again with the updated archive; a changed layout needs a matching adapter.
 
 ## 3. Create independent source
 
@@ -160,6 +160,7 @@ Updates use **your** verified prior `publication.json` through `--publication-re
 | Missing Python | 64-bit Python and Launcher; recreate `.venv` |
 | `missing`, `extra`, duplicate YAML key | Indentation, exact field and duplicated mapping keys |
 | Unknown unit/pack/flag/battalion | Correct catalog and referenced declaration |
+| Custom pack unit missing after a WARNO update | Regenerate `units.csv` and replace or remove IDs no longer in the game |
 | Battalion used more than once | Distinct definition for every possible instance |
 | OOB name longer than 30 UTF-16 units | Shorten all translations; narratives use different controls |
 | Missing translation | Update the English source-string key |
