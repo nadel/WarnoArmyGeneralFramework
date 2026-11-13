@@ -111,6 +111,22 @@ def properties(obj):
     return {prop['property_name']: prop['value'] for prop in obj['properties']}
 
 
+def built_pawn_icon(modules, objects):
+    """Read the map icon selected by the verified native pawn descriptor."""
+    label = modules.get('TStrategicLabelModuleDescriptor')
+    if label is None:
+        raise ValueError('Built pawn lacks a strategic icon')
+    texture = objects[label['BackgroundTexture']['object_id']]
+    icons = [item['value'] for item in properties(texture)['Values']['items']]
+    if len(icons) != 2 or not isinstance(icons[1], str):
+        raise ValueError('Built pawn has an invalid strategic icon pair')
+    icon = icons[1].removeprefix('Texture_STRATEGIC_')
+    if (not icon or icons[1] != 'Texture_STRATEGIC_' + icon
+            or icons[0] != 'Texture_STRATEGIC_RTS_H_' + icon):
+        raise ValueError('Built pawn has mismatched strategic icons')
+    return icon
+
+
 def native_definitions(compiled, graphs, by_descriptor):
     exports = {}
     for name, graph in graphs.items():
@@ -137,6 +153,7 @@ def native_definitions(compiled, graphs, by_descriptor):
             descriptor_guid=str(uuid.UUID(hex=native['DescriptorId']['value_hex'])),
             module_classes=sorted(modules))
         if is_pawn:
+            definition['icon'] = built_pawn_icon(modules, graphs['Pawn']['objects'])
             deck_id = modules['TDeckModuleDescriptor']['DeckIdentifier']['value']
             deck = properties(exports['Deck'][source['oob']['deck_export']])
             if deck_id != deck['DeckIdentifier']['value'] or deck_id != source['oob']['deck_id']:

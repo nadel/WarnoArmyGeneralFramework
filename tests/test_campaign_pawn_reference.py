@@ -56,9 +56,13 @@ class CampaignPawnReferenceTests(unittest.TestCase):
         deck_module['class'] = 'TDeckModuleDescriptor'
         self.graphs = {
             'Pawn': {'exports': {'0': 'GFX/Pawn', '1': 'GFX/Airfield'}, 'objects': [
-                obj(DescriptorId={'value_hex': uuid.UUID(PAWN).hex}, ModulesDescriptors=refs(2)),
+                obj(DescriptorId={'value_hex': uuid.UUID(PAWN).hex}, ModulesDescriptors=refs(2, 3)),
                 obj(DescriptorId={'value_hex': uuid.UUID(AIRFIELD).hex}, ModulesDescriptors=refs()),
-                deck_module]},
+                deck_module,
+                {**obj(BackgroundTexture={'object_id': 4}),
+                 'class': 'TStrategicLabelModuleDescriptor'},
+                obj(Values={'items': [value('Texture_STRATEGIC_RTS_H_Armor'),
+                                      value('Texture_STRATEGIC_Armor')]})]},
             'Deck': {'exports': {'0': 'GFX/Deck'}, 'objects': [
                 obj(DeckIdentifier=value('built-deck'), DeckDivision=value('GFX/Division'),
                     DeckPackList=refs(1, 2), DeckCombatGroupList=refs(3)),
@@ -162,6 +166,7 @@ class CampaignPawnReferenceTests(unittest.TestCase):
         self.assertEqual(pawn['descriptor_guid'], PAWN)
         self.assertEqual(pawn['division_guid'], DIVISION)
         self.assertEqual(pawn['name'], 'Built battalion')
+        self.assertEqual(pawn['icon'], 'Armor')
         self.assertEqual(pawn['packs'], [
             {'unit_guid': UNIT, 'transport_guid': TRANSPORT, 'quantity': 3},
             {'unit_guid': UNIT, 'transport_guid': exporter.ZERO_GUID, 'quantity': 1}])
@@ -184,6 +189,18 @@ class CampaignPawnReferenceTests(unittest.TestCase):
         second = self.export()
         self.assertEqual(second['definitions'][0]['descriptor_guid'], str(uuid.UUID(hex=new_guid)))
         self.assertNotEqual(first['reference_id'], second['reference_id'])
+
+    def test_resolved_icon_changes_reference_and_mismatched_pair_fails(self):
+        first = self.export()
+        icons = self.graphs['Pawn']['objects'][4]['properties'][0]['value']['items']
+        icons[0]['value'] = 'Texture_STRATEGIC_RTS_H_AA'
+        icons[1]['value'] = 'Texture_STRATEGIC_AA'
+        second = self.export()
+        self.assertEqual(second['definitions'][0]['icon'], 'AA')
+        self.assertNotEqual(first['reference_id'], second['reference_id'])
+        icons[0]['value'] = 'Texture_STRATEGIC_RTS_H_Armor'
+        with self.assertRaisesRegex(ValueError, 'mismatched strategic icons'):
+            self.export()
 
     def test_mismatched_deck_preserves_previously_published_reference(self):
         self.export()
