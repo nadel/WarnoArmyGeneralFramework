@@ -15,10 +15,12 @@ import tempfile
 
 from PIL import Image
 
+from .archives import revision_key
 from .cndf import decode
 from .full_campaign import _trad_data
 from .label_tokens import label_token_key
 from .game_resources import GameResources, _revision
+from .scenario_layout import SCENARIO, bruderkrieg_layout, bruderkrieg_source
 from .items import spawn_inventory
 from .storage import safe_child, sha256
 from .strategic_grid_binary import read_grid
@@ -62,16 +64,42 @@ class NativeCampaignReader:
         self._translations = {}
         self._rosters = {}
 
+    def _scenario_source(self, scenario):
+        definition = self.game.scenario(scenario, 'Definition')
+        if scenario == SCENARIO:
+            source = bruderkrieg_source(definition, self.game.data_root)
+            layout = source['layout']
+            return (source['info'], source['config'], layout.resource_path('GDScript'),
+                    source['source_revision'], str(source['archive']))
+        current = f'NDF/Scenarios/{scenario}/ScenarioInfo.txn'
+        if current in definition.paths:
+            info_path = current
+            config_path = f'NDF/Scenarios/{scenario}/MapConfiguration.txn'
+            script_path = f'NDF/Scenarios/{scenario}/GDScript.txn'
+            identity_class = 'TScenarioDefinition'
+        else:
+            info_path = f'NDF/Scenarios/ScenarioInfo/{scenario}.ndfbin'
+            config_path = f'NDF/Scenarios/MapConfiguration/{scenario}.ndfbin'
+            script_path = f'NDF/Scenarios/GDScript/{scenario}.ndfbin'
+            identity_class = 'TScenarioLoadInfo'
+        _, info_graph = decode(definition.read(info_path))
+        _, config_graph = decode(definition.read(config_path))
+        info, = (obj for obj in info_graph['objects'] if obj['class'] == identity_class)
+        config, = (obj for obj in config_graph['objects'] if obj['class'] == 'TStrategicMapInfo')
+        if (scalar(info, 'Name') != scenario or scalar(info, 'Path') != scenario
+                or scalar(info, 'GUID') != scalar(config, 'GUID')):
+            raise ValueError('Source scenario identity is inconsistent')
+        archive = definition.require(info_path).archive
+        revision = '/'.join(map(str, revision_key(archive, self.game.data_root)))
+        return info, config, script_path, revision, str(archive)
+
     def catalog(self):
         result = []
         for scenario in self.game.campaigns():
-            definition = self.game.scenario(scenario, 'Definition')
-            _, info = decode(definition.read(f'NDF/Scenarios/ScenarioInfo/{scenario}.ndfbin'))
-            _, config = decode(definition.read(f'NDF/Scenarios/MapConfiguration/{scenario}.ndfbin'))
-            source_info = next(obj for obj in info['objects'] if obj['class'] == 'TScenarioLoadInfo')
-            map_info = next(obj for obj in config['objects'] if obj['class'] == 'TStrategicMapInfo')
+            source_info, map_info, _, revision, archive = self._scenario_source(scenario)
             result.append({'scenario': scenario, 'title': self.text(scenario, scalar(map_info, 'Name'), scenario, domain='/Core/MAPS-'),
-                           'map_name': scalar(source_info, 'RootDatapackName'), 'guid': scalar(source_info, 'GUID')})
+                           'map_name': scalar(source_info, 'RootDatapackName'), 'guid': scalar(source_info, 'GUID'),
+                           'definition_revision': revision, 'definition_archive': archive})
         return {'format': 'agf-native-campaign-catalog/v1', 'game_root': str(self.game.root), 'campaigns': result}
 
     def graph(self, path):
@@ -114,19 +142,17 @@ class NativeCampaignReader:
 
     def read(self, scenario):
         definition = self.game.scenario(scenario, 'Definition')
-        _, info_graph = decode(definition.read(f'NDF/Scenarios/ScenarioInfo/{scenario}.ndfbin'))
-        info = [obj for obj in info_graph['objects'] if obj['class'] == 'TScenarioLoadInfo']
-        if len(info) != 1 or scalar(info[0], 'Name') != scenario or scalar(info[0], 'Path') != scenario:
-            raise ValueError('Source scenario identity is inconsistent')
-        _, config_graph = decode(definition.read(f'NDF/Scenarios/MapConfiguration/{scenario}.ndfbin'))
-        configs = [obj for obj in config_graph['objects'] if obj['class'] == 'TStrategicMapInfo']
-        if len(configs) != 1 or scalar(configs[0], 'GUID') != scalar(info[0], 'GUID'):
-            raise ValueError('Source strategic map and scenario GUIDs differ')
-        config = configs[0]
-        map_name = scalar(info[0], 'RootDatapackName')
-        script_path = f'NDF/Scenarios/GDScript/{scenario}.ndfbin'
-        script_raw = definition.read(script_path)
-        _, script = decode(script_raw)
+        info, config, script_path, revision, archive = self._scenario_source(scenario)
+        map_name = scalar(info, 'RootDatapackName')
+        script_resource = definition.require(script_path)
+        if scenario == SCENARIO and str(script_resource.archive) != archive:
+            raise ValueError('Source script is from another Definition archive')
+        script_raw = script_resource.read()
+        if scenario == SCENARIO:
+            _, script = decode(script_raw, f'{script_resource.archive}:{script_path}')
+            bruderkrieg_layout(definition, self.game.data_root).validate_graph('GDScript', script)
+        else:
+            _, script = decode(script_raw)
         detail_set = self.game.scenario(scenario, 'Details')
         level_raw = detail_set.read('out/LevelDesign.ndfbin')
         _, level = decode(level_raw)
@@ -170,9 +196,10 @@ class NativeCampaignReader:
                     if obj['class'] == 'TMapArea' and 'BasePolygon2D' in fields(obj)]
         world = {**self.world(map_name), 'playable_polygons': polygons}
         return {'format': 'agf-native-campaign-projection/v1', 'scenario': scenario,
-                'guid': scalar(info[0], 'GUID'), 'title_token': scalar(config, 'Name'),
+                'guid': scalar(info, 'GUID'), 'title_token': scalar(config, 'Name'),
                 'title': self.text(scenario, scalar(config, 'Name'), scenario, domain='/Core/MAPS-'),
-                'scenario_properties': properties(info[0]), 'configuration_properties': properties(config),
+                'scenario_properties': properties(info), 'configuration_properties': properties(config),
+                'source_definition': {'revision': revision, 'archive': archive},
                 'rules': rules, 'initial_dates': [properties(obj) for obj in script['objects'] if obj['class'] == 'TGDDescriptorSetInitialDate'],
                 'camps': [{'object_id': obj['id'], **properties(obj)} for obj in script['objects'] if obj['class'] == 'TGDVariableCamp'],
                 'script': {'path': script_path, 'sha256': sha256(script_raw), 'object_count': len(script['objects']),

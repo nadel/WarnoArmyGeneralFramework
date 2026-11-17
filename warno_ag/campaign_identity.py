@@ -6,7 +6,8 @@ from pathlib import Path
 
 from .archives import clone_v3, read_directory
 from .cndf import decode, encode_objects, encode_strings, rebuild_sections
-from .modgen_registry import authored_build_name
+from .modgen_registry import authored_build_name, authored_registry_path
+from .scenario_layout import require_direct_transaction_load
 
 
 LEGACY_SCENARIO = 'CampagneStrat_RedLine1989'
@@ -41,6 +42,8 @@ def isolate_definition_identity(raw, compiled):
     guid_count = 0
     for entry in entries:
         payload = raw[header.file_offset + entry.offset:header.file_offset + entry.offset + entry.size]
+        if entry.path.endswith('.dbg'):
+            continue
         document, graph = decode(payload)
         sections = {}
         tables = {}
@@ -53,9 +56,9 @@ def isolate_definition_identity(raw, compiled):
         for obj in graph['objects']:
             for prop in obj['properties']:
                 changed = _remap_bootstrap_value(prop['value'], compiled) or changed
-            if obj['class'] not in {'TStrategicMapInfo', 'TScenarioLoadInfo'}:
+            if obj['class'] not in {'TStrategicMapInfo', 'TScenarioLoadInfo', 'TScenarioDefinition'}:
                 continue
-            if obj['class'] == 'TScenarioLoadInfo' and 'strategic_map' in compiled['adapter']:
+            if obj['class'] in {'TScenarioLoadInfo', 'TScenarioDefinition'} and 'strategic_map' in compiled['adapter']:
                 roots = [prop['value'] for prop in obj['properties']
                          if prop['property_name'] == 'RootDatapackName']
                 if len(roots) != 1:
@@ -91,18 +94,27 @@ def _bootstrap_key(key, compiled):
 def definition_identity_contract(raw, compiled):
     identity = campaign_identity(compiled)
     header, entries, _ = read_directory(raw)
-    expected = {f"NDF/Scenarios/{kind}/{identity['scenario']}.{suffix}"
-                for kind in ('GDScript', 'MapConfiguration', 'ScenarioInfo', 'ScenarioLoader', 'Trophy')
-                for suffix in ('ndfbin', 'tag')}
+    revision = ('210942' if any(entry.path.endswith('.txn') for entry in entries)
+                else '201602')
+    if revision == '201602':
+        expected = {f"NDF/Scenarios/{kind}/{identity['scenario']}.{suffix}"
+                    for kind in ('GDScript', 'MapConfiguration', 'ScenarioInfo', 'ScenarioLoader', 'Trophy')
+                    for suffix in ('ndfbin', 'tag')}
+    else:
+        expected = {f"NDF/Scenarios/{identity['scenario']}/{kind}.{suffix}"
+                    for kind in ('GDScript', 'MapConfiguration', 'ScenarioInfo', 'ScenarioLoader', 'TrophyDef')
+                    for suffix in ('txn', 'txn.tag', 'dbg')}
     if {entry.path for entry in entries} != expected:
         raise ValueError('Authored identity resource set mismatch')
     guid_count = 0
     strings = set()
     for entry in entries:
+        if entry.path.endswith('.dbg'):
+            continue
         _, graph = decode(raw[header.file_offset + entry.offset:header.file_offset + entry.offset + entry.size])
         strings.update(graph['strings'])
         for obj in graph['objects']:
-            if obj['class'] in {'TStrategicMapInfo', 'TScenarioLoadInfo'}:
+            if obj['class'] in {'TStrategicMapInfo', 'TScenarioLoadInfo', 'TScenarioDefinition'}:
                 values = [prop['value'].get('value_hex') for prop in obj['properties'] if prop['property_name'] == 'GUID']
                 if values != [identity['guid']]:
                     raise ValueError('Authored identity GUID mismatch')
@@ -113,16 +125,49 @@ def definition_identity_contract(raw, compiled):
                 f"ScenariosData:/Localisation/{identity['scenario']}/Scripting/Localization.csv"}
     if guid_count != 2 or not required <= strings:
         raise ValueError('Authored identity loader dependencies mismatch')
+    if revision == '210942':
+        transaction_paths = {
+            f"Scenarios/{identity['scenario']}/ScenarioLoader.txn",
+            f"Scenarios/{identity['scenario']}/GDScript.txn",
+        }
+        source_dependencies = {
+            'CommonData:/Map/Template/ScenarioGameplayConstants.ndf',
+        }
+        if not (transaction_paths | source_dependencies) <= strings:
+            raise ValueError('Authored 210942 transaction dependency mismatch')
+        graphs = {}
+        for entry in entries:
+            if entry.path.endswith(('/ScenarioInfo.txn', '/ScenarioLoader.txn')):
+                payload = raw[header.file_offset + entry.offset:
+                              header.file_offset + entry.offset + entry.size]
+                graphs[entry.path.rsplit('/', 1)[-1]] = decode(payload)[1]
+        if set(graphs) != {'ScenarioInfo.txn', 'ScenarioLoader.txn'}:
+            raise ValueError('Authored 210942 loader graph is incomplete')
+        for graph, path, crc in (
+                (graphs['ScenarioInfo.txn'], f"Scenarios/{identity['scenario']}/ScenarioLoader.txn", False),
+                (graphs['ScenarioLoader.txn'], f"Scenarios/{identity['scenario']}/GDScript.txn", True)):
+            matches = [obj for obj in graph['objects'] if obj['class'] == 'TNDFTransaction'
+                       and any(prop['property_name'] == 'BaseName' and
+                               prop['value'].get('value') == path for prop in obj['properties'])]
+            if len(matches) != 1:
+                raise ValueError('Authored 210942 transaction loader is missing')
+            fields = {prop['property_name']:prop['value'].get('value')
+                      for prop in matches[0]['properties']}
+            if fields.get('Public') is not True or (crc and fields.get('GenerateCRC') is not True):
+                raise ValueError('Authored 210942 transaction flags changed')
+            require_direct_transaction_load(graph, path)
     if identity['scenario'] != LEGACY_SCENARIO and any(LEGACY_SCENARIO in value for value in strings):
         raise ValueError('Authored identity retains RedLine resource reference')
     if 'strategic_map' in compiled['adapter']:
         expected_map = compiled['adapter']['strategic_map']['map_name']
         roots = []
         for entry in entries:
+            if entry.path.endswith('.dbg'):
+                continue
             payload = raw[header.file_offset + entry.offset:header.file_offset + entry.offset + entry.size]
             _, graph = decode(payload)
             roots.extend(prop['value'].get('value') for obj in graph['objects']
-                         if obj['class'] == 'TScenarioLoadInfo' for prop in obj['properties']
+                         if obj['class'] in {'TScenarioLoadInfo', 'TScenarioDefinition'} for prop in obj['properties']
                          if prop['property_name'] == 'RootDatapackName')
         if roots != [expected_map]:
             raise ValueError('Authored definition strategic map root mismatch')
@@ -152,9 +197,7 @@ def isolate_candidate_identity(root, compiled):
     identity = campaign_identity(compiled)
     if identity['scenario'] == LEGACY_SCENARIO:
         return
-    registry_folder = root / 'Gen/NDF/Localisation'
-    registry_relative = ('Gen/NDF/Localisation/' + authored_build_name(root) + '.ndfbin'
-                         if any(registry_folder.glob('*.ndfbin')) else None)
+    registry_relative = authored_registry_path(root).relative_to(root).as_posix()
     files = sorted(path for path in root.rglob('*') if path.is_file())
     outputs = {}
     for path in files:
@@ -189,6 +232,5 @@ def isolate_candidate_identity(root, compiled):
         if target != source:
             target.parent.mkdir(parents=True, exist_ok=True)
             source.rename(target)
-    if registry_relative is not None and (root / registry_relative).is_file():
-        from .registry_localisation import validate_registry_localisation
-        validate_registry_localisation(root)
+    from .registry_localisation import validate_registry_localisation
+    validate_registry_localisation(root, identity['scenario'])

@@ -615,11 +615,6 @@ packs:
   transport: null
   experience: 1
   number: 1
-- id: v6_b6b47797e6f0
-  unit: DCA_ZU_23_2_Reserve_SOV
-  transport: Ural_4320_trans_SOV
-  experience: 1
-  number: 1
 - id: v6_b9a973e7236f
   unit: M998_Avenger_nonPara_US
   transport: null

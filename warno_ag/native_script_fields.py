@@ -66,13 +66,9 @@ def editable_fields(obj):
 
 def native_capability_inventory(graph, scenario, script_sha256):
     """Versioned, source-specific account of visible versus editable classes."""
-    from .native_ai_creation import AI_CREATION_ADAPTERS
-    from .native_frozen import INITIAL_READINESS_SOURCES, SOURCE_ADAPTERS
-    from .native_turn_events import TURN_EVENT_ADAPTERS
-
-    def pinned(adapters):
-        spec = adapters.get(scenario)
-        return spec is not None and spec['sha256'] == script_sha256
+    from .native_ai_creation import ai_creation_adapter
+    from .native_frozen import INITIAL_READINESS_SOURCES, frozen_source_spec
+    from .native_turn_events import turn_event_adapter
 
     grouped = {}
     for obj in graph['objects']:
@@ -93,13 +89,13 @@ def native_capability_inventory(graph, scenario, script_sha256):
                         'qualified_workflows': hints,
                         'mode': ('bounded_fields' if row['direct_editable_nodes']
                                  else 'qualified_workflow' if hints else 'preserved_only')})
-    frozen = pinned(SOURCE_ADAPTERS)
+    frozen = frozen_source_spec(scenario, script_sha256) is not None
     return {'format': 'agf-native-capabilities/v1', 'scenario': scenario,
             'script_sha256': script_sha256,
             'classes': classes,
             'source_adapters': {
-                'startup_ai_order': pinned(AI_CREATION_ADAPTERS),
-                'turn_dialog': pinned(TURN_EVENT_ADAPTERS),
+                'startup_ai_order': ai_creation_adapter(scenario, script_sha256) is not None,
+                'turn_dialog': turn_event_adapter(scenario, script_sha256) is not None,
                 'frozen_new_deployment': frozen,
                 'initial_readiness': frozen and scenario in INITIAL_READINESS_SOURCES,
             },

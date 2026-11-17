@@ -250,9 +250,12 @@ def ghost_mimetic_contract(raw, compiled):
     return report
 
 
-def pawn_strategy_contract(raw, compiled):
+def pawn_strategy_contract(raw, compiled, *, layout):
     from .cndf import decode
     from .current_campaign import _property
+
+    if layout not in ('.ndfbin', '.txn'):
+        raise ValueError('Unknown compiled Pawn layout')
 
     _, graph = decode(raw)
     objects = graph['objects']
@@ -299,7 +302,24 @@ def pawn_strategy_contract(raw, compiled):
             else:
                 expected_movement, icon = 'howitzer', 'howitzer'
                 expected_radii = {'BattleSupportRadiusInAPCase': radius}
-        movement = value(single('TStrategicMovementModuleDescriptor'), '_ShortDatabaseName')
+        movement_module = single('TStrategicMovementModuleDescriptor')
+        expected_movement_path = ('$/GFX/Pawn/StrategicMovementDescriptor_'
+                                  + expected_movement)
+        movement_exports = [path for object_id, path in graph['exports'].items()
+                            if object_id == movement_module['id']]
+        if not movement_module['is_top_object'] or movement_exports != [expected_movement_path]:
+            raise ValueError('Wrong strategic movement export: ' + row['id'])
+
+        def checked_name(module, expected):
+            names = [prop['value'].get('value') for prop in module['properties']
+                     if prop['property_name'] == '_ShortDatabaseName']
+            if names:
+                if names != [expected]:
+                    raise ValueError('Wrong compiled module name: ' + row['id'])
+            elif layout == '.ndfbin':
+                raise ValueError('Missing 201602 compiled module name: ' + row['id'])
+
+        checked_name(movement_module, 'StrategicMovementDescriptor_' + expected_movement)
         battle = single('TStrategicBattleModuleDescriptor')
         radii = {prop['property_name']: prop['value']['value'] for prop in battle['properties']
                  if prop['property_name'] in ('AirDenyRadiusInAPCase', 'BattleSupportRadiusInAPCase')}
@@ -313,9 +333,19 @@ def pawn_strategy_contract(raw, compiled):
             single('TStrategicAerialModuleDescriptor')
             action_points = single('TActionPointsModuleDescriptor')
             flags = single('TFlagsModuleDescriptor')
-            if (value(single('TOrderConfigModuleDescriptor'), '_ShortDatabaseName') != 'PawnAirplaneOrderConfigModuleDescriptor'
-                    or value(flags, '_ShortDatabaseName') != 'AirplaneFlagsModuleDescriptor'
-                    or [item['value'] for item in _property(flags, 'InitialFlagSet')['items']] != [5, 0]
+            order_config = single('TOrderConfigModuleDescriptor')
+            if (not order_config['is_top_object']
+                    or sum(obj['class'] == 'TOrderConfigModuleDescriptor' for obj in objects) != 1):
+                raise ValueError('Ambiguous strategic airplane order config: ' + row['id'])
+            checked_name(order_config, 'PawnAirplaneOrderConfigModuleDescriptor')
+            checked_name(flags, 'AirplaneFlagsModuleDescriptor')
+            flag_values = [item['value'] for item in _property(flags, 'InitialFlagSet')['items']]
+            same_flags = [obj for obj in objects if obj['class'] == 'TFlagsModuleDescriptor'
+                          and any(prop['property_name'] == 'InitialFlagSet'
+                                  and [item['value'] for item in prop['value']['items']] == [5, 0]
+                                  for prop in obj['properties'])]
+            if (not flags['is_top_object'] or flag_values != [5, 0]
+                    or len(same_flags) != 1 or same_flags[0]['id'] != flags['id']
                     or any(value(action_points, name) != 4 for name in
                            ('InitialActionPoint', 'ActionPointRecoveryPerTurn', 'NbInitialActionsPointsForProducedPawn'))):
                 raise ValueError('Wrong strategic airplane flags, orders or action points: ' + row['id'])
@@ -335,7 +365,6 @@ def pawn_strategy_contract(raw, compiled):
         zone = next((prop['value']['value'] for prop in battle['properties']
                      if prop['property_name'] == 'HasZoneOfControl'), False)
         if (tags != expected_tags
-                or movement != 'StrategicMovementDescriptor_' + expected_movement
                 or orders != expected_orders or radii != expected_radii
                 or target is not (not airplane)
                 or zone is not (not airplane)

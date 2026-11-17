@@ -1,12 +1,14 @@
 """Launch one build process; persist native dialog text before dismissing errors."""
 import argparse
 import json
+import os
 from pathlib import Path
 import subprocess
 import time
 
 from warno_ag.build_dialogs import ProcessDialogs
 from warno_ag.process_observation import descendants, snapshot
+from warno_ag.runtime import require_warno_stopped
 
 
 def main():
@@ -19,6 +21,10 @@ def main():
     command = args.command[1:] if args.command[:1] == ['--'] else args.command
     if not command or args.timeout <= 0:
         parser.error('A command and positive timeout are required')
+    if os.name != 'nt':
+        raise OSError('Observed official-tool runs require Windows dialog capture')
+    if Path(command[0]).name.casefold() == 'warno.exe':
+        require_warno_stopped()
     output = Path(args.output).resolve()
     output.mkdir(parents=True, exist_ok=False)
     started = time.monotonic()

@@ -4,7 +4,6 @@ import json
 import hashlib
 from pathlib import Path
 import re
-import struct
 import tempfile
 
 from .archives import read_directory, repack
@@ -16,6 +15,7 @@ from .native_campaign_clone import verify_native_definition_clone
 from .native_editor_build import build_native_editor_artifacts
 from .native_frozen import verify_native_frozen
 from .native_frozen import native_spawn_identity
+from .native_source_layout import target_script_path, maybe_tag_guid
 from .storage import safe_child, sha256
 
 
@@ -224,6 +224,8 @@ def assemble_native_candidate(artifacts, template, destination):
         raise ValueError('Native campaign title has no early MAPS dictionary provider')
     files['Gen/DeclaredFiles.txt'] = ('\n'.join(sorted(declared)) + '\n').encode('utf-8')
     config_record = {'format': 'native-campaign-v1', 'identity': identity, 'source_scenario': original_scenario,
+                     'source_script_path': compiled['source_script_path'],
+                     'source_script_sha256': compiled['source_script_sha256'],
                      'definition_reference': build['definition_reference'], 'definition_clone': build['definition_clone'],
                      'details_resources': build['details_resources'], 'compatibility': compatibility,
                      'compatibility_proofs': proof_used,
@@ -263,6 +265,10 @@ def validate_native_candidate(root, config):
     if config.get('format') != 'native-campaign-v1':
         raise ValueError('Unsupported native campaign package contract')
     identity = config['identity']
+    source_script_path = config.get('source_script_path',
+        f"NDF/Scenarios/GDScript/{config['source_scenario']}.ndfbin")
+    script_path = target_script_path(source_script_path,
+                                     config['source_scenario'], identity['scenario'])
     files = {path.relative_to(root).as_posix(): path for path in root.rglob('*') if path.is_file()}
     hashes = {name: sha256(path.read_bytes()) for name, path in files.items()}
     if hashes != config['files']:
@@ -306,7 +312,7 @@ def validate_native_candidate(root, config):
                 raise ValueError('Native candidate playable zone differs from edited vertices')
     if config.get('frozen_deployments'):
         definition = _unpack(definition_path.read_bytes())
-        path = 'NDF/Scenarios/GDScript/' + identity['scenario'] + '.ndfbin'
+        path = script_path
         proof = verify_native_frozen(definition[path], details['out/LevelDesign.ndfbin'],
                                      config['frozen_deployments'])
         if proof != config.get('frozen_verification'):
@@ -315,8 +321,9 @@ def validate_native_candidate(root, config):
         from .native_world import verify_native_world_payload
         verify_native_world_payload(root, config['world'])
         definition = _unpack(definition_path.read_bytes())
-        _, info = decode(definition['NDF/Scenarios/ScenarioInfo/' + identity['scenario'] + '.ndfbin'])
-        roots = [prop['value'].get('value') for obj in info['objects'] if obj['class'] == 'TScenarioLoadInfo'
+        _, info = decode(definition[script_path.replace('GDScript', 'ScenarioInfo')])
+        info_class = 'TScenarioDefinition' if script_path.endswith('.txn') else 'TScenarioLoadInfo'
+        roots = [prop['value'].get('value') for obj in info['objects'] if obj['class'] == info_class
                  for prop in obj['properties'] if prop['property_name'] == 'RootDatapackName']
         if roots != [config['world']['map_name']]:
             raise ValueError('Native scenario does not mount the rebuilt private world')
@@ -359,7 +366,7 @@ def validate_native_candidate(root, config):
             raise ValueError('Native candidate production dictionary is not declared')
     if config.get('production_position_edits'):
         definition = _unpack(definition_path.read_bytes())
-        path = 'NDF/Scenarios/GDScript/' + identity['scenario'] + '.ndfbin'
+        path = script_path
         _, script = decode(definition[path])
         for edit in config['production_position_edits']:
             group = script['objects'][edit['objectId']]
@@ -375,7 +382,7 @@ def validate_native_candidate(root, config):
                 raise ValueError('Native candidate production spawn positions differ from private source')
     if config.get('reinforcement_creations'):
         definition = _unpack(definition_path.read_bytes())
-        path = 'NDF/Scenarios/GDScript/' + identity['scenario'] + '.ndfbin'
+        path = script_path
         _, script = decode(definition[path])
         objects = script['objects']
         for creation in config['reinforcement_creations']:
@@ -406,12 +413,7 @@ def validate_native_candidate(root, config):
 
                 marker = native_marker_identity(identity['scenario'], creation['spawnMarkerId'])
                 marker_tag = objects[creation['spawnMarkerObjectId']]
-                words = {item['property_name']: item['value'].get('value')
-                         for item in marker_tag['properties']}
-                actual_guid = (struct.pack('>4i', *(words['GUID' + str(number)]
-                    for number in range(1, 5))).hex()
-                    if all(type(words.get('GUID' + str(number))) is int
-                           for number in range(1, 5)) else None)
+                actual_guid = maybe_tag_guid(marker_tag)
                 if (marker_tag['class'] != 'TGDTagPosition'
                         or marker['guid'] != creation['spawnMarkerGuid']
                         or script['exports'].get(marker_tag['id'])
@@ -446,7 +448,7 @@ def validate_native_candidate(root, config):
                     raise ValueError('Native candidate reinforcement division name differs from its text')
     if config.get('production_creations'):
         definition = _unpack(definition_path.read_bytes())
-        path = 'NDF/Scenarios/GDScript/' + identity['scenario'] + '.ndfbin'
+        path = script_path
         _, script = decode(definition[path])
         for creation in config['production_creations']:
             group = script['objects'][creation['groupObjectId']]
@@ -474,7 +476,7 @@ def validate_native_candidate(root, config):
                 raise ValueError('Native candidate production group differs from its private source chain')
     if config.get('event_text_edits'):
         definition = _unpack(definition_path.read_bytes())
-        path = 'NDF/Scenarios/GDScript/' + identity['scenario'] + '.ndfbin'
+        path = script_path
         _, script = decode(definition[path])
         for edit in config['event_text_edits']:
             obj = script['objects'][edit['objectId']]
@@ -488,13 +490,17 @@ def validate_native_candidate(root, config):
             if property_name not in allowed.get(obj['class'], set()) or keys != [edit['targetKey']]:
                 raise ValueError('Native candidate event text has no matching script binding')
     if config.get('turn_event_creations'):
-        from .native_turn_events import TURN_EVENT_ADAPTERS, source_dialog_turns
+        from .native_turn_events import TURN_EVENT_ADAPTERS, turn_event_adapter, source_dialog_turns
 
-        adapter = TURN_EVENT_ADAPTERS.get(config['source_scenario'])
+        digest = config.get('source_script_sha256')
+        if digest is None:
+            old_spec = TURN_EVENT_ADAPTERS.get(config['source_scenario'])
+            digest = old_spec['sha256'] if old_spec else None
+        adapter = turn_event_adapter(config['source_scenario'], digest)
         if adapter is None:
             raise ValueError('Native candidate turn event has no pinned source adapter')
         definition = _unpack(definition_path.read_bytes())
-        path = 'NDF/Scenarios/GDScript/' + identity['scenario'] + '.ndfbin'
+        path = script_path
         _, script = decode(definition[path])
         objects = script['objects']
         def field(obj, name):
@@ -605,7 +611,7 @@ def validate_native_candidate(root, config):
                     raise ValueError('Native candidate portrait event second text differs from its dictionary')
     if config.get('ai_target_edits'):
         definition = _unpack(definition_path.read_bytes())
-        path = 'NDF/Scenarios/GDScript/' + identity['scenario'] + '.ndfbin'
+        path = script_path
         _, script = decode(definition[path])
         for edit in config['ai_target_edits']:
             obj = script['objects'][edit['objectId']]
@@ -630,7 +636,7 @@ def validate_native_candidate(root, config):
         if not isinstance(mapping, dict) or set(mapping) != {'nato', 'pact'} or set(mapping.values()) != {0, 1}:
             raise ValueError('Native candidate AI orders lack verified coalition camp mapping')
         definition = _unpack(definition_path.read_bytes())
-        path = 'NDF/Scenarios/GDScript/' + identity['scenario'] + '.ndfbin'
+        path = script_path
         _, script = decode(definition[path])
         source_counts = {item.get('sourceObjectCount', 2050)
                          for item in config['ai_order_creations']}
@@ -650,12 +656,7 @@ def validate_native_candidate(root, config):
             parent = objects[creation['parentObjectId']]
             group = objects[creation['groupObjectId']]
             tag = objects[creation['sourceTagObjectId']]
-            tag_words = {item['property_name']: item['value'].get('value')
-                         for item in tag['properties']}
-            tag_guid = (struct.pack('>4i', *(tag_words['GUID' + str(number)]
-                        for number in range(1, 5))).hex()
-                        if all(type(tag_words.get('GUID' + str(number))) is int
-                               for number in range(1, 5)) else None)
+            tag_guid = maybe_tag_guid(tag)
             spawn = native_spawn_identity(identity['scenario'], creation['deploymentId'])
             added = {item['id']: item for item in config.get('added_placements', [])}
             fields = {item['property_name']: item['value'] for item in order['properties']}

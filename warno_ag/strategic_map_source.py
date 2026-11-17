@@ -15,6 +15,9 @@ REQUIRED_TEXTURES = {
     'WaterFlow.png': 'RGB',
 }
 
+BRICO_GRASS_OLD = '$/GraphicSettings/BricoGrass/Fulda'
+BRICO_GRASS_CURRENT = '$/GraphicSettings/Grass/Fulda_Vegetation'
+
 
 def validate_levelbuild_source(source):
     root = Path(source).resolve()
@@ -98,7 +101,7 @@ def write_blank_levelbuild_source(destination, *, map_name, render_cases_x=2,
         "export GraphicSettings is TPerMapGraphicSettings\n"
         "(\n"
         "    GrassParameters = $/GraphicSettings/Grass/GrassParameters_Fulda\n"
-        "    BricoGrass = $/GraphicSettings/BricoGrass/Fulda\n"
+        f"    BricoGrass = {BRICO_GRASS_CURRENT}\n"
         "    SplattingConfig = $/GraphicSettings/Splatting/Strategic\n"
         "    WaterParameters = $/GraphicSettings/Water/mer\n"
         "    RockParameters = $/GraphicSettings/Rock/RockFulda\n"

@@ -7,7 +7,8 @@ import argparse
 import hashlib
 import json
 import math
-from pathlib import Path
+import os
+from pathlib import Path, PureWindowsPath
 import re
 import sys
 import tempfile
@@ -19,6 +20,7 @@ sys.path.insert(0, str(ROOT))
 from warno_ag.cndf import decode
 from warno_ag.full_campaign import _trad_data
 from warno_ag.game_resources import GameResources
+from warno_ag.generated_ndf import generated_layout, graph_path
 from warno_ag.label_tokens import label_token_key
 
 
@@ -240,8 +242,12 @@ def build_reference(build_output, workspace, game_root):
         return raw
 
     compiled = json.loads(read('build/package/compiled/campaign.compiled.json'))
-    graphs = {name: decode(read('build/package/candidate/Gen/NDF/GFX/' + name + '.ndfbin'))[1]
-              for name in ('Pawn', 'Deck', 'Division')}
+    gen = build_output / 'build/package/candidate/Gen'
+    generated_layout(gen)
+    graphs = {}
+    for name in ('Pawn', 'Deck', 'Division'):
+        path = graph_path(gen, 'GFX/' + name)
+        graphs[name] = decode(read(path.relative_to(build_output).as_posix()))[1]
     version_member = 'GameData/System/CurrentSavingVersion.ndf'
     version_raw = (workspace / version_member).read_bytes()
     versions = re.findall(r'^\s*VersionNum\s*=\s*(\d+)\s*$', version_raw.decode('utf-8-sig'), re.MULTILINE)
@@ -291,7 +297,14 @@ def export_reference(build_output, *, workspace=None, game_root=None, output=Non
     write_json(output, reference)
     result_path = build_output / 'build-result.json'
     result = json.loads(result_path.read_text(encoding='utf-8'))
-    result['pawn_reference'] = dict(path=str(output), reference_id=reference['reference_id'],
+    recorded_output = str(output)
+    recorded_compiled = result.get('compiled')
+    if (os.name != 'nt' and isinstance(recorded_compiled, str)
+            and re.match(r'^[A-Za-z]:[\\/]', recorded_compiled)
+            and output.is_relative_to(build_output)):
+        original_root = PureWindowsPath(recorded_compiled).parents[1]
+        recorded_output = str(original_root.joinpath(*output.relative_to(build_output).parts))
+    result['pawn_reference'] = dict(path=recorded_output, reference_id=reference['reference_id'],
                                     sha256=file_sha256(output))
     write_json(result_path, result)
     return result['pawn_reference']

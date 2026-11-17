@@ -33,6 +33,17 @@ def warno_pids():
     return found
 
 
+def require_warno_stopped():
+    """Refuse to start a second game or headless generator process."""
+    pids = sorted(warno_pids())
+    if pids:
+        numbers = ', '.join(map(str, pids))
+        raise RuntimeError(
+            f'WARNO.exe is already running (PID(s): {numbers}). '
+            'Close those processes before starting a build; check Task Manager Details '
+            'or run Get-Process WARNO in PowerShell.')
+
+
 def crash_snapshot(temp_root=None):
     root = plain_path(temp_root if temp_root is not None else Path(os.environ['LOCALAPPDATA'])/'Temp')
     result = {}

@@ -1,6 +1,7 @@
 """Pinned source chains for a small, safe native turn-dialog creation adapter."""
+import copy
 
-from .native_frozen import SOURCE_ADAPTERS
+from .native_frozen import SOURCE_ADAPTERS, BRUDERKRIEG_210942_SCRIPT_SHA256
 
 
 TURN_EVENT_ADAPTERS = {
@@ -217,9 +218,43 @@ TURN_EVENT_ADAPTERS = {
 }
 
 
+def turn_event_adapter(scenario, digest):
+    if scenario == 'CampagneStrat_Bruderkrieg' and digest == BRUDERKRIEG_210942_SCRIPT_SHA256:
+        old = TURN_EVENT_ADAPTERS[scenario]
+        shift = lambda identifier: identifier + 2 if 283 <= identifier <= 287 else identifier + 3
+        spec = copy.deepcopy(old)
+        spec['sha256'] = digest
+        spec['turn_variable'] = shift(old['turn_variable'])
+        spec['max_turn_object'] = shift(344)
+        for side in spec['sides'].values():
+            for key in ('parent', 'template', 'compare', 'text', 'camp', 'variable', 'player'):
+                side[key] = shift(side[key])
+            side['subtree'] = [shift(identifier) for identifier in side['subtree']]
+            side['source_actions'] = [shift(identifier) for identifier in side['source_actions']]
+        return spec
+    spec = TURN_EVENT_ADAPTERS.get(scenario)
+    return spec if spec is not None and spec['sha256'] == digest else None
+
+
 def property_wire(obj, name):
     matches = [prop['value'] for prop in obj['properties'] if prop['property_name'] == name]
     return matches[0] if len(matches) == 1 else None
+
+
+def maximum_turn(adapter, graph, rule_bindings, state_rules):
+    if 'max_turn_object' in adapter:
+        obj = graph['objects'][adapter['max_turn_object']]
+        value = property_wire(obj, 'Value')
+        if (obj['class'] != 'TGDVariableInteger' or value is None
+                or value['type'] != 'int32' or type(value.get('value')) is not int):
+            raise ValueError('Native turn event maximum-turn source changed')
+        return value['value']
+    rule_ids = [row['id'] for row in rule_bindings
+                if row['name'] == adapter.get('max_rule', 'TourMax')]
+    values = [row['value'] for row in state_rules if row['id'] in rule_ids]
+    if len(rule_ids) != 1 or len(values) != 1 or type(values[0]) is not int:
+        raise ValueError('Native turn event requires a unique maximum-turn rule')
+    return values[0]
 
 
 def source_dialog_turns(graph, turn_variable, camp_object, rule_values=None):

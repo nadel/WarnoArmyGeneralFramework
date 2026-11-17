@@ -42,15 +42,25 @@ def read_tree(root):
         raise ValueError('Expected a complete directory')
     files, directories = {}, set()
     for current, dirnames, filenames in os.walk(root, followlinks=False):
-        for name in dirnames + filenames:
-            path = plain_path(Path(current)/name)
-            relative = relative_name(path.relative_to(root).as_posix())
-            if path.is_dir():
-                directories.add(relative)
-            elif path.is_file():
-                files[relative] = path.read_bytes()
-            else:
+        current = Path(current)
+        status = current.lstat()
+        if (not stat.S_ISDIR(status.st_mode) or stat.S_ISLNK(status.st_mode)
+                or getattr(status, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+            raise ValueError(f'Redirected filesystem path: {current}')
+        for name in dirnames:
+            path = current / name
+            status = path.lstat()
+            if (not stat.S_ISDIR(status.st_mode) or stat.S_ISLNK(status.st_mode)
+                    or getattr(status, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+                raise ValueError(f'Redirected filesystem path: {path}')
+            directories.add(relative_name(path.relative_to(root).as_posix()))
+        for name in filenames:
+            path = current / name
+            status = path.lstat()
+            if (not stat.S_ISREG(status.st_mode) or stat.S_ISLNK(status.st_mode)
+                    or getattr(status, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
                 raise ValueError('Non-regular file in trial directory')
+            files[relative_name(path.relative_to(root).as_posix())] = path.read_bytes()
     expected_dirs = {p.as_posix() for name in files for p in Path(name).parents if p != Path('.')}
     if directories != expected_dirs:
         raise ValueError('Unexpected empty directory in trial tree')

@@ -1,6 +1,7 @@
 """Pinned startup AI-order shapes shared by compiler and candidate verifier."""
+import copy
 
-from .native_frozen import SOURCE_ADAPTERS
+from .native_frozen import SOURCE_ADAPTERS, BRUDERKRIEG_210942_SCRIPT_SHA256
 
 
 AI_CREATION_ADAPTERS = {
@@ -62,6 +63,19 @@ AI_CREATION_ADAPTERS = {
         'source_actions': list(range(220, 225)),
     },
 }
+
+
+def ai_creation_adapter(scenario, digest):
+    if scenario == 'CampagneStrat_Bruderkrieg' and digest == BRUDERKRIEG_210942_SCRIPT_SHA256:
+        old = AI_CREATION_ADAPTERS[scenario]
+        shift = lambda identifier: identifier + 2 if 283 <= identifier <= 287 else identifier + 3
+        spec = copy.deepcopy(old)
+        spec.update(sha256=digest, parent=shift(old['parent']),
+                    parent_export=None, defend=shift(old['defend']),
+                    source_actions=[shift(identifier) for identifier in old['source_actions']])
+        return spec
+    spec = AI_CREATION_ADAPTERS.get(scenario)
+    return spec if spec is not None and spec['sha256'] == digest else None
 
 
 def source_order_tag_ids(graph):

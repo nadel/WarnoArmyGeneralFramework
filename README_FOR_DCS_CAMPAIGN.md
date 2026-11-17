@@ -44,3 +44,10 @@
 
 # Future campaign tooling TODO
 - Expand the framework to support more than one airfield per side. The current campaign adapter enforces one airfield per side; this requires framework support as well as editor changes.
+
+
+# Tropic Storm update
+- new build command: ./.venv/Scripts/python.exe -B scripts/campaign.py build ./campaigns/abkhazia_test --game 'D:/SteamLibrary/steamapps/common/WARNO' --output artifacts/tropic-storm7
+$result = Get-Content artifacts/tropic-storm7/build-result.json -Raw | ConvertFrom-Json
+.\.venv\Scripts\python.exe -B -m warno_ag full-install $result.package.bundle $result.package.config
+.\.venv\Scripts\python.exe -B -m warno_ag full-status $result.package.config

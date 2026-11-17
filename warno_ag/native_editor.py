@@ -5,7 +5,6 @@ import json
 from pathlib import Path
 import re
 import math
-import struct
 
 from PIL import Image
 
@@ -15,6 +14,7 @@ from .storage import sha256
 from .cndf import decode
 from .native_script_fields import validate_script_field
 from .native_frozen import INITIAL_READINESS_SOURCES
+from .native_source_layout import captured_script_path, maybe_tag_guid
 
 
 COUNTRY_SIDE = {**{country: 'nato' for country in ('US', 'RFA', 'UK', 'BEL', 'NL', 'CAN', 'ESP', 'FR')},
@@ -363,6 +363,7 @@ def compile_native_source(source, profile_path=None, destination=None):
     snapshot = manifest_path.parent
     manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
     resources = {(row['scope'], row['path']): row for row in manifest['resources']}
+    script_path = captured_script_path(manifest, snapshot, native['originalScenario'])
     def resource(scope, path):
         return _confined(snapshot, resources[scope, path]['file'])
     camp_by_side = None
@@ -398,7 +399,6 @@ def compile_native_source(source, profile_path=None, destination=None):
     if not isinstance(requested_script_edits, list):
         raise ValueError('Native script edits must be a list')
     if requested_script_edits:
-        script_path = f"NDF/Scenarios/GDScript/{native['originalScenario']}.ndfbin"
         _, script_graph = decode(resource('scenario_definition', script_path).read_bytes())
         visited = set()
         for row in requested_script_edits:
@@ -426,7 +426,6 @@ def compile_native_source(source, profile_path=None, destination=None):
         raise ValueError('Native production group edits must be a list')
     if requested_production_edits:
         if script_graph is None:
-            script_path = f"NDF/Scenarios/GDScript/{native['originalScenario']}.ndfbin"
             _, script_graph = decode(resource('scenario_definition', script_path).read_bytes())
         source_bindings = {row['export']: row['id'] for row in native['entityBindings']
                            if row['kind'] == 'battalion' and row.get('export')}
@@ -474,7 +473,6 @@ def compile_native_source(source, profile_path=None, destination=None):
         from .native_production_positions import production_position_pool
 
         if script_graph is None:
-            script_path = f"NDF/Scenarios/GDScript/{native['originalScenario']}.ndfbin"
             _, script_graph = decode(resource('scenario_definition', script_path).read_bytes())
         group_sides, position_pool = production_position_pool(script_graph)
         projection_path = _confined(snapshot, manifest['projection_file'])
@@ -489,12 +487,9 @@ def compile_native_source(source, profile_path=None, destination=None):
         bounds = state['world']['playableSubfield']['bounds']
         def verified_target(index):
             obj = script_graph['objects'][index]
-            words = {prop['property_name']: prop['value'].get('value')
-                     for prop in obj['properties']}
-            if any(type(words.get('GUID' + str(number))) is not int for number in range(1, 5)):
+            guid = maybe_tag_guid(obj)
+            if guid is None:
                 return False
-            guid = struct.pack('>4i', *(words['GUID' + str(number)]
-                                      for number in range(1, 5))).hex()
             matching = points.get(guid, [])
             return (len(matching) == 1 and script_graph['exports'].get(index)
                     and bounds['minX'] <= matching[0]['position'][0] <= bounds['maxX']
@@ -631,7 +626,6 @@ def compile_native_source(source, profile_path=None, destination=None):
         raise ValueError('Native production creations must be a list')
     if requested_production_creations:
         if script_graph is None:
-            script_path = f"NDF/Scenarios/GDScript/{native['originalScenario']}.ndfbin"
             _, script_graph = decode(resource('scenario_definition', script_path).read_bytes())
         source_bindings = {row['id']: row['export'] for row in native['entityBindings']
                            if row['kind'] == 'battalion' and row.get('export')}
@@ -723,7 +717,6 @@ def compile_native_source(source, profile_path=None, destination=None):
         raise ValueError('Native event text edits must be a list')
     if requested_event_text_edits:
         if script_graph is None:
-            script_path = f"NDF/Scenarios/GDScript/{native['originalScenario']}.ndfbin"
             _, script_graph = decode(resource('scenario_definition', script_path).read_bytes())
         from .game_resources import GameResources
         from .native_campaign_source import NativeCampaignReader
@@ -781,15 +774,12 @@ def compile_native_source(source, profile_path=None, destination=None):
     if not isinstance(requested_turn_events, list):
         raise ValueError('Native turn events must be a list')
     if requested_turn_events:
-        from .native_turn_events import TURN_EVENT_ADAPTERS, source_dialog_turns, property_wire
+        from .native_turn_events import turn_event_adapter, source_dialog_turns, maximum_turn
 
-        adapter = TURN_EVENT_ADAPTERS.get(native['originalScenario'])
+        raw = resource('scenario_definition', script_path).read_bytes()
+        adapter = turn_event_adapter(native['originalScenario'], sha256(raw))
         if adapter is None:
             raise ValueError('Native turn event creation has no pinned source script adapter')
-        script_path = 'NDF/Scenarios/GDScript/' + native['originalScenario'] + '.ndfbin'
-        raw = resource('scenario_definition', script_path).read_bytes()
-        if sha256(raw) != adapter['sha256']:
-            raise ValueError('Native turn event source script revision changed')
         if script_graph is None:
             _, script_graph = decode(raw)
         objects = script_graph['objects']
@@ -822,12 +812,7 @@ def compile_native_source(source, profile_path=None, destination=None):
                 raise ValueError('Native turn event source action chain changed')
         known_keys = {prop['value']['value_hex'] for obj in objects for prop in obj['properties']
                       if prop['value']['type'] == 'loc_hash'}
-        max_turn_ids = [row['id'] for row in native['rules']
-                        if row['name'] == adapter.get('max_rule', 'TourMax')]
-        max_turns = [row['value'] for row in state['rules'] if row['id'] in max_turn_ids]
-        if len(max_turn_ids) != 1 or len(max_turns) != 1 or type(max_turns[0]) is not int:
-            raise ValueError('Native turn event requires a unique maximum-turn rule')
-        max_turn = max_turns[0]
+        max_turn = maximum_turn(adapter, script_graph, native['rules'], state['rules'])
         rule_values = {row['objectId']: next(item['value'] for item in state['rules']
                        if item['id'] == row['id']) for row in native['rules']
                        if any(item['id'] == row['id'] for item in state['rules'])}
@@ -903,7 +888,6 @@ def compile_native_source(source, profile_path=None, destination=None):
         raise ValueError('Native AI target edits must be a list')
     if requested_ai_target_edits:
         if script_graph is None:
-            script_path = f"NDF/Scenarios/GDScript/{native['originalScenario']}.ndfbin"
             _, script_graph = decode(resource('scenario_definition', script_path).read_bytes())
         projection_path = _confined(snapshot, manifest['projection_file'])
         if sha256(projection_path.read_bytes()) != manifest['projection_sha256']:
@@ -919,10 +903,9 @@ def compile_native_source(source, profile_path=None, destination=None):
         for obj in script_graph['objects']:
             if obj['class'] != 'TGDTagPosition':
                 continue
-            values = {prop['property_name']: prop['value'].get('value') for prop in obj['properties']}
-            if any(type(values.get('GUID' + str(i))) is not int for i in range(1, 5)):
+            guid = maybe_tag_guid(obj)
+            if guid is None:
                 continue
-            guid = struct.pack('>4i', *(values['GUID' + str(i)] for i in range(1, 5))).hex()
             matches = points.get(guid, [])
             if (len(matches) == 1 and script_graph['exports'].get(obj['id'])
                     and bounds['minX'] <= matches[0]['position'][0] <= bounds['maxX']
@@ -969,16 +952,13 @@ def compile_native_source(source, profile_path=None, destination=None):
     if not isinstance(requested_ai_order_creations, list):
         raise ValueError('Native AI order creations must be a list')
     if requested_ai_order_creations:
-        from .native_ai_creation import AI_CREATION_ADAPTERS, source_order_tag_ids
+        from .native_ai_creation import ai_creation_adapter, source_order_tag_ids
         from .native_frozen import native_spawn_identity
 
-        adapter = AI_CREATION_ADAPTERS.get(native['originalScenario'])
+        script_raw = resource('scenario_definition', script_path).read_bytes()
+        adapter = ai_creation_adapter(native['originalScenario'], sha256(script_raw))
         if adapter is None:
             raise ValueError('Native AI order creation has no pinned source script adapter')
-        script_path = 'NDF/Scenarios/GDScript/' + native['originalScenario'] + '.ndfbin'
-        script_raw = resource('scenario_definition', script_path).read_bytes()
-        if sha256(script_raw) != adapter['sha256']:
-            raise ValueError('Native AI order source script revision changed')
         if script_graph is None:
             _, script_graph = decode(script_raw)
         parent = script_graph['objects'][adapter['parent']]
@@ -1035,10 +1015,9 @@ def compile_native_source(source, profile_path=None, destination=None):
         for obj in script_graph['objects']:
             if obj['class'] != 'TGDTagPosition':
                 continue
-            values = {prop['property_name']: prop['value'].get('value') for prop in obj['properties']}
-            if any(type(values.get('GUID' + str(i))) is not int for i in range(1, 5)):
+            guid = maybe_tag_guid(obj)
+            if guid is None:
                 continue
-            guid = struct.pack('>4i', *(values['GUID' + str(i)] for i in range(1, 5))).hex()
             matches = map_points.get(guid, [])
             if (len(matches) == 1 and script_graph['exports'].get(obj['id'])
                     and bounds['minX'] <= matches[0]['position'][0] <= bounds['maxX']
@@ -1086,11 +1065,7 @@ def compile_native_source(source, profile_path=None, destination=None):
                 if (len(source_placement) != 1 or source_placement[0]['ranking'] != 'Camp_' + str(camp)
                         or len(tag_ids) != 1 or script_graph['objects'][tag_ids[0]]['class'] != 'TGDTagUnitGroup'):
                     raise ValueError('Native AI order stock pawn tag or coalition binding is ambiguous')
-                guid_values = {prop['property_name']: prop['value'].get('value')
-                               for prop in script_graph['objects'][tag_ids[0]]['properties']}
-                if (any(type(guid_values.get('GUID' + str(i))) is not int for i in range(1, 5))
-                        or struct.pack('>4i', *(guid_values['GUID' + str(i)] for i in range(1, 5))).hex()
-                            != source_placement[0]['guid']):
+                if maybe_tag_guid(script_graph['objects'][tag_ids[0]]) != source_placement[0]['guid']:
                     raise ValueError('Native AI order pawn tag GUID differs from source map')
                 tag_id = tag_ids[0]
                 if tag_id in source_order_tags:
@@ -1125,6 +1100,8 @@ def compile_native_source(source, profile_path=None, destination=None):
                      and change['path'][:2] != ['world', 'mapFeatures']]
     result = {'format': 'agf-native-editor-compiled/v1', 'source_root': str(source), 'identity': identity,
               'original_scenario': native['originalScenario'], 'snapshot': str(snapshot),
+              'source_script_path': script_path,
+              'source_script_sha256': resources['scenario_definition', script_path]['sha256'],
               'source_manifest_sha256': sha256(manifest_path.read_bytes()),
               'entity_bindings': native['entityBindings'],
               'state': copy.deepcopy(state), 'baseline': copy.deepcopy(baseline),

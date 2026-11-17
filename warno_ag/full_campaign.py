@@ -131,7 +131,8 @@ def _trad(path):
 
 
 def _gamedata_contract(root, config):
-    pawn = root/'Gen/NDF/GFX/Pawn.ndfbin'
+    from .generated_ndf import graph_path
+    pawn = graph_path(root / 'Gen', 'GFX/Pawn')
     _, graph = decode(pawn.read_bytes())
     exports = set(graph['exports'].values())
     classes = {row['class_name'] for row in config['campaign']['spawn_keep']}

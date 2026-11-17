@@ -9,7 +9,7 @@ LANGUAGES = ('DEV', 'FR', 'GER', 'POL', 'RU', 'SC', 'SPA', 'US')
 REGISTRY = Path('Gen/NDF/Localisation/WarnoAGFRedLineBuild.ndfbin')
 
 
-def validate_registry_localisation(root):
+def validate_registry_localisation(root, scenario):
     root = Path(root).resolve()
     _, graph = decode(authored_registry_path(root).read_bytes())
     declared = set((root / 'Gen/DeclaredFiles.txt').read_text(encoding='utf-8').splitlines())
@@ -22,6 +22,12 @@ def validate_registry_localisation(root):
         if (isinstance(filename, str) and filename.startswith('GameData:/Localisation/CampagneStrat_')
                 and filename.endswith('.csv')):
             sources.append(filename)
+    expected_sources = [
+        f'GameData:/Localisation/{scenario}/{name}.csv'
+        for name in ('TROPHIES', 'Scripting/Dialog', 'Scripting/Localization')
+    ]
+    if len(sources) != len(expected_sources) or set(sources) != set(expected_sources):
+        raise ValueError('Campaign registry sources do not match the scenario identity')
     required = []
     for source in sources:
         stem = source.removeprefix('GameData:/').removesuffix('.csv')
@@ -31,6 +37,6 @@ def validate_registry_localisation(root):
             if not path.is_file() or (language != 'DEV' and uri not in declared):
                 raise ValueError('Missing or undeclared registry dictionary: ' + uri)
             required.append(uri)
-    if len(sources) != 3 or len(required) != 24:
+    if len(required) != 24:
         raise ValueError('Unexpected campaign registry dictionary inventory')
     return {'sources': sources, 'required_dictionaries': len(required)}

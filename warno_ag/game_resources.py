@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 
 from .archives import read_directory, read_entry, revision_key
+from .scenario_layout import SCENARIO, bruderkrieg_definition_layout
 
 
 def resource_path(value):
@@ -134,8 +135,11 @@ class GameResources:
         if key not in self._sets:
             paths = [path for path in self._files.get((identifier + '_' + kind + '.dat').casefold(), [])
                      if path.parent.name == 'Scenarios']
-            self._sets[key] = (ResourceSet.latest(paths, self.data_root) if kind == 'Definition'
-                               else ResourceSet.layers(paths, self.data_root))
+            selected = (ResourceSet.latest(paths, self.data_root) if kind == 'Definition'
+                        else ResourceSet.layers(paths, self.data_root))
+            if kind == 'Definition' and identifier == SCENARIO:
+                bruderkrieg_definition_layout(selected, self.data_root)
+            self._sets[key] = selected
         return self._sets[key]
 
     def map(self, identifier, kind):

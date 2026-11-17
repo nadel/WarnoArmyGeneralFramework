@@ -3,6 +3,25 @@ import configparser
 import re
 
 
+MODGEN_LAYOUTS = {'201602': '.ndfbin', '210942': '.txn', '211352': '.txn'}
+GAMEPLAY_CLUSTERS = {'GFX/Deck', 'GFX/Depiction', 'GFX/Division',
+                     'GFX/Pawn', 'UI/BattleOrder', 'UI/Components'}
+
+
+def validate_modgen_layout(raw, graph_suffix):
+    """Pair an official config revision with its complete generated graph layout."""
+    parser = _parse(raw)
+    revision = parser['Properties'].get('ModGenVersion')
+    if MODGEN_LAYOUTS.get(revision) != graph_suffix:
+        raise ValueError('ModGen revision does not match generated NDF layout')
+    if set(parser['Config']) != GAMEPLAY_CLUSTERS:
+        raise ValueError('Official ModGen gameplay cluster inventory changed')
+    if any(not re.fullmatch(r'[0-9a-f]{32}', value)
+           for value in parser['Config'].values()):
+        raise ValueError('Invalid ModGen compatibility fingerprint')
+    return revision
+
+
 def _parse(raw):
     parser = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=(';',), strict=True)
     parser.optionxform = str
@@ -34,7 +53,7 @@ def validate_scenario_config(raw, display_name, *, local_mod_id=None, build_vers
         _validate_local_mod_id(local_mod_id)
         if props.get('ID') != str(local_mod_id):
             raise ValueError('Scenario local mod identity mismatch')
-    if props.get('ModGenVersion') != '201602':
+    if props.get('ModGenVersion') not in MODGEN_LAYOUTS:
         raise ValueError('Unexpected ModGen revision')
     if props.get('DeckFormatVersion') != '1':
         raise ValueError('Gameplay deck format is missing')
@@ -51,7 +70,7 @@ def validate_scenario_config(raw, display_name, *, local_mod_id=None, build_vers
 def scenario_config(source, display_name, *, local_mod_id=None, build_version=None):
     """Set local identity without changing the generator's compatibility data."""
     parser = _parse(source)
-    if parser['Properties'].get('ModGenVersion') != '201602':
+    if parser['Properties'].get('ModGenVersion') not in MODGEN_LAYOUTS:
         raise ValueError('Unexpected source ModGen revision')
     cosmetic_values = [parser[section]['CosmeticOnly'] for section in parser.sections()
                        if 'CosmeticOnly' in parser[section]]

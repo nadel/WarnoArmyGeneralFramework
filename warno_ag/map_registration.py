@@ -70,7 +70,7 @@ def campaign_map_items(compiled):
 
 
 def dynamic_script_registration_contract(graph, compiled):
-    from .current_campaign import _int32_words
+    from .bruderkrieg_script_layout import tag_guid
     paths = {path: index for index, path in graph['exports'].items()}
     guids = set()
     for row in campaign_map_items(compiled):
@@ -89,12 +89,47 @@ def dynamic_script_registration_contract(graph, compiled):
             raise ValueError('Missing dynamic registration: ' + path)
         obj = graph['objects'][paths[path]]
         expected_class = 'TGDTagUnitGroup' if row['kind'] == 'spawn' else 'TGDTagDetecteur' if row['kind']=='detector' else 'TGDTagPosition'
-        fields = {prop['property_name']: prop['value'].get('value') for prop in obj['properties']}
-        words = tuple(fields.get('GUID' + str(index)) for index in range(1, 5))
         if (obj['class'] != expected_class or not obj['is_top_object']
-                or words != tuple(_int32_words(row['guid'])) or words in guids):
+                or tag_guid(obj) != row['guid'] or row['guid'] in guids):
             raise ValueError('Invalid dynamic registration: ' + path)
-        guids.add(words)
+        guids.add(row['guid'])
+
+
+def validate_script_map_positions(script, level_design):
+    """Resolve packaged geographic tags against the runtime item database."""
+    from .bruderkrieg_script_layout import tag_guid
+    _, graph = decode(level_design)
+    database, = (obj for obj in graph['objects']
+                 if obj['class'] == 'TGameDesignDatabase' and obj['is_top_object'])
+    points, = (prop['value']['items'] for prop in database['properties']
+               if prop['property_name'] == 'GameDesignItemList')
+    registered = {}
+    for point in points:
+        fields = {prop['property_name']: prop['value']
+                  for prop in graph['objects'][point['object_id']]['properties']}
+        position = fields['Position']
+        if position['type'] != 'float2' or not all(map(math.isfinite, position['value'])):
+            raise ValueError('Invalid runtime map item position')
+        addon = graph['objects'][fields['AddOn']['object_id']]
+        guid, = (prop['value']['value_hex'] for prop in addon['properties']
+                 if prop['property_name'] == 'GUID')
+        if guid in registered:
+            raise ValueError('Duplicate runtime map item GUID: ' + guid)
+        registered[guid] = addon['class']
+
+    allowed = {
+        'TGDTagPosition': {KINDS[kind][0] for kind in ('position', 'battleground')},
+        'TGDTagUnitGroup': {KINDS['spawn'][0]},
+        'TGDTagDetecteur': {KINDS['detector'][0]},
+    }
+    for obj in script['objects']:
+        classes = allowed.get(obj['class'])
+        if classes is None:
+            continue
+        guid = tag_guid(obj)
+        if registered.get(guid) not in classes:
+            name = script['exports'].get(obj['id'], obj['class'])
+            raise ValueError(f'Script map tag has no matching runtime position: {name} ({guid})')
 
 
 def append_map_items(raw, rows, *, camp_by_side=None):

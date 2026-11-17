@@ -1,5 +1,6 @@
 """Build an authored public campaign with a fresh official ModGen workspace."""
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -67,6 +68,9 @@ def package_public_editor_campaign(source, profile, game_root, destination, *,
     for relative in ('Mods/ModData/base.zip', 'WARNO.exe', 'Tools/AssetCooker.exe'):
         if not (game / relative).is_file():
             raise FileNotFoundError('Official WARNO compiler input is missing: ' + str(game / relative))
+    if os.name == 'nt':
+        from .runtime import require_warno_stopped
+        require_warno_stopped()
     compiled, _ = compile_campaign(source, profile)
     validate_authored_battleground_policy(compiled)
     name = 'WarnoAGFEditorBuild' + uuid.uuid4().hex[:12].upper()
@@ -95,7 +99,7 @@ def package_public_editor_campaign(source, profile, game_root, destination, *,
                 _stage_event_images(workspace, event_images)
             _progress(35 if map_runtime else 24, 'Running official ModGen generation')
             report['steps']['generation'] = _observed_phase(workspace, destination, 'generation',
-                [game / 'WARNO.exe', '-headless', '-c', '-', '-generatemod', name,
+                [game / 'WARNO.exe', '-headless', '-generatemod', name,
                  '-rootdata', '.', 'CommonData:Clusters/Bootstrap/ClusterBootstrapGeneration.ndf'])
             _progress(60 if map_runtime else 55, 'Cooking official game assets')
             report['steps']['cooking'] = _observed_phase(workspace, destination, 'cooking',

@@ -7,15 +7,20 @@ from pathlib import Path
 import shutil
 import struct
 
-from .archives import read_directory, repack, clone_v3, pack_v3
+from .archives import read_directory, repack, repack_v3, clone_v3, pack_v3
 from .cndf import decode, rebuild_objects, append_graph_objects, rebuild_sections, encode_strings
 from .identity import patch_identity
 from .items import patch_items, spawn_inventory
 from .storage import sha256
 from .transforms import patch_native
-from .modconfig import scenario_config, validate_scenario_config
+from .bruderkrieg_script_layout import script_object_id, script_revision, tag_guid
+from .game_resources import ResourceSet
+from .scenario_layout import (ScenarioLayout, SUPPORTED_DEFINITIONS, bruderkrieg_layout,
+                              require_direct_transaction_load)
+from .modconfig import scenario_config, validate_scenario_config, validate_modgen_layout
 from .modgen import CUSTOM_BATTALIONS, load_battalion_config
 from .modgen_registry import authored_build_name, authored_registry_path
+from .generated_ndf import graph_path, generated_layout
 from .full_campaign import (SCENARIO, DISPLAY_NAME, _final_modgen_config,
                             _publish_generated_localisation, _trad, TITLE_HASH,
                             SUBTITLE_HASH, BRIEF_HASH, OBJECTIVES_HASH,
@@ -28,20 +33,20 @@ DETAILS_SHA = '8deb7b08fcc9a58b35b2bff0f7ba52afaec1ee6dc64da13dee67837a4b218944'
 GUID = '0a1f0e3c2ac272ea19b1fff29408e223'
 SCENARIO_LOCALISATION = f'ScenariosData:/Localisation/{SCENARIO}'
 DETAILS_LAYERS = (
-    ('189668/193438/Scenarios/CampagneStrat_Bruderkrieg_Details.dat',
-     'b347b9a1ab234ed93f99eb4e6e816315a0ab6ec7900f2fe8ca30f84ae1831cb8'),
+    ('193438/Scenarios/CampagneStrat_Bruderkrieg_Details.dat',
+     '90fde3497387987389145b2959793ed169613799d6572c23d6535bfc7d47aedf'),
     ('193438/197351/Scenarios/CampagneStrat_Bruderkrieg_Details.dat',
      'a01e404c1ec7b8f64f912bf23895685317576ea907f3917cf5bc131a475d3ef2'),
     ('197351/201602/Scenarios/CampagneStrat_Bruderkrieg_Details.dat', DETAILS_SHA),
 )
 DETAILS_RESOURCES = {
-    'CamPaths_LevelDesign.ndfbin', 'Items.sav', 'out/CommandZone.ndfbin',
+    'AIZones.sav', 'CamPaths_LevelDesign.ndfbin', 'Items.sav', 'out/CommandZone.ndfbin',
     'out/DeploymentZone.ndfbin', 'out/IAStratZone.ndfbin',
     'out/LevelDesign.ndfbin', 'out/MapStrategies.ndfbin',
     'out/PlayableZone.ndfbin'}
 from .game_paths import game_root
 GAME_DATA = game_root() / 'Data/PC'
-VANILLA_MAPS = {
+LEGACY_VANILLA_MAPS = {
     'DEV': ('183326/184174/ZZ_1.dat', 'dc14726c943184dd4594190d69a3d0a52d15ebaa769d6a4b55de90f0948e04fa'),
     'FR':  ('183326/184174/ZZ_1.dat', '3a8bba6aaeb8b86126a9829b4660dfc6cbb10e1aa058ef8201fd312858ae3e26'),
     'GER': ('184174/188908/ZZ_1.dat', '44c9bb63f63c42c08470a3fab31e9d86242013d22f26c7355e3caa8dbf80f432'),
@@ -51,6 +56,19 @@ VANILLA_MAPS = {
     'SPA': ('183326/184174/ZZ_1.dat', 'fce8f6aa2629d5da02a080b317dc0e23f2d765eec744ef2d355573e1bdfc9ade'),
     'US':  ('183326/184174/ZZ_1.dat', 'd38a9e2cbc38bf69d892eb79ee144594ad0ef7b312154e4b008ce9d21fed4c7c'),
 }
+CURRENT_MAPS_ARCHIVE = '201602/210942/ZZ_1.dat'
+CURRENT_MAPS_PREFIX = 'Localisation/Localisation/Core/MAPS-'
+CURRENT_VANILLA_MAPS = {
+    'DEV': 'dcd7fc100b1802f1cd04b9216a41bd2e39d3ec8a43a00ca13a8636e96bfa21ea',
+    'FR':  'd56879ba2775761fba39db0d66b8bba34d1658e2a4226f0cc21e32036ec35b74',
+    'GER': '29a45f3fa9b2dcc6528cf0a8b7f5c3e26826426c54fa6658a3c8f6a92878442c',
+    'POL': 'a76696af176f37d25a5eef2446c697cd9b3ea67a28d3dd70df4a0b6078bc7636',
+    'RU':  'c001e258b83fd5a39d06b1fcd0151163592981615030f286b0a2bb6f79b24b79',
+    'SC':  '5d37c7225b6c748a7c1e78da0013aed12ebb059498a4bd96cf5c71c7b3bcf585',
+    'SPA': '7f69ab24ffa1463c1c2e440e5e638850e834d71b693cf540e78d6ca38a32b98c',
+    'US':  '0e03cf8107164ab7a125805b97f82e6cedd734bd55761abf59586a44c96874e0',
+}
+VANILLA_MAPS = CURRENT_VANILLA_MAPS
 GLYPH_HASH = bytes.fromhex('0000000000000080')
 # These are the hashes the legacy, in-game-working prototype had to publish in
 # Core/MAPS before the ScenarioLoader could mount its scenario dictionaries.
@@ -110,11 +128,10 @@ def _property(obj, name):
 def _custom_battalion_contract(root):
     """Validate the compiled Pawn -> private Deck -> changed pack chain."""
     root = Path(root).resolve()
-    pawn_path = root/'Gen/NDF/GFX/Pawn.ndfbin'
-    deck_path = root/'Gen/NDF/GFX/Deck.ndfbin'
-    division_path = root/'Gen/NDF/GFX/Division.ndfbin'
-    if not pawn_path.is_file() or not deck_path.is_file() or not division_path.is_file():
-        raise ValueError('Compiled custom Pawn, Deck, or Division registry is missing')
+    gen = root / 'Gen'
+    pawn_path = graph_path(gen, 'GFX/Pawn')
+    deck_path = graph_path(gen, 'GFX/Deck')
+    division_path = graph_path(gen, 'GFX/Division')
     _, pawns = decode(pawn_path.read_bytes(), str(pawn_path))
     _, decks = decode(deck_path.read_bytes(), str(deck_path))
     _, divisions = decode(division_path.read_bytes(), str(division_path))
@@ -124,10 +141,8 @@ def _custom_battalion_contract(root):
         if not path.is_file(): raise ValueError(f'Compiled authored localisation is missing: {category}')
         dictionaries[category]=_trad_data(path.read_bytes())
 
-    order_path=root/'Gen/NDF/UI/BattleOrder.ndfbin'
-    components_path=root/'Gen/NDF/UI/Components.ndfbin'
-    if not order_path.is_file() or not components_path.is_file():
-        raise ValueError('Compiled battle-order registries are missing')
+    order_path=graph_path(gen, 'UI/BattleOrder')
+    components_path=graph_path(gen, 'UI/Components')
     _, order_graph=decode(order_path.read_bytes(),str(order_path))
     _, components_graph=decode(components_path.read_bytes(),str(components_path))
 
@@ -293,6 +308,228 @@ def _patch_reinforcements(raw):
     return result
 
 
+def _patch_210942_script_rules(raw):
+    """Apply pinned campaign scalar and production edits to the new graph."""
+    if sha256(raw) != '6866a8ebbc03f6e7f1c21a93f51e16a107ad395a4d338bf6767fbe5f7fa7a05c':
+        raise ValueError('210942 GDScript source fingerprint mismatch')
+    doc, graph = decode(raw)
+    if script_revision(graph) != '210942':
+        raise ValueError('Expected 210942 GDScript layout')
+    edited = copy.deepcopy(graph)
+    for old_id, expected, value in ((344, 12, 8), (406, 50, 75), (410, 60, 75)):
+        object_id = script_object_id(edited, old_id, 'TGDVariableInteger')
+        prop = _property(edited['objects'][object_id], 'Value')
+        if prop.get('type') != 'int32' or prop['value'] != expected:
+            raise ValueError(f'210942 campaign scalar precondition changed: {old_id}')
+        prop['value'] = value
+    production, = (obj for obj in edited['objects']
+                   if obj['class'] == 'TGDDescriptorStrategicAddPossibleProduction')
+    unlock = _property(production, 'UnlockAtTurnVariable')
+    if unlock.get('type') != 'obj_ref':
+        raise ValueError('210942 production unlock reference changed')
+    variable = edited['objects'][unlock['object_id']]
+    if variable['class'] != 'TGDVariableInteger' or _property(variable, 'Value')['value'] != 9:
+        raise ValueError('210942 production unlock value changed')
+    _property(variable, 'Value')['value'] = 2
+    result = rebuild_objects(doc, edited)
+    _, checked = decode(result)
+    for old_id, value in ((344, 8), (406, 75), (410, 75)):
+        object_id = script_object_id(checked, old_id, 'TGDVariableInteger')
+        if _property(checked['objects'][object_id], 'Value')['value'] != value:
+            raise ValueError(f'210942 campaign scalar round trip failed: {old_id}')
+    return _patch_reinforcements(result)
+
+
+def edit_210942_definition(source):
+    """Edit the verified 210942 Definition in place, before campaign cloning."""
+    source = Path(source).resolve()
+    raw = source.read_bytes()
+    resources = ResourceSet.archive(source)
+    layout = bruderkrieg_layout(resources, source.parents[2])
+    if layout.revision != '210942':
+        raise ValueError('Expected verified 210942 Bruderkrieg Definition')
+    path = layout.resource_path('GDScript')
+    script = _patch_210942_script_rules(resources.read(path))
+    script, casualty_report = _start_casualty_actions(script)
+    script, event_report = _choice_events(script)
+    edited = repack_v3(raw, {path: script})
+    header, entries, payloads = _payloads(edited)
+    if (header.version != 3 or len(entries) != 15 or
+            {entry.path for entry in entries} != set(resources.paths) or
+            payloads[path] != script):
+        raise ValueError('210942 Definition edit changed the source resource set')
+    return edited, {'revision': layout.revision, 'source_sha256': sha256(raw),
+                    'script_sha256': sha256(script),
+                    **casualty_report, **event_report}
+
+
+def _load_compiled_scenario_transaction(raw, base_name):
+    """Load a bundled transaction without regenerating it from absent NDF source."""
+    document, graph = decode(raw)
+    transactions = [obj for obj in graph['objects'] if obj['class'] == 'TNDFTransaction'
+                    and any(prop['property_name'] == 'BaseName' and
+                            prop['value'].get('value') == base_name for prop in obj['properties'])]
+    if len(transactions) != 1:
+        raise ValueError('Expected one compiled scenario transaction: ' + base_name)
+    transaction, = transactions
+    generators = [obj for obj in graph['objects'] if obj['class'] == 'TClusterNdfTransactions'
+                  and any(prop['property_name'] == 'Transactions' and
+                          [item.get('object_id') for item in prop['value'].get('items', [])]
+                          == [transaction['id']] for prop in obj['properties'])]
+    if len(generators) != 1:
+        raise ValueError('Expected one scenario transaction generator: ' + base_name)
+    examples = [obj for obj in graph['objects'] if obj['class'] == 'TClusterLoadTransaction']
+    if not examples:
+        raise ValueError('Definition has no direct transaction loader schema')
+    example = examples[0]
+    direct_property = next((prop for prop in example['properties']
+                            if prop['property_name'] == 'Transaction'), None)
+    if direct_property is None:
+        raise ValueError('Definition has no direct transaction reference schema')
+    generator, = generators
+    generator['class_id'] = example['class_id']
+    generator['class'] = example['class']
+    generator['properties'] = [copy.deepcopy(direct_property)]
+    generator['properties'][0]['value']['object_id'] = transaction['id']
+    generator['properties'][0]['value']['class_id'] = transaction['class_id']
+    def update_reference(value):
+        if isinstance(value, dict):
+            if value.get('type') == 'obj_ref' and value.get('object_id') == generator['id']:
+                value['class_id'] = generator['class_id']
+            for nested in value.values():
+                update_reference(nested)
+        elif isinstance(value, list):
+            for nested in value:
+                update_reference(nested)
+    for obj in graph['objects']:
+        for prop in obj['properties']:
+            update_reference(prop['value'])
+    result = rebuild_objects(document, graph)
+    _, checked = decode(result)
+    require_direct_transaction_load(checked, base_name)
+    return result
+
+
+def patch_210942_runtime_transactions(raw, scenario):
+    """Use the compiled loader and script in a packed 210942 Definition."""
+    _, entries, payloads = _payloads(raw)
+    expected = {f'NDF/Scenarios/{scenario}/{kind}.{suffix}'
+                for kind in ('GDScript', 'MapConfiguration', 'ScenarioInfo',
+                             'ScenarioLoader', 'TrophyDef')
+                for suffix in ('txn', 'txn.tag', 'dbg')}
+    if {entry.path for entry in entries} != expected:
+        raise ValueError('Expected a complete 210942 scenario Definition archive')
+    replacements = {}
+    for kind, target_kind in (('ScenarioInfo', 'ScenarioLoader'),
+                              ('ScenarioLoader', 'GDScript')):
+        resource = f'NDF/Scenarios/{scenario}/{kind}.txn'
+        target = f'Scenarios/{scenario}/{target_kind}.txn'
+        if f'NDF/Scenarios/{scenario}/{target_kind}.txn' not in payloads:
+            raise ValueError('Bundled scenario transaction is missing: ' + target)
+        replacements[resource] = _load_compiled_scenario_transaction(
+            payloads[resource], target)
+    result = repack_v3(raw, replacements)
+    _, out_entries, out_payloads = _payloads(result)
+    if {entry.path for entry in out_entries} != expected:
+        raise ValueError('Scenario Definition resource set changed')
+    for path in expected - set(replacements):
+        if out_payloads[path] != payloads[path]:
+            raise ValueError('Scenario Definition changed an unrelated resource: ' + path)
+    for kind, target_kind in (('ScenarioInfo', 'ScenarioLoader'),
+                              ('ScenarioLoader', 'GDScript')):
+        graph = decode(out_payloads[f'NDF/Scenarios/{scenario}/{kind}.txn'])[1]
+        require_direct_transaction_load(
+            graph, f'Scenarios/{scenario}/{target_kind}.txn')
+    return result
+
+
+def clone_210942_definition(source, config_path, dictionary_keys):
+    """Clone the edited 210942 Definition using its transaction path layout."""
+    source, config_path = Path(source).resolve(), Path(config_path).resolve()
+    edited, edit_report = edit_210942_definition(source)
+    config = json.loads(config_path.read_text(encoding='utf-8'))['campaign']
+    mapping = _hash_mapping(set(dictionary_keys))
+    _, entries, payloads = _payloads(edited)
+    layout = ScenarioLayout('210942')
+    replacements = {}
+
+    def resource(kind):
+        path = layout.resource_path(kind)
+        return path, payloads[path]
+
+    name, value = resource('MapConfiguration')
+    replacements[name] = _identity(value, properties=[
+        {'class':'TStrategicMapInfo','property':'GUID',
+         'expected':config['old_scenario_guid_hex'],'value':GUID},
+        {'class':'TStrategicMapInfo','property':'OrderToChainMission',
+         'expected':10,'value':config['order_to_chain_mission']}])
+    name, value = resource('ScenarioInfo')
+    replacements[name] = _identity(value, strings=[
+        (OLD, SCENARIO),
+        (f'$/ClusterMap/{OLD}/Load', f'$/ClusterMap/{SCENARIO}/Load'),
+        (f'Scenarios/{OLD}/ScenarioLoader.txn',
+         f'Scenarios/{SCENARIO}/ScenarioLoader.txn')], properties=[
+        {'class':'TScenarioDefinition','property':'GUID',
+         'expected':config['old_scenario_guid_hex'],'value':GUID}])
+    name, value = resource('ScenarioLoader')
+    replacements[name] = _identity(value, strings=[
+        (f'Scenarios/{OLD}_Details.dat', f'Scenarios/{SCENARIO}_Details.dat'),
+        (f'Scenarios/{OLD}/GDScript.txn', f'Scenarios/{SCENARIO}/GDScript.txn'),
+        (f'ScenariosData:/{OLD}/Scripting/Localization.csv',
+         f'{SCENARIO_LOCALISATION}/Scripting/Localization.csv'),
+        (f'ScenariosData:/{OLD}/Scripting/Dialog.csv',
+         f'{SCENARIO_LOCALISATION}/Scripting/Dialog.csv')],
+        translations=[(OLD, SCENARIO)])
+    name, value = resource('Trophy')
+    replacements[name] = _identity(value, strings=[
+        (f'ScenariosData:/{OLD}/TROPHIES.csv',
+         f'{SCENARIO_LOCALISATION}/TROPHIES.csv')], properties=[
+        {'class':'TTrophy','property':'Id','expected':50,'value':9350},
+        {'class':'TTrophyUnlockerOnObjectiveCompleted','property':'ObjectiveId',
+         'expected':50,'value':9350},
+        {'class':'TTrophy','property':'Id','expected':51,'value':9351},
+        {'class':'TTrophyUnlockerOnObjectiveCompleted','property':'ObjectiveId',
+         'expected':51,'value':9351}])
+    remapped = 0
+    for kind in ('GDScript', 'MapConfiguration', 'ScenarioInfo', 'ScenarioLoader', 'Trophy'):
+        name = layout.resource_path(kind)
+        replacements[name], count = _remap_definition_hashes(
+            replacements.get(name, payloads[name]), mapping)
+        remapped += count
+    if remapped < 8:
+        raise ValueError('210942 localisation isolation did not reach all menu fields')
+    renames = {entry.path: entry.path.replace(OLD, SCENARIO) for entry in entries}
+    output = patch_210942_runtime_transactions(
+        clone_v3(edited, replacements, renames), SCENARIO)
+    _, cloned_entries, cloned_payloads = _payloads(output)
+    if ({entry.path for entry in cloned_entries} != set(renames.values())
+            or len(cloned_entries) != 15):
+        raise ValueError('210942 clone lost a Definition resource')
+    for original, target in renames.items():
+        if original.endswith(('.dbg', '.txn.tag')) and cloned_payloads[target] != payloads[original]:
+            raise ValueError(f'210942 clone changed companion resource: {target}')
+    expected = {
+        'tour_limit':8, 'nato_score_to_reach':75, 'pact_score_to_reach':75,
+        'reinforcement_unlock_turn':2, 'reinforcement_battalion_count':6,
+        'reinforcements':list(NEW_REINFORCEMENTS),
+        'initial_date':[1989,6,20,2],
+        'details':f'Scenarios/{SCENARIO}_Details.dat',
+        'scenario_name':SCENARIO,
+        'dictionary_sources':sorted((
+            f'{SCENARIO_LOCALISATION}/TROPHIES.csv',
+            f'{SCENARIO_LOCALISATION}/Scripting/Dialog.csv',
+            f'{SCENARIO_LOCALISATION}/Scripting/Localization.csv')),
+    }
+    contract = _definition_contract(output)
+    for key, value in expected.items():
+        if contract[key] != value:
+            raise ValueError(f'210942 Definition contract mismatch: {key}')
+    if contract['isolated_text_references'] != remapped + len(EVENT_TEXT):
+        raise ValueError('210942 localisation isolation count mismatch')
+    return output, {**contract, **edit_report, 'isolated_text_references':remapped + len(EVENT_TEXT),
+                    'companion_resources_preserved':10, 'definition_resources':15}
+
+
 def _authored_spawn_guids():
     """Map authored battalion spawn names to their immutable level-design GUID."""
     path = GAME_DATA/'197351/201602/Scenarios/CampagneStrat_Bruderkrieg_Details.dat'
@@ -319,7 +556,7 @@ def _native_map_groups(objects):
     tag_camp={}
     for tag in objects:
         if tag['class']!='TGDTagUnitGroup': continue
-        guid=struct.pack('>4i',*[_property(tag,f'GUID{i}')['value'] for i in range(1,5)]).hex()
+        guid=tag_guid(tag)
         if guid in camp_by_guid: tag_camp[tag['id']]=camp_by_guid[guid]
     groups={}
     for collector in objects:
@@ -361,12 +598,14 @@ def _start_casualty_actions(raw):
                 'TGDDescriptorCreateUnitOnPosition', 'TGDVariableUnitGroup', 'TGDTagPosition')
     class_id = {name: graph['classes'].index(name) for name in required}
     prop_id = {(p['class'], p['name']): p['id'] for p in graph['properties']}
+    revision = script_revision(graph)
+    tag_fields = (('GameDesignAddonId',) if revision == '210942'
+                  else tuple(f'GUID{index}' for index in range(1, 5)))
     for key in (('TGDDescriptorSequential','SubActions'), ('TGDDescriptorSequential','NbExecutions'),
-                ('TGDTagUnitGroup','GUID1'), ('TGDTagUnitGroup','GUID2'),
-                ('TGDTagUnitGroup','GUID3'), ('TGDTagUnitGroup','GUID4')):
+                *(('TGDTagUnitGroup', field) for field in tag_fields)):
         if key not in prop_id: raise ValueError('Pinned GDScript schema lacks ' + '/'.join(key))
     spawn_guids = _authored_spawn_guids(); objects = copy.deepcopy(graph['objects'])
-    initial = objects[290]
+    initial = objects[script_object_id(graph, 290, 'TGDDescriptorSequential')]
     if initial['class'] != 'TGDDescriptorSequential': raise ValueError('Pinned initial sequence changed')
     subactions = _property(initial, 'SubActions')
     if subactions['length'] != 11: raise ValueError('Pinned initial sequence shape changed')
@@ -387,9 +626,9 @@ def _start_casualty_actions(raw):
     for row in authored:
         if not row['state']['frozen_turns']:
             continue
-        words=_int32_words(spawn_guids[row['map']['spawn']])
+        guid=spawn_guids[row['map']['spawn']]
         tags=[obj for obj in objects if obj['class']=='TGDTagUnitGroup' and
-              [_property(obj,f'GUID{i}')['value'] for i in range(1,5)]==words]
+              tag_guid(obj)==guid]
         if len(tags)!=1: raise ValueError('Frozen spawn does not have one proven GDScript tag')
         tag_id=tags[0]['id']; groups=[]
         for obj in objects:
@@ -426,9 +665,8 @@ def _start_casualty_actions(raw):
         # not registered for Pawn lookup, so the casualty action becomes a
         # silent no-op.  Reuse the one immutable tag already wired to the
         # LevelDesign spawn, exactly as native campaigns do.
-        words=_int32_words(guid)
         tags=[obj for obj in objects if obj['class']=='TGDTagUnitGroup' and
-              [_property(obj,f'GUID{i}')['value'] for i in range(1,5)]==words]
+              tag_guid(obj)==guid]
         if len(tags)!=1:
             raise ValueError('Authored casualty spawn does not have one native group tag')
         tag=tags[0]['id']
@@ -454,7 +692,7 @@ def _start_casualty_actions(raw):
         # The main strategic loop is long-lived.  Insert the native-shaped
         # opening-loss block immediately before it, after all group collectors.
         main_index=next((index for index,item in enumerate(subactions['items'])
-                         if item.get('object_id')==301), None)
+                         if item.get('object_id')==script_object_id(graph, 301, 'TGDDescriptorSimultaneous')), None)
         if main_index is None:
             raise ValueError('Pinned initial sequence lacks main strategic loop')
         subactions['items'].insert(main_index,ref(simultaneous,class_id[simultaneous_class]))
@@ -486,12 +724,14 @@ def _choice_events(raw):
     if len(choices)!=4 or {(r['event_deployment']['event'],r['event_deployment']['choice']) for r in choices}!={('nato',0),('nato',1),('pact',0),('pact',1)}:
         raise ValueError('Expected two fully configured choices for each side')
     doc,graph=decode(raw); objects=copy.deepcopy(graph['objects'])
+    revision = script_revision(graph)
+    source_id = lambda old_id, class_name: script_object_id(graph, old_id, class_name)
     prop_id={(p['class'],p['name']):p['id'] for p in graph['properties']}
     required=('TGDDescriptorSequential','TGDDescriptorSimultaneous','TGDDescriptorEncapsuleCutsceneDialogListWithMultipleChoice',
               'TGDDescriptorCutsceneDialogWithMultipleChoice','TGDDescriptorCutsceneTextComponent',
               'TGDDescriptorCutsceneTextureComponent','TGDVariableInteger','TGDConditionVariable',
               'TGDOperatorIntegerCompare','TGDDescriptorIfThenElse','TGDDescriptorCreateUnitOnPosition',
-              'TGDVariableUnitGroup','TGDTagPosition','TGDDescriptorStrategicDefend',
+              'TGDVariableUnitGroup','TGDTagPosition','TGDVariableCamp','TGDDescriptorStrategicDefend',
               'TGDConditionCutSceneIsCampControllableByLocalPlayer')
     cid={name:graph['classes'].index(name) for name in required}
     # Bruderkrieg does not itself use an advance mission, even though the
@@ -516,8 +756,9 @@ def _choice_events(raw):
         ('TGDDescriptorSequential','SubActions'),('TGDDescriptorSequential','NbExecutions'),
         ('TGDDescriptorEncapsuleCutsceneDialogListWithMultipleChoice','DialogList'),
         ('TGDDescriptorCutsceneDialogWithMultipleChoice','SelectedButton'),
-        ('TGDDescriptorCreateUnitOnPosition','TypeUnit'),('TGDTagPosition','GUID1'),
-        ('TGDTagPosition','GUID2'),('TGDTagPosition','GUID3'),('TGDTagPosition','GUID4'))):
+        ('TGDDescriptorCreateUnitOnPosition','TypeUnit'),
+        *((('TGDTagPosition', 'GameDesignAddonId'),) if revision == '210942' else
+          tuple(('TGDTagPosition', f'GUID{index}') for index in range(1, 5))))):
         raise ValueError('Pinned event schema is unavailable')
     def ref(oid, name): return {'type_id':3149642683,'type':'obj_ref','reference_prefix':True,'object_id':oid,'class_id':cid[name]}
     def integer(value): return {'type_id':2,'type':'int32','reference_prefix':False,'value':value}
@@ -530,21 +771,21 @@ def _choice_events(raw):
     def add(name, props):
         oid=len(objects); objects.append({'id':oid,'class':name,'class_id':cid[name],'is_top_object':False,'properties':props}); return oid
     def native_position(guid):
-        words=_int32_words(guid)
         found=[obj['id'] for obj in objects if obj['class']=='TGDTagPosition' and
-               [_property(obj,f'GUID{i}')['value'] for i in range(1,5)]==words]
+               tag_guid(obj)==guid]
         if len(found)!=1:
             raise ValueError('Configured strategic objective does not have one native position tag')
         return found[0]
     def property(name,key,value): return {'property_id':prop_id[(name,key)],'property_name':key,'value':value}
-    initial=objects[290]
+    initial=objects[source_id(290, 'TGDDescriptorSequential')]
     actions=_property(initial,'SubActions')
     # 298--300 are Bruderkrieg's three launch cutscenes.  Keep 292--294 (the
     # initial aircraft) and, critically, 295--297: those three native
     # ChangePawnActionPoint actions are what actually clear the AP of the
     # delayed NATO groups.  Removing the whole 292--300 range left only the
     # countdown labels, so formations looked frozen while retaining full AP.
-    actions['items']=[item for item in actions['items'] if item.get('object_id') not in {298,299,300}]
+    removed_cutscenes={source_id(oid, 'TGDDescriptorEncapsuleCutscene') for oid in (298,299,300)}
+    actions['items']=[item for item in actions['items'] if item.get('object_id') not in removed_cutscenes]
     actions['length']=len(actions['items'])
 
     # Do not merely hide Bruderkrieg's choices: their selected-button
@@ -561,8 +802,10 @@ def _choice_events(raw):
             raise ValueError(f'Pinned legacy event root changed: {parent_id}')
         children['items']=[item for item in children['items'] if item.get('object_id') not in set(removed)]
         children['length']=len(children['items'])
-    remove_children(388,(418,422))
-    remove_children(389,(423,424))
+    remove_children(source_id(388, 'TGDDescriptorSimultaneous'),
+                    tuple(source_id(oid, 'TGDDescriptorSimultaneous') for oid in (418,422)))
+    remove_children(source_id(389, 'TGDDescriptorSimultaneous'),
+                    tuple(source_id(oid, 'TGDDescriptorSimultaneous') for oid in (423,424)))
     imports={index:path for index,path in graph['imports'].items()}
     # 1--3 are launch air units and 4--9 are NATO's turn-two production
     # roster.  The five imports 11--15 belong solely to the removed legacy
@@ -571,8 +814,8 @@ def _choice_events(raw):
     for index,row in zip((11,12,13,14),sorted(choices,key=lambda r:(r['event_deployment']['event'],r['event_deployment']['choice']))):
         imports[index]='$/GFX/Pawn/'+row['unit_export']
     event_data={
-        'nato': {'camp':284,'texture':'BH_otan_popup_1','title':'nato_title','body':'nato_body','buttons':('nato_iron','nato_jaguar')},
-        'pact': {'camp':283,'texture':'BH_pact_popup_1','title':'pact_title','body':'pact_body','buttons':('pact_guard','pact_elbe')},
+        'nato': {'camp':source_id(284, 'TGDVariableCamp'),'texture':'BH_otan_popup_1','title':'nato_title','body':'nato_body','buttons':('nato_iron','nato_jaguar')},
+        'pact': {'camp':source_id(283, 'TGDVariableCamp'),'texture':'BH_pact_popup_1','title':'pact_title','body':'pact_body','buttons':('pact_guard','pact_elbe')},
     }
     # Map-deployed custom Pawns inherit the vanilla group collectors.  Their
     # original goals are unrelated Bruderkrieg objectives, which made red
@@ -603,11 +846,12 @@ def _choice_events(raw):
                     and generic_ai_ids.issubset({item.get('object_id') for item in _property(obj,'SubActions')['items']})]
     if len(generic_parent)!=1:
         raise ValueError('Pinned generic strategic AI parent changed')
-    initial=objects[290]; initial_actions=_property(initial,'SubActions')
-    main_refs=[item for item in initial_actions['items'] if item.get('object_id')==301]
-    if len(main_refs)!=1 or objects[301]['class']!='TGDDescriptorSimultaneous':
+    initial=objects[source_id(290, 'TGDDescriptorSequential')]; initial_actions=_property(initial,'SubActions')
+    main_id=source_id(301, 'TGDDescriptorSimultaneous')
+    main_refs=[item for item in initial_actions['items'] if item.get('object_id')==main_id]
+    if len(main_refs)!=1:
         raise ValueError('Pinned initial sequence lacks strategic loop')
-    main_actions=_property(objects[301],'SubActions')
+    main_actions=_property(objects[main_id],'SubActions')
     red_missions=[]
     for group in sorted(red_groups):
         if objects[group]['class']!='TGDVariableUnitGroup':
@@ -651,7 +895,7 @@ def _choice_events(raw):
             property('TGDDescriptorCutsceneDialogWithMultipleChoice','TextureComponentsToFill',listref([ref(texture,'TGDDescriptorCutsceneTextureComponent')])),
             property('TGDDescriptorCutsceneDialogWithMultipleChoice','TokenBoutonChoix0',loc(EVENT_TEXT[data['buttons'][0]][0])),
             property('TGDDescriptorCutsceneDialogWithMultipleChoice','VisibleByAlliedOfSpecifiedCamp',boolean(True)),
-            property('TGDDescriptorCutsceneDialogWithMultipleChoice','VisibleByCamp',ref(data['camp'],'TGDConditionCutSceneIsCampControllableByLocalPlayer').copy() | {'class_id':7}),
+            property('TGDDescriptorCutsceneDialogWithMultipleChoice','VisibleByCamp',ref(data['camp'],'TGDVariableCamp')),
             property('TGDDescriptorCutsceneDialogWithMultipleChoice','SelectedButton',ref(variable,'TGDVariableInteger')),
             property('TGDDescriptorCutsceneDialogWithMultipleChoice','TokenBoutonChoix1',loc(EVENT_TEXT[data['buttons'][1]][0])),
             property('TGDDescriptorCutsceneDialogWithMultipleChoice','DefaultButtonChoice',integer(0))])
@@ -664,7 +908,7 @@ def _choice_events(raw):
             group=add('TGDVariableUnitGroup',[])
             index=next(index for index,path in imports.items() if path=='$/GFX/Pawn/'+row['unit_export'])
             creates.append(add('TGDDescriptorCreateUnitOnPosition',[
-                property('TGDDescriptorCreateUnitOnPosition','Camp',{'type_id':3149642683,'type':'obj_ref','reference_prefix':True,'object_id':data['camp'],'class_id':7}),
+                property('TGDDescriptorCreateUnitOnPosition','Camp',ref(data['camp'],'TGDVariableCamp')),
                 property('TGDDescriptorCreateUnitOnPosition','Group',ref(group,'TGDVariableUnitGroup')),
                 property('TGDDescriptorCreateUnitOnPosition','NbUnit',integer(1)),
                 property('TGDDescriptorCreateUnitOnPosition','Position',ref(pos,'TGDTagPosition')),
@@ -703,7 +947,7 @@ def _choice_events(raw):
                 property('TGDDescriptorSequential','NbExecutions',{'type_id':3,'type':'uint32','reference_prefix':False,'value':1})]))
         branch=add('TGDDescriptorIfThenElse',[property('TGDDescriptorIfThenElse','Condition',ref(condition,'TGDConditionVariable')),property('TGDDescriptorIfThenElse','EffetIfTrue',ref(deployment[0],'TGDDescriptorSequential')),property('TGDDescriptorIfThenElse','EffetIfFalse',ref(deployment[1],'TGDDescriptorSequential'))])
         sequence=add('TGDDescriptorSequential',[property('TGDDescriptorSequential','SubActions',listref([ref(wrap,'TGDDescriptorEncapsuleCutsceneDialogListWithMultipleChoice'),ref(branch,'TGDDescriptorIfThenElse')])),property('TGDDescriptorSequential','NbExecutions',{'type_id':3,'type':'uint32','reference_prefix':False,'value':1})])
-        gate=add('TGDConditionCutSceneIsCampControllableByLocalPlayer',[property('TGDConditionCutSceneIsCampControllableByLocalPlayer','Camp',{'type_id':3149642683,'type':'obj_ref','reference_prefix':True,'object_id':data['camp'],'class_id':7})])
+        gate=add('TGDConditionCutSceneIsCampControllableByLocalPlayer',[property('TGDConditionCutSceneIsCampControllableByLocalPlayer','Camp',ref(data['camp'],'TGDVariableCamp'))])
         # The opposing AI does not receive a UI dialog.  It deliberately takes
         # choice 0 and receives the same mission-backed formation, rather than
         # silently getting nothing.
@@ -762,10 +1006,20 @@ def _choice_events(raw):
     return result, {'choice_events':2,'choice_branches':4,'old_launch_cutscenes_removed':3}
 
 
-def _casualty_contract(definition_raw):
+def _candidate_script_graph(definition_raw):
     _, _, payloads = _payloads(definition_raw)
-    script = next(value for name,value in payloads.items() if name.endswith(f'GDScript/{SCENARIO}.ndfbin'))
+    names = (f'NDF/Scenarios/GDScript/{SCENARIO}.ndfbin',
+             f'NDF/Scenarios/{SCENARIO}/GDScript.txn')
+    matching = [payloads[name] for name in names if name in payloads]
+    if len(matching) != 1:
+        raise ValueError('Candidate has no unique script graph')
+    script, = matching
     _, graph = decode(script)
+    return graph
+
+
+def _casualty_contract(definition_raw):
+    graph = _candidate_script_graph(definition_raw)
     authored = [row for row in CUSTOM_BATTALIONS
                 if row['mode'] == 'authored' and 'map' in row]
     actions = [obj for obj in graph['objects'] if obj['class']=='TGDDescriptorAddCasualtiesToPawn']
@@ -780,8 +1034,8 @@ def _casualty_contract(definition_raw):
     if actual != expected:
         raise ValueError('Candidate pre-campaign casualty action contract mismatch')
     spawn_guids = _authored_spawn_guids()
-    expected_words = {tuple(_int32_words(spawn_guids[row['map']['spawn']])) for row in authored}
-    action_words = set()
+    expected_guids = {spawn_guids[row['map']['spawn']] for row in authored}
+    action_guids = set()
     for action in actions:
         group = _property(action, 'Group')
         if group.get('class_id') is None or group.get('object_id') is None:
@@ -789,10 +1043,10 @@ def _casualty_contract(definition_raw):
         tag = graph['objects'][group['object_id']]
         if tag['class'] != 'TGDTagUnitGroup':
             raise ValueError('Candidate casualty action does not use a direct tag group')
-        action_words.add(tuple(_property(tag, f'GUID{i}')['value'] for i in range(1, 5)))
-    if action_words != expected_words:
+        action_guids.add(tag_guid(tag))
+    if action_guids != expected_guids:
         raise ValueError('Candidate casualty action tag does not target every authored pawn exactly once')
-    initial=graph['objects'][290]
+    initial=graph['objects'][script_object_id(graph, 290, 'TGDDescriptorSequential')]
     if initial['class']!='TGDDescriptorSequential':
         raise ValueError('Candidate initial casualty sequence changed')
     initial_actions={item.get('object_id') for item in _property(initial,'SubActions')['items']}
@@ -802,16 +1056,15 @@ def _casualty_contract(definition_raw):
     if len(parent_sequences)!=1 or parent_sequences[0]['id'] not in initial_actions:
         raise ValueError('Candidate casualties are not in one native startup block')
     main_index=next((index for index,item in enumerate(_property(initial,'SubActions')['items'])
-                     if item.get('object_id')==301),None)
+                     if item.get('object_id')==script_object_id(graph, 301, 'TGDDescriptorSimultaneous')),None)
     if main_index is None or next(index for index,item in enumerate(_property(initial,'SubActions')['items'])
                                   if item.get('object_id')==parent_sequences[0]['id']) >= main_index:
         raise ValueError('Candidate casualties run after the main strategic loop')
     frozen=[row for row in authored if row['state']['frozen_turns']]
     expected_restore=[]
     for row in frozen:
-        words=_int32_words(spawn_guids[row['map']['spawn']])
         tags=[obj for obj in graph['objects'] if obj['class']=='TGDTagUnitGroup' and
-              [_property(obj,f'GUID{i}')['value'] for i in range(1,5)]==words]
+              tag_guid(obj)==spawn_guids[row['map']['spawn']]]
         chains=[]
         for tag in tags:
             collectors=[obj for obj in graph['objects'] if obj['class']=='TGDDescriptorAddUnitGroupListToUnitGroup'
@@ -843,10 +1096,10 @@ def _casualty_contract(definition_raw):
 
 def _choice_event_contract(definition_raw):
     """Prove old choices/spawns are unreachable and each new spawn has AI work."""
-    _,_,payloads=_payloads(definition_raw)
-    script=next(value for name,value in payloads.items() if name.endswith(f'GDScript/{SCENARIO}.ndfbin'))
-    _,graph=decode(script)
-    reachable=set(); pending=[282]
+    graph = _candidate_script_graph(definition_raw)
+    reachable=set(); pending=[script_object_id(graph, 282,
+        'TGDDescriptorLaunchEffetStandard' if script_revision(graph) == '201602'
+        else 'TGDDescriptorLaunchEffetMap')]
     while pending:
         object_id=pending.pop()
         if object_id in reachable: continue
@@ -857,8 +1110,9 @@ def _choice_event_contract(definition_raw):
             elif isinstance(value,dict) and value.get('type')=='list':
                 refs=[item['object_id'] for item in value['items'] if 'object_id' in item]
             pending.extend(refs)
-    legacy_dialogs={597,602,607,641,646}
-    legacy_creates={873,875,889,891,893}
+    shift = 0 if script_revision(graph) == '201602' else 3
+    legacy_dialogs={old + shift for old in (597,602,607,641,646)}
+    legacy_creates={old + shift for old in (873,875,889,891,893)}
     if reachable & (legacy_dialogs|legacy_creates):
         raise ValueError('Candidate retains a reachable Bruderkrieg choice or scripted spawn')
     event_exports={'$/GFX/Pawn/'+row['unit_export'] for row in CUSTOM_BATTALIONS if row.get('event_deployment')}
@@ -886,18 +1140,17 @@ def _choice_event_contract(definition_raw):
 
 def _initial_ai_contract(definition_raw):
     """Prove map forces use Alsfeld without breaking the native turn loop."""
-    _,_,payloads=_payloads(definition_raw)
-    script=next(value for name,value in payloads.items() if name.endswith(f'GDScript/{SCENARIO}.ndfbin'))
-    _,graph=decode(script)
+    graph = _candidate_script_graph(definition_raw)
+    def source_id(old_id, class_name):
+        return script_object_id(graph, old_id, class_name)
     objective=next(row['event_deployment']['objective_guid'] for row in CUSTOM_BATTALIONS
                    if row.get('event_deployment',{}).get('event')=='nato')
-    objective_words=tuple(_int32_words(objective))
     native_groups=_native_map_groups(graph['objects'])
     blue=native_groups.get('Camp_1',set())
     red=native_groups.get('Camp_0',set())
     def position_matches(reference):
         tag=graph['objects'][reference['object_id']]
-        return tag['class']=='TGDTagPosition' and tuple(_property(tag,f'GUID{i}')['value'] for i in range(1,5))==objective_words
+        return tag['class']=='TGDTagPosition' and tag_guid(tag)==objective
     defenders=[obj for obj in graph['objects'] if obj['class']=='TGDDescriptorStrategicDefend' and
                _property(obj,'Group')['object_id'] in blue and position_matches(_property(obj,'Position'))]
     attackers=[obj for obj in graph['objects'] if obj['class']=='TGDDescriptorStrategicMoveAndAttack' and
@@ -907,23 +1160,29 @@ def _initial_ai_contract(definition_raw):
     attacked={_property(obj,'Group')['object_id'] for obj in attackers}
     if defended != blue or attacked != red:
         raise ValueError('Candidate map forces do not all have authored Alsfeld AI objectives')
-    launch=graph['objects'][290]
+    launch=graph['objects'][source_id(290, 'TGDDescriptorSequential')]
     launch_ids=[item['object_id'] for item in _property(launch,'SubActions')['items']]
-    if (not {292,293,294,295,296,297,301} <= set(launch_ids)
-            or {298,299,300} & set(launch_ids)):
+    required_launch = {source_id(old, 'TGDDescriptorChangePawnActionPoint') for old in (295,296,297)}
+    required_launch.add(source_id(301, 'TGDDescriptorSimultaneous'))
+    required_launch.update(source_id(old, graph['objects'][old if script_revision(graph) == '201602' else old+3]['class'])
+                           for old in (292,293,294))
+    old_cutscenes = {source_id(old, 'TGDDescriptorEncapsuleCutscene') for old in (298,299,300)}
+    if (not required_launch <= set(launch_ids) or old_cutscenes & set(launch_ids)):
         raise ValueError('Candidate launch sequence removed aircraft/AP locks or retained old cutscenes')
-    clears=[graph['objects'][object_id] for object_id in (295,296,297)]
+    clears=[graph['objects'][source_id(object_id, 'TGDDescriptorChangePawnActionPoint')]
+            for object_id in (295,296,297)]
     if (any(obj['class']!='TGDDescriptorChangePawnActionPoint' for obj in clears)
             or any(any(prop['property_name']=='ActionPointNumber' for prop in obj['properties'])
                    for obj in clears)):
         raise ValueError('Candidate no longer preserves the three native AP-clear actions')
-    controllers=[graph['objects'][object_id] for object_id in (350,351)]
-    controller_parent=graph['objects'][318]
+    controllers=[graph['objects'][source_id(object_id, 'TGDDescriptorIAStrategicScripted')]
+                 for object_id in (350,351)]
+    controller_parent=graph['objects'][source_id(318, 'TGDDescriptorSequential')]
     controller_children={item['object_id'] for item in _property(controller_parent,'SubActions')['items']}
     if (any(obj['class']!='TGDDescriptorIAStrategicScripted' for obj in controllers)
-            or {350,351} - controller_children):
+            or {obj['id'] for obj in controllers} - controller_children):
         raise ValueError('Candidate removed a native strategic-AI turn controller')
-    main=graph['objects'][301]
+    main=graph['objects'][source_id(301, 'TGDDescriptorSimultaneous')]
     main_children={item['object_id'] for item in _property(main,'SubActions')['items']}
     attack_ids={obj['id'] for obj in attackers}
     attack_containers=[obj for obj in graph['objects']
@@ -941,27 +1200,80 @@ def _initial_ai_contract(definition_raw):
 
 def _definition_contract(raw):
     header, entries, payloads = _payloads(raw)
-    if header.version != 3 or len(entries) != 10:
+    revision = ('210942' if any(name.endswith('.txn') for name in payloads)
+                else '201602' if any(name.endswith('.ndfbin') for name in payloads)
+                else None)
+    if header.version != 3 or revision is None or (revision == '201602' and len(entries) != 10):
         raise ValueError('Unexpected current Definition archive layout')
-    graphs = {name: decode(data)[1] for name,data in payloads.items() if name.endswith('.ndfbin')}
-    gd = next(graph for name,graph in graphs.items() if '/GDScript/' in name)
+    suffix = '.ndfbin' if revision == '201602' else '.txn'
+    paths = {name for name in payloads if name.endswith(suffix)}
+    expected_paths = ({f'NDF/Scenarios/{kind}/{SCENARIO}.ndfbin'
+                       for kind in ('GDScript','MapConfiguration','ScenarioInfo','ScenarioLoader','Trophy')}
+                      if revision == '201602' else
+                      {f'NDF/Scenarios/{SCENARIO}/{kind}.txn'
+                       for kind in ('GDScript','MapConfiguration','ScenarioInfo','ScenarioLoader','TrophyDef')})
+    if paths != expected_paths:
+        raise ValueError('Unexpected current Definition graph paths')
+    if revision == '210942' and set(payloads) != expected_paths | {
+            path.removesuffix('.txn') + '.txn.tag' for path in expected_paths} | {
+            path.removesuffix('.txn') + '.dbg' for path in expected_paths}:
+        raise ValueError('210942 Definition lacks a required companion')
+    graphs = {name: decode(payloads[name])[1] for name in paths}
+    def graph_for(kind):
+        path = (f'NDF/Scenarios/{kind}/{SCENARIO}.ndfbin' if revision == '201602'
+                else f'NDF/Scenarios/{SCENARIO}/{kind}.txn')
+        return graphs[path]
+    gd = graph_for('GDScript')
     def exported(path):
         ids = [i for i,name in gd['exports'].items() if name == path]
         if len(ids) != 1: raise ValueError(f'Missing current script export: {path}')
         return gd['objects'][ids[0]]
-    tour = _property(exported('$/GDScript/intro/script/Variables/TourMax'), 'Value')['value']
-    nato = _property(exported('$/GDScript/intro/script/Variables/score_toReach_OTAN'), 'Value')['value']
-    pact = _property(exported('$/GDScript/intro/script/Variables/score_toReach_PACT'), 'Value')['value']
+    if revision == '201602':
+        tour = _property(exported('$/GDScript/intro/script/Variables/TourMax'), 'Value')['value']
+        nato = _property(exported('$/GDScript/intro/script/Variables/score_toReach_OTAN'), 'Value')['value']
+        pact = _property(exported('$/GDScript/intro/script/Variables/score_toReach_PACT'), 'Value')['value']
+    else:
+        tour, nato, pact = (_property(gd['objects'][script_object_id(gd, old_id, 'TGDVariableInteger')],
+                                    'Value')['value'] for old_id in (344, 406, 410))
     production, = [obj for obj in gd['objects'] if obj['class'] == 'TGDDescriptorStrategicAddPossibleProduction']
     unlock = gd['objects'][_property(production, 'UnlockAtTurnVariable')['object_id']]
     unlock_turn = _property(unlock, 'Value')['value']
     pawns = _property(production, 'Pawns')['items']
     date, = [obj for obj in gd['objects'] if obj['class'] == 'TGDDescriptorSetInitialDate']
     date_props = {p['property_name']:p['value']['value'] for p in date['properties']}
-    loader = next(graph for name,graph in graphs.items() if '/ScenarioLoader/' in name)
+    loader = graph_for('ScenarioLoader')
     mount, = [obj for obj in loader['objects'] if obj['class'] == 'TClusterMountAdditionalDatapack']
-    info = next(graph for name,graph in graphs.items() if '/ScenarioInfo/' in name)
-    load_info, = [obj for obj in info['objects'] if obj['class'] == 'TScenarioLoadInfo']
+    info = graph_for('ScenarioInfo')
+    identity_class = 'TScenarioLoadInfo' if revision == '201602' else 'TScenarioDefinition'
+    load_info, = [obj for obj in info['objects'] if obj['class'] == identity_class]
+    if _property(load_info, 'GUID')['value_hex'] != GUID:
+        raise ValueError('Candidate Definition scenario GUID is not isolated')
+    map_graph = graph_for('MapConfiguration')
+    map_info, = [obj for obj in map_graph['objects'] if obj['class'] == 'TStrategicMapInfo']
+    if _property(map_info, 'GUID')['value_hex'] != GUID:
+        raise ValueError('Candidate Definition map GUID is not isolated')
+    if revision == '210942':
+        if (_property(load_info, 'Path')['value'] != SCENARIO or
+                _property(load_info, 'RootDatapackName')['value'] != '_2x2_CampagneStrat_2'):
+            raise ValueError('210942 Definition scenario path or shared map root changed')
+        info_loader = [obj for obj in info['objects'] if obj['class'] == 'TNDFTransaction'
+                       and any(prop['property_name'] == 'BaseName' and
+                               prop['value'].get('value') == f'Scenarios/{SCENARIO}/ScenarioLoader.txn'
+                               for prop in obj['properties'])]
+        script_loader = [obj for obj in loader['objects'] if obj['class'] == 'TNDFTransaction'
+                         and any(prop['property_name'] == 'BaseName' and
+                                 prop['value'].get('value') == f'Scenarios/{SCENARIO}/GDScript.txn'
+                                 for prop in obj['properties'])]
+        if len(info_loader) != 1 or len(script_loader) != 1:
+            raise ValueError('210942 Definition lost a scenario transaction dependency')
+        if (_property(info_loader[0], 'Public')['value'] is not True or
+                _property(script_loader[0], 'Public')['value'] is not True or
+                _property(script_loader[0], 'GenerateCRC')['value'] is not True):
+            raise ValueError('210942 Definition changed transaction loader flags')
+        require_direct_transaction_load(
+            info, f'Scenarios/{SCENARIO}/ScenarioLoader.txn')
+        require_direct_transaction_load(
+            loader, f'Scenarios/{SCENARIO}/GDScript.txn')
     dictionaries = sorted(
         _property(obj, 'FileName')['value']
         for graph in graphs.values() for obj in graph['objects']
@@ -979,7 +1291,7 @@ def _definition_contract(raw):
             for prop in obj['properties']:
                 if prop['property_name']!='DicoToken': collect(prop['value'])
     isolated=[value for value in text_hashes if bytes.fromhex(value).startswith(b'RDLN')]
-    return {'script_provider':'current Definition/GDScript', 'tour_limit':tour,
+    return {'revision':revision, 'script_provider':'current Definition/GDScript', 'tour_limit':tour,
             'nato_score_to_reach':nato, 'pact_score_to_reach':pact,
             'reinforcement_unlock_turn':unlock_turn,
             'reinforcement_battalion_count':len(pawns),
@@ -1005,16 +1317,19 @@ def _vanilla_maps(language):
     """Extract the last game-provided MAPS dictionary for one language."""
     if language not in VANILLA_MAPS:
         raise ValueError(f'Unsupported MAPS language: {language}')
-    relative, digest = VANILLA_MAPS[language]
+    if (GAME_DATA/CURRENT_MAPS_ARCHIVE).is_file():
+        relative = CURRENT_MAPS_ARCHIVE
+        resource = f'{CURRENT_MAPS_PREFIX}{language}.dic'
+        digest = CURRENT_VANILLA_MAPS[language]
+    else:
+        relative, digest = LEGACY_VANILLA_MAPS[language]
+        resource = f'AllPlatforms/Localisation/{language}/Localisation/Core/MAPS.dic'
     pack = GAME_DATA/relative
-    raw = pack.read_bytes()
-    header, entries, _ = read_directory(raw)
-    resource = f'AllPlatforms/Localisation/{language}/Localisation/Core/MAPS.dic'
-    found = [entry for entry in entries if entry.path == resource]
-    if len(found) != 1:
-        raise ValueError(f'Missing or ambiguous vanilla MAPS resource: {resource}')
-    entry = found[0]
-    result = raw[header.file_offset+entry.offset:header.file_offset+entry.offset+entry.size]
+    archive = ResourceSet.archive(pack)
+    try:
+        result = archive.read(resource)
+    except KeyError as exc:
+        raise ValueError(f'Missing vanilla MAPS resource: {resource}') from exc
     if sha256(result) != digest:
         raise ValueError(f'Vanilla MAPS fingerprint mismatch: {language}')
     # Parse it as part of the source contract, not only as an opaque blob.
@@ -1162,6 +1477,8 @@ def _remap_definition_hashes(raw, mapping):
 def build_current_definition(source, config_path, dictionary_keys):
     source, config_path = Path(source).resolve(), Path(config_path).resolve()
     raw = source.read_bytes()
+    if sha256(raw) == SUPPORTED_DEFINITIONS['210942'][0]:
+        return clone_210942_definition(source, config_path, dictionary_keys)
     if sha256(raw) != DEFINITION_SHA:
         raise ValueError('Current Definition source fingerprint mismatch')
     config = json.loads(config_path.read_text(encoding='utf-8'))['campaign']
@@ -1254,6 +1571,7 @@ def build_current_details(source, config_path):
     payloads={}
     expected_layers={
         DETAILS_LAYERS[0][0]:{
+            'AIZones.sav','CamPaths_LevelDesign.ndfbin','Items.sav',
             'out/CommandZone.ndfbin','out/DeploymentZone.ndfbin',
             'out/IAStratZone.ndfbin','out/LevelDesign.ndfbin',
             'out/MapStrategies.ndfbin','out/PlayableZone.ndfbin'},
@@ -1302,10 +1620,12 @@ def build_current_details(source, config_path):
 
 
 def assemble_current_candidate(modgen_output, localisation_source, destination, config_path,
-                               validate=True):
+                               validate=True, definition_revision='211352'):
     paths = [Path(p).resolve() for p in (modgen_output,localisation_source,destination,config_path)]
     modgen_output, localisation_source, destination, config_path = paths
     if destination.exists(): raise FileExistsError(f'Refusing to replace candidate: {destination}')
+    validate_modgen_layout((modgen_output / 'Config.ini').read_bytes(),
+                           generated_layout(modgen_output / 'Gen'))
     # The full Gen tree is essential: it contains ModGen's resource registry,
     # which mounts the compiled dictionaries into the game's ZZ: namespace.
     def ignore_generator_state(directory, names):
@@ -1324,7 +1644,11 @@ def assemble_current_candidate(modgen_output, localisation_source, destination, 
     generated=localisation_source/'Gen/Localisation/Localisation'
     if not generated.is_dir(): raise ValueError('Compiled localisation source is missing')
     mapping=_hash_mapping(_dictionary_keys(generated))
-    definition,_=build_current_definition(GAME_DATA/'201602/Scenarios/CampagneStrat_Bruderkrieg_Definition.dat',config_path,mapping.keys())
+    if definition_revision not in SUPPORTED_DEFINITIONS:
+        raise ValueError(f'Unsupported current Definition revision: {definition_revision}')
+    definition_source = (GAME_DATA/definition_revision/'Scenarios'/
+                         'CampagneStrat_Bruderkrieg_Definition.dat')
+    definition,_=build_current_definition(definition_source,config_path,mapping.keys())
     details,_=build_current_details(GAME_DATA/'197351/201602/Scenarios/CampagneStrat_Bruderkrieg_Details.dat',config_path)
     scenarios=destination/'Scenarios';scenarios.mkdir(exist_ok=True)
     (scenarios/f'{SCENARIO}_Definition.dat').write_bytes(definition)
@@ -1361,8 +1685,10 @@ def assemble_current_candidate(modgen_output, localisation_source, destination, 
 
 def validate_current_candidate(root, config_path):
     root,config_path=Path(root).resolve(),Path(config_path).resolve()
+    layout = generated_layout(root / 'Gen')
     config=json.loads(config_path.read_text(encoding='utf-8'))
     config_raw=(root/'Config.ini').read_bytes()
+    validate_modgen_layout(config_raw, layout)
     validate_scenario_config(config_raw, DISPLAY_NAME)
     archives={'Definition':root/f'Scenarios/{SCENARIO}_Definition.dat',
               'Details':root/f'Scenarios/{SCENARIO}_Details.dat'}
@@ -1384,9 +1710,7 @@ def validate_current_candidate(root, config_path):
     casualty_state = _casualty_contract(archives['Definition'].read_bytes())
     choice_state = _choice_event_contract(archives['Definition'].read_bytes())
     initial_ai_state = _initial_ai_contract(archives['Definition'].read_bytes())
-    pawn_path=root/'Gen/NDF/GFX/Pawn.ndfbin'
-    if not pawn_path.is_file():
-        raise ValueError('Candidate lacks the strategic pawn registry')
+    pawn_path=graph_path(root / 'Gen', 'GFX/Pawn')
     _,pawn_graph=decode(pawn_path.read_bytes(),str(pawn_path))
     pawn_exports=set(pawn_graph['exports'].values())
     required_pawns={row['class_name'] for row in config['campaign']['spawn_keep']}

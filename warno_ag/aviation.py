@@ -118,7 +118,7 @@ def authored_airfield(row):
     ])
 
 
-def airfield_descriptor_contract(raw, compiled):
+def airfield_descriptor_contract(raw, compiled, *, layout):
     from uuid import UUID
     from .cndf import decode
     from .current_campaign import _property
@@ -126,8 +126,24 @@ def airfield_descriptor_contract(raw, compiled):
     fields = compiled.get('aviation', {}).get('airfields', [])
     if not fields:
         return {}
+    if layout not in ('.ndfbin', '.txn'):
+        raise ValueError('Unsupported compiled airfield layout')
     _, graph = decode(raw)
     objects = graph['objects']
+    standard_path = '$/GFX/Pawn/Descriptor_Unit_TestAirport'
+    standard_ids = [index for index, path in graph['exports'].items() if path == standard_path]
+    if len(standard_ids) != 1:
+        raise ValueError('Compiled standard airport export missing or ambiguous')
+    standard = objects[standard_ids[0]]
+    if standard['class'] != 'TEntityDescriptor':
+        raise ValueError('Compiled standard airport class mismatch')
+    standard_refs = _property(standard, 'ModulesDescriptors')['items']
+    standard_modules = {objects[ref['object_id']]['class']: ref['object_id']
+                        for ref in standard_refs}
+    shared_classes = ('TPositionModuleDescriptor', 'TLinkTeamModuleDescriptor',
+                      'TWargameBuildingModuleDescriptor')
+    if not all(kind in standard_modules for kind in shared_classes):
+        raise ValueError('Compiled standard airport modules are missing')
     expected_classes = {
         'TTypeUnitModuleDescriptor', 'TFlagsModuleDescriptor', 'TPositionModuleDescriptor',
         'TLinkTeamModuleDescriptor', 'TInfluenceMapModuleDescriptor',
@@ -151,6 +167,8 @@ def airfield_descriptor_contract(raw, compiled):
         if len(modules) != len(expected_classes) or {module['class'] for module in modules} != expected_classes:
             raise ValueError('Airfield module inventory mismatch: ' + field['id'])
         by_class = {module['class']: module for module in modules}
+        if any(by_class[kind]['id'] != standard_modules[kind] for kind in shared_classes):
+            raise ValueError('Airfield standard module binding mismatch: ' + field['id'])
 
         def value(kind, name, default=None):
             return next((prop['value'].get('value') for prop in by_class[kind]['properties']
@@ -159,15 +177,32 @@ def airfield_descriptor_contract(raw, compiled):
         expected = (
             ('TTypeUnitModuleDescriptor', 'MotherCountry', field['country'], None),
             ('TTypeUnitModuleDescriptor', 'Coalition', 0 if field['side'] == 'nato' else 1, 0),
-            ('TPositionModuleDescriptor', '_ShortDatabaseName', 'BuildingPositionModuleDescriptor', None),
-            ('TLinkTeamModuleDescriptor', '_ShortDatabaseName', 'LinkTeamModuleDescriptor', None),
             ('TInfluenceMapModuleDescriptor', 'InfluenceStrength', 1.0, None),
             ('TInfluenceMapModuleDescriptor', 'MinimumInfluenceStrength', 1.0, None),
             ('TInfluenceMapModuleDescriptor', 'StrengthDecayPerSecond', 0.0, 0.0),
             ('TInfluenceMapModuleDescriptor', 'PreventsDecayInZone', True, False),
-            ('TWargameBuildingModuleDescriptor', '_ShortDatabaseName', 'StrategicBuildingModuleDescriptor', None),
             ('TStrategicPositionModuleDescriptor', 'KernelRadius', 1, None),
         )
+        if layout == '.ndfbin':
+            expected += (
+                ('TPositionModuleDescriptor', '_ShortDatabaseName', 'BuildingPositionModuleDescriptor', None),
+                ('TLinkTeamModuleDescriptor', '_ShortDatabaseName', 'LinkTeamModuleDescriptor', None),
+                ('TWargameBuildingModuleDescriptor', '_ShortDatabaseName', 'StrategicBuildingModuleDescriptor', None),
+            )
+        else:
+            new_shapes = {
+                'TPositionModuleDescriptor': {'InitialCollisionPlane': 1, 'InGeoDb': True},
+                'TLinkTeamModuleDescriptor': {},
+                'TWargameBuildingModuleDescriptor': {
+                    'BoundingBoxMinInLBU': [-10.0, -10.0, 0.0],
+                    'BoundingBoxMaxInLBU': [10.0, 10.0, 10.0],
+                },
+            }
+            for kind, shape in new_shapes.items():
+                properties = by_class[kind]['properties']
+                values = {prop['property_name']: prop['value'].get('value') for prop in properties}
+                if len(values) != len(properties) or values != shape:
+                    raise ValueError('Airfield 210942 module shape mismatch: ' + field['id'] + ': ' + kind)
         for kind, name, wanted, default in expected:
             if value(kind, name, default) != wanted:
                 raise ValueError('Airfield property mismatch: ' + field['id'] + ': ' + name)

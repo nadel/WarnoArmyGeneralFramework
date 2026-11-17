@@ -21,10 +21,11 @@ from .storage import sha256
 from .event_localisation import publish_ingame_choices, validate_ingame_choices, script_choice_keys
 from .modgen_registry import authored_build_name
 from .ai_control import mission_cooperates
+from .bruderkrieg_script_layout import pinned_script_object_id, script_revision, set_tag_guid, tag_guid
 
 
 DEFAULT_DETAILS = GAME_DATA / "197351/201602/Scenarios/CampagneStrat_Bruderkrieg_Details.dat"
-DEFAULT_DEFINITION = GAME_DATA / "201602/Scenarios/CampagneStrat_Bruderkrieg_Definition.dat"
+DEFAULT_DEFINITION = GAME_DATA / "211352/Scenarios/CampagneStrat_Bruderkrieg_Definition.dat"
 DEFAULT_CONFIG = Path(__file__).resolve().parent / "data/native-adapter.json"
 
 
@@ -530,7 +531,7 @@ def _capture_deadline_contract(graph, compiled):
     for item, operator in ((before, 2), (expired, 5)):
         compare = target(item, 'Operator')
         if (item['class'] != 'TGDConditionVariable'
-                or _property(item, 'Variable')['object_id'] != 381
+                or _property(item, 'Variable')['object_id'] != pinned_script_object_id(graph, 381)
                 or _property(compare, 'OperatorType')['value'] != operator
                 or _property(compare, 'Value')['value'] != rule['before_turn']):
             raise ValueError('Capture deadline strict turn boundary differs')
@@ -582,7 +583,7 @@ def _authored_event_contract(graph, compiled):
         return rows
 
     def scheduled(value, trigger, side):
-        camp = 284 if side == "nato" else 283
+        camp = pinned_script_object_id(graph, 284 if side == "nato" else 283)
         if 'capture_deadline' in trigger:
             sequence=target(value,'TGDDescriptorSequential');wait_ref,action_ref=actions(sequence,2)
             wait=target(wait_ref,'TGDDescriptorWaitCondition');condition=target(field(wait,'Condition'),'TGDConditionAnd')
@@ -598,7 +599,7 @@ def _authored_event_contract(graph, compiled):
                 compare=target(field(number,'Operator'),'TGDOperatorIntegerCompare')
                 require(field(compare,'Value').get('value')==trigger['turn']
                         and field(compare, 'OperatorType', {'value': 0}).get('value') == 0
-                        and field(number, 'Variable').get('object_id') == 381,
+                        and field(number, 'Variable').get('object_id') == pinned_script_object_id(graph, 381),
                         'Deadline notice has wrong turn')
                 timing=target(parts[1],'TGDConditionStrategicIsPlayerTurn')
             require(field(timing,'Camp').get('object_id')==camp,'Deadline notice side mismatch')
@@ -650,7 +651,7 @@ def _authored_event_contract(graph, compiled):
         if "turn" in trigger:
             number = target(conditions[0], "TGDConditionVariable")
             compare = target(field(number, "Operator"), "TGDOperatorIntegerCompare")
-            require(field(number, "Variable").get("object_id") == 381
+            require(field(number, "Variable").get("object_id") == pinned_script_object_id(graph, 381)
                     and field(compare, "OperatorType", {"value": 0}).get("value") == 0
                     and field(compare, "Value").get("value") == trigger["turn"],
                     "trigger turn mismatch")
@@ -687,7 +688,7 @@ def _authored_event_contract(graph, compiled):
         require(sorted((field(obj, 'AddToScore').get('value'),
                         field(obj, 'Camp').get('object_id'), field(obj, 'ScoreType').get('value'))
                        for obj in score_actions) == sorted((row['score'],
-                        284 if row['side'] == 'nato' else 283, 5)
+                        pinned_script_object_id(graph, 284 if row['side'] == 'nato' else 283), 5)
                         for row in expected if 'score' in row), 'choice score effect mismatch')
         ap_actions = [objects[object_id] for object_id in reachable
                       if objects[object_id]['class'] == 'TGDDescriptorChangePawnActionPoint']
@@ -858,7 +859,7 @@ def _authored_event_contract(graph, compiled):
         wait = target(wait_ref, 'TGDDescriptorWaitCondition')
         condition = target(field(wait, 'Condition'), 'TGDConditionVariable')
         compare = target(field(condition, 'Operator'), 'TGDOperatorIntegerCompare')
-        require(field(condition, 'Variable').get('object_id') == 381
+        require(field(condition, 'Variable').get('object_id') == pinned_script_object_id(graph, 381)
                 and field(compare, 'OperatorType').get('value') == 5
                 and field(compare, 'Value').get('value') == wing['withdraw_turn'],
                 'air-wing withdrawal turn mismatch')
@@ -873,7 +874,7 @@ def _authored_event_contract(graph, compiled):
         initial = actions(launch)[1]
         container = target(initial, 'TGDDescriptorSimultaneous')
         for value, wing in zip(actions(container, len(initial_wings)), initial_wings):
-            effects(value, [wing], 284 if wing['side'] == 'nato' else 283)
+            effects(value, [wing], pinned_script_object_id(graph, 284 if wing['side'] == 'nato' else 283))
 
 
 def _cinematic_script_contract(graph, compiled, reachable):
@@ -905,12 +906,13 @@ def _cinematic_script_contract(graph, compiled, reachable):
         cameras = [objects[item] for item in reachable
                    if objects[item]['class'] == 'TGDDescriptorCutsceneStartCameraPath']
         if (len(cameras) != 2
-                or {_property(obj, 'VisibleByCamp')['object_id'] for obj in cameras} != {283, 284}
+                or {_property(obj, 'VisibleByCamp')['object_id'] for obj in cameras}
+                != {pinned_script_object_id(graph, 283), pinned_script_object_id(graph, 284)}
                 or any(_property(obj, 'CameraPathName')['value'] != 'camera'
                        or _property(obj, 'StartFromCurrentCameraPosition')['value']
                        or _property(obj, 'TimeInSecond')['value'] > 0.02 for obj in cameras)):
             raise ValueError('Both introductions must explicitly establish the overview camera')
-    for sequence_id in (588, 690, 691):
+    for sequence_id in (pinned_script_object_id(graph, oid) for oid in (588, 690, 691)):
         if sequence_id not in reachable:
             raise ValueError('A native end-game result branch is unreachable')
         actions = _property(objects[sequence_id], 'SubActions')['items']
@@ -927,6 +929,7 @@ def _decisive_victory_contract(graph, compiled):
     if not policy:
         return None
     objects = graph['objects']
+    source_id = lambda old_id: pinned_script_object_id(graph, old_id)
     def target(obj, field):
         return objects[_property(obj, field)['object_id']]
     def owner(condition, flag_id, side):
@@ -937,7 +940,7 @@ def _decisive_victory_contract(graph, compiled):
         alliance = next((p['value']['value'] for p in condition['properties']
                          if p['property_name'] == 'Alliance'), 0)
         if (alliance != (1 if side == 'nato' else 0)
-                or [_property(tag, 'GUID'+str(i))['value'] for i in range(1, 5)] != list(_int32_words(flag['guid']))):
+                or tag_guid(tag) != flag['guid']):
             raise ValueError('Decisive victory capture flag or coalition differs')
     def ending(sequence, side):
         if sequence['class'] != 'TGDDescriptorSequential':
@@ -947,34 +950,39 @@ def _decisive_victory_contract(graph, compiled):
                 or [_property(end, k)['value'] for k in ('VictoryReason', 'VictoryType', 'WinningAlliance')]
                 != [6, 6, 1 if side == 'nato' else 0]):
             raise ValueError('Decisive victory result was changed')
-    owner(target(objects[384], 'Condition'), policy['nato_capture'], 'nato')
-    owner(target(objects[385], 'Condition'), policy['pact_capture'], 'pact')
-    ending(target(objects[384], 'ActionsReussi'), 'nato')
-    failure = target(objects[384], 'ConditionEchec')
-    expected_failure = ([_property(objects[385], 'Condition')['object_id']]
-                        if policy.get('pact_capture_immediate', True) else []) + [409]
+    owner(target(objects[source_id(384)], 'Condition'), policy['nato_capture'], 'nato')
+    owner(target(objects[source_id(385)], 'Condition'), policy['pact_capture'], 'pact')
+    ending(target(objects[source_id(384)], 'ActionsReussi'), 'nato')
+    failure = target(objects[source_id(384)], 'ConditionEchec')
+    expected_failure = ([_property(objects[source_id(385)], 'Condition')['object_id']]
+                        if policy.get('pact_capture_immediate', True) else []) + [source_id(409)]
     if failure['class'] != 'TGDConditionOr' or [x['object_id'] for x in _property(failure, 'SousConditions')['items']] != expected_failure:
         raise ValueError('Decisive victory failure must follow opposing capture or time limit')
-    dispatch = objects[_property(objects[402], 'SubActions')['items'][0]['object_id']]
+    dispatch = objects[_property(objects[source_id(402)], 'SubActions')['items'][0]['object_id']]
     if dispatch['class'] != 'TGDDescriptorIfThenElse':
         raise ValueError('Decisive victory failure dispatch differs')
     owner(target(dispatch, 'Condition'), policy['pact_capture'], 'pact')
     ending(target(dispatch, 'EffetIfTrue'), 'pact')
-    if _property(dispatch, 'EffetIfFalse')['object_id'] != 448:
+    if _property(dispatch, 'EffetIfFalse')['object_id'] != source_id(448):
         raise ValueError('Decisive victory lost its time-limit ending')
-    if (_property(objects[384], 'BonusScoreMission')['value'] != 0
-            or _property(objects[385], 'BonusScoreMission')['value'] != 0
-            or target(objects[385], 'ActionsReussi')['class'] != 'TGDDescriptorWaitDuration'):
+    if ((script_revision(graph) == '201602' and any(
+            _property(objects[source_id(oid)], 'BonusScoreMission')['value'] != 0
+            for oid in (384, 385)))
+            or (script_revision(graph) == '210942' and any(
+                prop['property_name'] == 'BonusScoreMission'
+                for oid in (384, 385)
+                for prop in objects[source_id(oid)]['properties']))
+            or target(objects[source_id(385)], 'ActionsReussi')['class'] != 'TGDDescriptorWaitDuration'):
         raise ValueError('Decisive capture must not duplicate scoring or ending')
     time_value = {'draw':3,'nato':6,'pact':0}[policy['time_limit']]
-    if (_property(objects[586], 'Value')['value'] != time_value
-            or [x['object_id'] for x in _property(objects[448], 'SubActions')['items']] != [514]
-            or [_property(objects[688], k)['value'] for k in ('VictoryReason', 'VictoryType')] != [6, 3]):
+    if (_property(objects[source_id(586)], 'Value')['value'] != time_value
+            or [x['object_id'] for x in _property(objects[source_id(448)], 'SubActions')['items']] != [source_id(514)]
+            or [_property(objects[source_id(688)], k)['value'] for k in ('VictoryReason', 'VictoryType')] != [6, 3]):
         raise ValueError('Time-limit stalemate must not be overridden by score ratios')
     if policy['time_limit'] != 'draw':
-        if _property(objects[454],'OperatorType')['value'] != 0:
+        if _property(objects[source_id(454)],'OperatorType')['value'] != 0:
             raise ValueError('Scripted deadline winner must be decided when the final turn begins')
-        end = objects[920 if policy['time_limit']=='nato' else 924]
+        end = objects[source_id(920 if policy['time_limit']=='nato' else 924)]
         if [_property(end,k)['value'] for k in ('VictoryReason','VictoryType','WinningAlliance')] != [6,6,1 if policy['time_limit']=='nato' else 0]:
             raise ValueError('Time-limit winner must be scripted without score-ratio reclassification')
     return dict(policy)
@@ -1001,9 +1009,8 @@ def _recapture_ai_contract(graph, compiled, reachable, group_sides, scripted_gro
         positions = _property(recovery, 'Positions')['items']
         side = expected[group]
         flag = next(row for row in compiled['map']['flags'] if row['id'] == policy[side])
-        words = list(_int32_words(flag['guid']))
         def matches_tag(tag):
-            return tag['class'] == 'TGDTagPosition' and [_property(tag, 'GUID' + str(i))['value'] for i in range(1, 5)] == words
+            return tag['class'] == 'TGDTagPosition' and tag_guid(tag) == flag['guid']
         if len(positions) != 1 or not matches_tag(objects[positions[0]['object_id']]):
             continue
         condition = objects[_property(node, 'Condition')['object_id']]
@@ -1021,6 +1028,15 @@ def authored_script_contract(raw, compiled):
     """Prove the executable campaign boundary from a compiled GDScript."""
     _, graph = decode(raw)
     from .authored_compaction import script_root, verify_release_script
+    if script_root(graph) == 284 and graph['objects'][284]['class'] == 'TGDDescriptorLaunchEffetMap':
+        compiled = copy.deepcopy(compiled)
+        script_slots = compiled['adapter']['script']
+        for key in ('root', 'launch', 'startup_groups', 'strategic_kernel',
+                    'turn_loop', 'campaign_content'):
+            script_slots[key] = pinned_script_object_id(graph, script_slots[key])
+        for key in ('score_victory', 'legacy_launch_presentations'):
+            script_slots[key] = [pinned_script_object_id(graph, oid)
+                                 for oid in script_slots[key]]
     if script_root(graph) != compiled['adapter']['script']['root']:
         reference, compaction = verify_release_script(raw, compiled)
         report = authored_script_contract(reference, compiled)
@@ -1029,10 +1045,12 @@ def authored_script_contract(raw, compiled):
         from .map_registration import dynamic_script_registration_contract
         dynamic_script_registration_contract(graph, compiled)
     objects = graph["objects"]
+    source_id = lambda old_id: pinned_script_object_id(graph, old_id)
     root = compiled["adapter"]["script"]["root"]
     reachable = _reachable_objects(graph, root)
     script = compiled["adapter"]["script"]
-    legacy_roots = set(range(386, 392)) | set(script["legacy_launch_presentations"])
+    legacy_roots = {pinned_script_object_id(graph, oid) for oid in range(386, 392)} \
+                   | set(script["legacy_launch_presentations"])
     if reachable & legacy_roots:
         raise ValueError("Reachable legacy Bruderkrieg content remains")
     launch_ids = [item["object_id"] for item in
@@ -1098,14 +1116,14 @@ def authored_script_contract(raw, compiled):
         raise ValueError("Authored launch contains non-authored actions")
     frozen = frozen_rows
     if frozen and frozen_version == 1:
-        clear = {p["property_name"]: p["value"] for p in objects[296]["properties"]}
+        clear = {p["property_name"]: p["value"] for p in objects[source_id(296)]["properties"]}
         if (clear.get("ActionPointNumber", {}).get("value", 0) != 0
-                or clear["UnitsGroup"]["object_id"] != 309
-                or _property(objects[619], "Effet")["value"] != "$/GFX/EffectCapacity/UnitEffect_ArmyGen_No_regen_PA"
-                or _property(objects[746], "Value")["value"] != frozen[0]["frozen_turns"]
-                or _property(objects[871], "Value")["value"] != frozen[0]["frozen_turns"]
-                or _property(objects[529], "ActionPointNumber")["value"] != frozen[0]["action_points"]
-                or not {325, 471, 528, 529, 616, 617, 618, 619} <= reachable):
+                or clear["UnitsGroup"]["object_id"] != source_id(309)
+                or _property(objects[source_id(619)], "Effet")["value"] != "$/GFX/EffectCapacity/UnitEffect_ArmyGen_No_regen_PA"
+                or _property(objects[source_id(746)], "Value")["value"] != frozen[0]["frozen_turns"]
+                or _property(objects[source_id(871)], "Value")["value"] != frozen[0]["frozen_turns"]
+                or _property(objects[source_id(529)], "ActionPointNumber")["value"] != frozen[0]["action_points"]
+                or not {source_id(oid) for oid in (325, 471, 528, 529, 616, 617, 618, 619)} <= reachable):
             raise ValueError("Native frozen-state lifecycle is broken")
     if frozen:
         if frozen_version >= 2:
@@ -1124,7 +1142,7 @@ def authored_script_contract(raw, compiled):
                     raise ValueError('Frozen lifecycle must begin on its owner turn and clear AP')
                 wait = objects[steps[0]['object_id']]
                 condition = objects[_property(wait, 'Condition')['object_id']]
-                own_camp = 284 if row['side'] == 'nato' else 283
+                own_camp = source_id(284 if row['side'] == 'nato' else 283)
                 if (condition['class'] != 'TGDConditionStrategicIsPlayerTurn'
                         or _property(condition, 'Camp')['object_id'] != own_camp):
                     raise ValueError('Frozen initialization is bound to the wrong coalition')
@@ -1153,7 +1171,7 @@ def authored_script_contract(raw, compiled):
                     raise ValueError('Frozen counter must wait before decrementing')
                 camps = [_property(objects[_property(x, 'Condition')['object_id']], 'Camp')['object_id']
                          for x in countdown_steps[:2]]
-                if camps != [283 if own_camp == 284 else 284, own_camp]:
+                if camps != [source_id(283) if own_camp == source_id(284) else source_id(284), own_camp]:
                     raise ValueError('Frozen counter follows the wrong side turns')
                 if frozen_version == 2:
                     if _property(capacity, 'Effet')['value'] != '$/GFX/EffectCapacity/UnitEffect_ArmyGen_No_regen_PA':
@@ -1168,7 +1186,7 @@ def authored_script_contract(raw, compiled):
                     false_compare=objects[_property(false_condition,'Operator')['object_id']]
                     if (len(gate_steps)!=2 or gate_actions['class']!='TGDDescriptorSimultaneous'
                             or ending_wait['class']!='TGDDescriptorWaitCondition'
-                            or _property(false_condition,'Variable')['object_id']!=381
+                            or _property(false_condition,'Variable')['object_id']!=source_id(381)
                             or _property(false_compare,'Value')['value']!=0):
                         raise ValueError('Frozen AP gate must remain pending until release')
                     phases=_property(gate_actions,'SubActions')['items']
@@ -1227,10 +1245,11 @@ def authored_script_contract(raw, compiled):
                 raise ValueError('Frozen pawn countdown starts at the wrong turn')
     kernel_ids = [item["object_id"] for item in
                   _property(objects[script["strategic_kernel"]], "SubActions")["items"]]
-    if kernel_ids != [315, 316, 317, 318, 319]:
+    if kernel_ids != [source_id(oid) for oid in (315, 316, 317, 318, 319)]:
         raise ValueError("Authored strategic kernel contains an extra mission block")
     if compiled['adapter'].get('ai_startup_version') == 2 and not (
-            _property(objects[349], 'Duree')['value'] > _property(objects[352], 'Duree')['value']):
+            _property(objects[source_id(349)], 'Duree')['value'] >
+            _property(objects[source_id(352)], 'Duree')['value']):
         raise ValueError('Authored AI orders must be assigned before its controller starts')
     content = _property(objects[script["campaign_content"]], "SubActions")["items"]
     if [item["object_id"] for item in content[:2]] != script["score_victory"]:
@@ -1314,9 +1333,9 @@ def authored_script_contract(raw, compiled):
             if _property(create, 'NbUnit')['value'] != 1:
                 raise ValueError('AI production must create each battalion once')
             position = objects[_property(create, 'Position')['object_id']]
-            words = [_property(position, f'GUID{i}')['value'] for i in range(1, 5)]
+            guid = tag_guid(position)
             point, = [item for item in compiled['production']['deployment_points']
-                      if list(_int32_words(item['guid'])) == words]
+                      if item['guid'] == guid]
             export = _property(create, 'TypeUnit')['value'].rsplit('/', 1)[-1]
             actual_locations[export, point['id']] += 1
         if actual_locations != expected_locations:
@@ -1335,8 +1354,7 @@ def authored_script_contract(raw, compiled):
         wing, = [row for row in air_wings
                  if '$/GFX/Pawn/' + row['unit_export'] == _property(create, 'TypeUnit')['value']]
         position = objects[_property(create, 'Position')['object_id']]
-        words = [_property(position, f'GUID{index}')['value'] for index in range(1, 5)]
-        if words != list(_int32_words(wing['position_guid'])):
+        if tag_guid(position) != wing['position_guid']:
             raise ValueError('Air wing airport position mismatch')
         if _property(create, 'NbUnit')['value'] != 1:
             raise ValueError('Air wing must be created exactly once')
@@ -1400,11 +1418,11 @@ def authored_script_contract(raw, compiled):
     runtime_specs += compiled["reinforcements"]
     for create in ground_creates:
         position = objects[_property(create, "Position")['object_id']]
-        words = [_property(position, f'GUID{i}')['value'] for i in range(1, 5)]
-        spec, = [row for row in runtime_specs if list(_int32_words(row['position_guid'])) == words]
+        guid = tag_guid(position)
+        spec, = [row for row in runtime_specs if row['position_guid'] == guid]
         order = spec['ai']
         group_members[_property(create,'Group')['object_id']] = [spec.get('spawn',spec.get('battalion'))]
-        group_sides[_property(create,'Group')['object_id']]='nato' if _property(create,'Camp')['object_id']==284 else 'pact'
+        group_sides[_property(create,'Group')['object_id']]='nato' if _property(create,'Camp')['object_id']==source_id(284) else 'pact'
         defensive = order['type'] in {'defend', 'hold', 'reserve', 'support', 'air_support'}
         expected_counts[_property(create, 'Group')['object_id']] = (
             1 if defensive or ai_mission_version == 1 else
@@ -1481,7 +1499,7 @@ def authored_script_contract(raw, compiled):
             condition = objects[_property(gates[0], 'Condition')['object_id']]
             idle = objects[_property(gates[0], 'EffetIfTrue')['object_id']]
             if (condition['class'] != 'TGDConditionCutSceneIsCampControllableByLocalPlayer'
-                    or _property(condition, 'Camp')['object_id'] != (284 if side == 'nato' else 283)
+                    or _property(condition, 'Camp')['object_id'] != source_id(284 if side == 'nato' else 283)
                     or idle['class'] != 'TGDDescriptorWaitDuration' or _property(idle, 'Duree')['value'] != 0):
                 raise ValueError('Early AI mission human-control gate owns the wrong side')
             for mission in group_missions:
@@ -1541,10 +1559,10 @@ def authored_script_contract(raw, compiled):
         check_order(group, operational["order"], operational['deployments'][0]['side'])
     for create in ground_creates:
         position = objects[_property(create, "Position")["object_id"]]
-        words = [_property(position, f"GUID{i}")["value"] for i in range(1, 5)]
-        spec, = [row for row in runtime_specs if list(_int32_words(row["position_guid"])) == words]
+        guid = tag_guid(position)
+        spec, = [row for row in runtime_specs if row['position_guid'] == guid]
         check_order(_property(create, "Group")["object_id"], spec["ai"],
-                    'nato' if _property(create, 'Camp')['object_id'] == 284 else 'pact')
+                    'nato' if _property(create, 'Camp')['object_id'] == source_id(284) else 'pact')
     for production_group in directed_groups:
         for member, export in zip(production_group['battalions'], production_group['unit_exports']):
             order = production_group.get('member_ai', {}).get(member, production_group['ai'])
@@ -1553,7 +1571,7 @@ def authored_script_contract(raw, compiled):
         raise ValueError("Both generic strategic AI controllers must remain reachable")
     controllers=[objects[i] for i in reachable if objects[i]['class']=='TGDDescriptorIAStrategicScripted']
     roles={'pact':'attacker','nato':'defender',**compiled['campaign'].get('ai_policy',{}).get('native_strategies',{})}
-    expected={(283 if side=='pact' else 284,1 if mode=='attacker' else 2) for side,mode in roles.items()}
+    expected={(source_id(283 if side=='pact' else 284),1 if mode=='attacker' else 2) for side,mode in roles.items()}
     if {(_property(o,'Camp')['object_id'],_property(o,'Strategy')['value']) for o in controllers}!=expected:
         raise ValueError('Native controller roles differ from the authored attack/defense plan')
     if ai_mission_version>=6:
@@ -1576,7 +1594,7 @@ def authored_script_contract(raw, compiled):
     if actual_date != compiled["campaign"]["date"]:
         raise ValueError("Authored initial date mismatch")
     for oid, field in ((344, "turns"), (406, "score_to_win"), (410, "score_to_win")):
-        if _property(objects[oid], "Value")["value"] != compiled["campaign"][field]:
+        if _property(objects[source_id(oid)], "Value")["value"] != compiled["campaign"][field]:
             raise ValueError("Authored turn/score rule mismatch")
     return {
         "reachable_objects": len(reachable),
@@ -1616,6 +1634,9 @@ def compile_authored_script(raw, compiled):
         from .refresh_ai import ensure_aa_schema
         raw=ensure_aa_schema(raw)
     doc, graph = decode(raw)
+    revision = script_revision(graph)
+    source_id = lambda old_id: pinned_script_object_id(graph, old_id)
+    pact_camp, nato_camp = source_id(283), source_id(284)
     ai_mission_version = compiled['adapter'].get('ai_mission_version', 1)
     if ai_mission_version not in (1, 2, 3, 4, 5, 6, 7):
         raise ValueError('Unknown authored AI mission version')
@@ -1626,7 +1647,7 @@ def compile_authored_script(raw, compiled):
     strategies=compiled['campaign'].get('ai_policy',{}).get('native_strategies',{})
     for obj in objects:
         if obj['class']=='TGDDescriptorIAStrategicScripted':
-            side='nato' if _property(obj,'Camp')['object_id']==284 else 'pact'
+            side='nato' if _property(obj,'Camp')['object_id']==nato_camp else 'pact'
             if side in strategies:_property(obj,'Strategy')['value']=1 if strategies[side]=='attacker' else 2
     original_count = len(objects)
     databases = [obj for obj in objects if obj["class"] == "TCutsceneDescriptorDatabase"]
@@ -1712,8 +1733,15 @@ def compile_authored_script(raw, compiled):
         return found[0]
 
     def patch_tag_guid(object_id, guid):
-        for index, word in enumerate(_int32_words(guid), 1):
-            _property(objects[object_id], f"GUID{index}")["value"] = word
+        set_tag_guid(objects[object_id], guid)
+
+    def tag_properties(class_name, guid):
+        if revision == '210942':
+            return [prop(class_name, 'GameDesignAddonId',
+                         {'type_id': 26, 'type': 'guid', 'reference_prefix': False,
+                          'value_hex': guid})]
+        return [prop(class_name, 'GUID' + str(index), integer(word))
+                for index, word in enumerate(_int32_words(guid), 1)]
 
     dynamic_tags = []
     if compiled['adapter'].get('registration') == 'dynamic':
@@ -1733,8 +1761,7 @@ def compile_authored_script(raw, compiled):
             path = '$/GDScript/GdItems/' + folder + '/' + name
             if path in graph['exports'].values():
                 raise ValueError('Dynamic tag export collision: ' + path)
-            object_id = add(class_name, [prop(class_name, 'GUID' + str(index), integer(word))
-                           for index, word in enumerate(_int32_words(guid), 1)])
+            object_id = add(class_name, tag_properties(class_name, guid))
             graph['exports'][object_id] = path
             dynamic_tags.append(object_id)
 
@@ -1750,9 +1777,9 @@ def compile_authored_script(raw, compiled):
         runtime_tags[row["id"]] = object_id
 
     # Campaign scalar rules.
-    _property(objects[344], "Value")["value"] = compiled["campaign"]["turns"]
-    _property(objects[406], "Value")["value"] = compiled["campaign"]["score_to_win"]
-    _property(objects[410], "Value")["value"] = compiled["campaign"]["score_to_win"]
+    _property(objects[source_id(344)], "Value")["value"] = compiled["campaign"]["turns"]
+    _property(objects[source_id(406)], "Value")["value"] = compiled["campaign"]["score_to_win"]
+    _property(objects[source_id(410)], "Value")["value"] = compiled["campaign"]["score_to_win"]
     dates = [obj for obj in objects if obj["class"] == "TGDDescriptorSetInitialDate"]
     if len(dates) != 1:
         raise ValueError("Pinned initial-date descriptor changed")
@@ -1762,21 +1789,29 @@ def compile_authored_script(raw, compiled):
 
     campaign_id = compiled["campaign"]["id"]
     if compiled['adapter'].get('ai_startup_version') == 2:
-        _property(objects[349], 'Duree')['value'] = 3.0
-    _property(objects[384], "ObjectiveText")["value_hex"] = authored_text_key(campaign_id, "victory", "nato").hex()
-    _property(objects[385], "ObjectiveText")["value_hex"] = authored_text_key(campaign_id, "victory", "pact").hex()
+        _property(objects[source_id(349)], 'Duree')['value'] = 3.0
+    _property(objects[source_id(384)], "ObjectiveText")["value_hex"] = authored_text_key(campaign_id, "victory", "nato").hex()
+    _property(objects[source_id(385)], "ObjectiveText")["value_hex"] = authored_text_key(campaign_id, "victory", "pact").hex()
+    if compiled['adapter'].get('strategic_map'):
+        # Custom maps replace the stock circular zones. The Pact objective's
+        # optional map marker still points to one of those zones.
+        pact_objective = objects[source_id(385)]
+        pact_objective['properties'] = [prop for prop in pact_objective['properties']
+                                        if prop['property_name'] != 'Position']
     # End-game presentation is campaign-specific; retain only the generic
     # dispatch action which asks the engine for the actual victory type.
-    for sequence_id in (402, 403, 407):
+    for sequence_id in (source_id(402), source_id(403), source_id(407)):
         actions = _property(objects[sequence_id], "SubActions")
-        generic = [item for item in actions["items"] if item.get("object_id") == 448]
+        generic = [item for item in actions["items"] if item.get("object_id") == source_id(448)]
         if len(generic) != 1:
             raise ValueError("Pinned generic end-game dispatch changed")
         actions["items"] = generic
         actions["length"] = 1
     # The dispatch itself also contains stock cutscenes and achievements.
     # Keep its native victory classification and end-game actions only.
-    for sequence_id, end_id in ((588, 688), (690, 920), (691, 924)):
+    for sequence_id, end_id in ((source_id(588), source_id(688)),
+                                (source_id(690), source_id(920)),
+                                (source_id(691), source_id(924))):
         if objects[end_id]["class"] != "TGDDescriptorTriggerEndGame":
             raise ValueError("Pinned end-game action changed")
         actions = _property(objects[sequence_id], "SubActions")
@@ -1825,7 +1860,7 @@ def compile_authored_script(raw, compiled):
         objective_ids.append(add("TGDDescriptorGereObjectifWithVariableOwner", [
             prop("TGDDescriptorGereObjectifWithVariableOwner", "BonusScoreIncomeMission", integer(flag["hold_score"])),
             prop("TGDDescriptorGereObjectifWithVariableOwner", "BonusScoreMission", integer(flag["capture_score"])),
-            prop("TGDDescriptorGereObjectifWithVariableOwner", "LabelComponent", _property(objects[386], "LabelComponent")),
+            prop("TGDDescriptorGereObjectifWithVariableOwner", "LabelComponent", _property(objects[source_id(386)], "LabelComponent")),
             prop("TGDDescriptorGereObjectifWithVariableOwner", "ObjectiveName", loc(name_key)),
             prop("TGDDescriptorGereObjectifWithVariableOwner", "Position", ref(position, "TGDTagPosition")),
             prop("TGDDescriptorGereObjectifWithVariableOwner", "ShowEtiquette", boolean(True)),
@@ -1851,7 +1886,7 @@ def compile_authored_script(raw, compiled):
             if side not in ('nato','pact'):
                 raise ValueError('Early AI mission registration needs its owning side')
             local = add('TGDConditionCutSceneIsCampControllableByLocalPlayer', [
-                prop('TGDConditionCutSceneIsCampControllableByLocalPlayer','Camp',ref(284 if side=='nato' else 283,'TGDVariableCamp'))])
+                prop('TGDConditionCutSceneIsCampControllableByLocalPlayer','Camp',ref(nato_camp if side=='nato' else pact_camp,'TGDVariableCamp'))])
             no_op = add('TGDDescriptorWaitDuration',[prop('TGDDescriptorWaitDuration','Duree',floating(0))])
             gate = add('TGDDescriptorIfThenElse',[
                 prop('TGDDescriptorIfThenElse','Condition',ref(local,'TGDConditionCutSceneIsCampControllableByLocalPlayer')),
@@ -1962,7 +1997,7 @@ def compile_authored_script(raw, compiled):
                 'TGDDescriptorSequential')
 
     def side_turn_condition(side):
-        camp = 284 if side == "nato" else 283
+        camp = nato_camp if side == "nato" else pact_camp
         return add("TGDConditionStrategicIsPlayerTurn", [
             prop("TGDConditionStrategicIsPlayerTurn", "Camp", ref(camp, "TGDVariableCamp")),
         ])
@@ -1973,7 +2008,7 @@ def compile_authored_script(raw, compiled):
         ])
         number = add("TGDConditionVariable", [
             prop("TGDConditionVariable", "Operator", ref(compare, "TGDOperatorIntegerCompare")),
-            prop("TGDConditionVariable", "Variable", ref(381, "TGDVariableInteger")),
+            prop("TGDConditionVariable", "Variable", ref(source_id(381), "TGDVariableInteger")),
         ])
         side_turn = side_turn_condition(side)
         return add("TGDConditionAnd", [
@@ -2086,7 +2121,7 @@ def compile_authored_script(raw, compiled):
             mission_class = "TGDDescriptorSequential"
         mission_roots.append((mission, mission_class))
 
-    startup = _property(objects[291], "SubActions")
+    startup = _property(objects[source_id(291)], "SubActions")
     startup["items"] = [ref(item, "TGDDescriptorAddUnitGroupListToUnitGroup") for item in collectors]
     frozen_sequences = []
     frozen_launch = []
@@ -2098,11 +2133,12 @@ def compile_authored_script(raw, compiled):
 
     def owned_frozen_shell(deployment):
         """Bind the stock countdown to its owner and start after that owner's turn begins."""
-        own_camp = 284 if deployment['side'] == 'nato' else 283
-        other_camp = 283 if own_camp == 284 else 284
+        own_camp = nato_camp if deployment['side'] == 'nato' else pact_camp
+        other_camp = pact_camp if own_camp == nato_camp else nato_camp
         pawn_group = add('TGDVariableUnitGroup')
         pawn_tag = unit_tag(deployment['adapter_slot']['name'])
-        fixed = {309:pawn_group, 365:pawn_tag, 284:own_camp, 283:other_camp, 381:381}
+        fixed = {source_id(309):pawn_group, source_id(365):pawn_tag,
+                 nato_camp:own_camp, pact_camp:other_camp, source_id(381):source_id(381)}
         cloned = {}
 
         def transplant(old_id):
@@ -2114,7 +2150,7 @@ def compile_authored_script(raw, compiled):
             new_id = add(source['class'])
             cloned[old_id] = new_id
             values = copy.deepcopy(source['properties'])
-            if old_id == 471:
+            if old_id == source_id(471):
                 steps = next(p['value'] for p in values if p['property_name'] == 'SubActions')
                 steps.update(items=steps['items'][:2], length=2)
 
@@ -2132,22 +2168,24 @@ def compile_authored_script(raw, compiled):
             objects[new_id]['properties'] = values
             return new_id
 
-        collector, clear, timeline = transplant(325), transplant(296), transplant(471)
+        collector, clear, timeline = (transplant(source_id(325)),
+                                      transplant(source_id(296)),
+                                      transplant(source_id(471)))
         objects[clear]['properties'].append(prop('TGDDescriptorChangePawnActionPoint',
                                                 'ActionPointNumber', floating(0)))
-        _property(objects[cloned[746]], 'Value')['value'] = deployment['frozen_turns']
-        _property(objects[cloned[871]], 'Value')['value'] = deployment['frozen_turns'] + 1
-        _property(objects[cloned[529]], 'ActionPointNumber')['value'] = float(deployment['action_points'])
-        label = objects[cloned[617]]
+        _property(objects[cloned[source_id(746)]], 'Value')['value'] = deployment['frozen_turns']
+        _property(objects[cloned[source_id(871)]], 'Value')['value'] = deployment['frozen_turns'] + 1
+        _property(objects[cloned[source_id(529)]], 'ActionPointNumber')['value'] = float(deployment['action_points'])
+        label = objects[cloned[source_id(617)]]
         _property(label, 'FoldedText')['value_hex'] = authored_text_key(campaign_id, 'frozen', 'countdown').hex()
         _property(label, 'Text')['value_hex'] = authored_text_key(campaign_id, 'frozen', 'empty').hex()
         _property(label, 'VisibleByCamps').update(items=[ref(own_camp, 'TGDVariableCamp')], length=1)
         # Wait for the other side, then the next owner turn, before reducing
         # the displayed remaining count. No decrement happens on the first turn.
-        _property(objects[cloned[618]], 'SubActions').update(items=[
-            ref(cloned[749], 'TGDDescriptorWaitCondition'),
-            ref(cloned[748], 'TGDDescriptorWaitCondition'),
-            ref(cloned[747], 'TGDDescriptorModifieVariableInteger')], length=3)
+        _property(objects[cloned[source_id(618)]], 'SubActions').update(items=[
+            ref(cloned[source_id(749)], 'TGDDescriptorWaitCondition'),
+            ref(cloned[source_id(748)], 'TGDDescriptorWaitCondition'),
+            ref(cloned[source_id(747)], 'TGDDescriptorModifieVariableInteger')], length=3)
         first_turn = add('TGDDescriptorWaitCondition', [
             prop('TGDDescriptorWaitCondition', 'Condition', ref(
                 side_turn_condition(deployment['side']), 'TGDConditionStrategicIsPlayerTurn'))])
@@ -2159,8 +2197,8 @@ def compile_authored_script(raw, compiled):
             ref(first_turn, 'TGDDescriptorWaitCondition'),
             *refresh_delay,
             ref(clear, 'TGDDescriptorChangePawnActionPoint'),
-            ref(cloned[528], 'TGDDescriptorCompetition'),
-            ref(cloned[529], 'TGDDescriptorChangePawnActionPoint')], length=4+len(refresh_delay))
+            ref(cloned[source_id(528)], 'TGDDescriptorCompetition'),
+            ref(cloned[source_id(529)], 'TGDDescriptorChangePawnActionPoint')], length=4+len(refresh_delay))
         if frozen_version >= 3:
             suppress=[]
             for turn in range(2,deployment['frozen_turns']+1):
@@ -2176,14 +2214,14 @@ def compile_authored_script(raw, compiled):
                 prop('TGDDescriptorSimultaneous','NbExecutions',uint(1))])
             zero_compare=add('TGDOperatorIntegerCompare',[prop('TGDOperatorIntegerCompare','Value',integer(0))])
             never=add('TGDConditionVariable',[
-                prop('TGDConditionVariable','Variable',ref(381,'TGDVariableInteger')),
+                prop('TGDConditionVariable','Variable',ref(source_id(381),'TGDVariableInteger')),
                 prop('TGDConditionVariable','Operator',ref(zero_compare,'TGDOperatorIntegerCompare'))])
             pending=add('TGDDescriptorWaitCondition',[prop('TGDDescriptorWaitCondition','Condition',ref(never,'TGDConditionVariable'))])
             gate=add('TGDDescriptorSequential',[
                 prop('TGDDescriptorSequential','SubActions',listref([
                     ref(gate,'TGDDescriptorSimultaneous'),ref(pending,'TGDDescriptorWaitCondition')])),
                 prop('TGDDescriptorSequential','NbExecutions',uint(1))])
-            phases=_property(objects[cloned[528]],'SubActions')
+            phases=_property(objects[cloned[source_id(528)]],'SubActions')
             phases['items'][-1]=ref(gate,'TGDDescriptorSequential')
         return collector, timeline
 
@@ -2191,7 +2229,9 @@ def compile_authored_script(raw, compiled):
         """Transplant the pinned working stock lifecycle for another pawn."""
         pawn_tag = unit_tag(deployment["adapter_slot"]["name"])
         pawn_group = add("TGDVariableUnitGroup")
-        fixed = {309: pawn_group, 365: pawn_tag, 283: 283, 284: 284, 381: 381}
+        fixed = {source_id(309): pawn_group, source_id(365): pawn_tag,
+                 pact_camp: pact_camp, nato_camp: nato_camp,
+                 source_id(381): source_id(381)}
         cloned = {}
 
         def transplant(old_id):
@@ -2219,15 +2259,15 @@ def compile_authored_script(raw, compiled):
             objects[new_id]["properties"] = values
             return new_id
 
-        collector = transplant(325)
+        collector = transplant(source_id(325))
         _property(objects[collector], 'ListGroupSource').update(
             items=[ref(pawn_tag, 'TGDTagUnitGroup')], length=1)
-        clear = transplant(296)
-        timeline = transplant(471)
-        _property(objects[cloned[746]], "Value")["value"] = deployment["frozen_turns"]
-        _property(objects[cloned[871]], "Value")["value"] = deployment["frozen_turns"]
-        _property(objects[cloned[529]], "ActionPointNumber")["value"] = float(deployment["action_points"])
-        label = objects[cloned[617]]
+        clear = transplant(source_id(296))
+        timeline = transplant(source_id(471))
+        _property(objects[cloned[source_id(746)]], "Value")["value"] = deployment["frozen_turns"]
+        _property(objects[cloned[source_id(871)]], "Value")["value"] = deployment["frozen_turns"]
+        _property(objects[cloned[source_id(529)]], "ActionPointNumber")["value"] = float(deployment["action_points"])
+        label = objects[cloned[source_id(617)]]
         _property(label, "FoldedText")["value_hex"] = authored_text_key(
             campaign_id, "frozen", "countdown").hex()
         _property(label, "Text")["value_hex"] = authored_text_key(
@@ -2253,24 +2293,24 @@ def compile_authored_script(raw, compiled):
                 and deployment["adapter_slot"]["name"] != "P0_C0_pion_RFA_5PzD_142PzG_1"):
             raise ValueError("Profile assigned an unsupported frozen shell")
         if not frozen_sequences:
-            collector_id, clear_id, timeline_id = 325, 296, 471
-            _property(objects[325], 'ListGroupSource').update(
+            collector_id, clear_id, timeline_id = source_id(325), source_id(296), source_id(471)
+            _property(objects[source_id(325)], 'ListGroupSource').update(
                 items=[ref(unit_tag(deployment['adapter_slot']['name']), 'TGDTagUnitGroup')],
                 length=1)
-            _property(objects[529], "ActionPointNumber")["value"] = float(deployment["action_points"])
-            _property(objects[746], "Value")["value"] = deployment["frozen_turns"]
-            _property(objects[871], "Value")["value"] = deployment["frozen_turns"]
+            _property(objects[source_id(529)], "ActionPointNumber")["value"] = float(deployment["action_points"])
+            _property(objects[source_id(746)], "Value")["value"] = deployment["frozen_turns"]
+            _property(objects[source_id(871)], "Value")["value"] = deployment["frozen_turns"]
         else:
             collector_id, clear_id, timeline_id = clone_frozen_shell(deployment)
         startup["items"].append(ref(collector_id, "TGDDescriptorAddUnitGroupListToUnitGroup"))
         frozen_launch.append(ref(clear_id, "TGDDescriptorChangePawnActionPoint"))
         # Object 471 is the native, working countdown/no-regeneration/restore
         # sequence.  Its final stock notification is removed.
-        sequence = _property(objects[471], "SubActions")
+        sequence = _property(objects[source_id(471)], "SubActions")
         sequence["items"] = sequence["items"][:2]
         sequence["length"] = 2
         labels = [obj for obj in objects if obj["class"] == "TGDDescriptorDrawLabelOnPosition"
-                  and any(p["property_name"] == "Group" and p["value"].get("object_id") == 309
+                  and any(p["property_name"] == "Group" and p["value"].get("object_id") == source_id(309)
                           for p in obj["properties"])]
         if len(labels) != 1:
             raise ValueError("Pinned frozen countdown label changed")
@@ -2307,13 +2347,13 @@ def compile_authored_script(raw, compiled):
     # and create exactly the four catalogued event battalions.  Retarget their
     # spawn/mission tags to authored coordinates and schedule them from the
     # campaign-content root, after its two-second kernel delay.
-    launch = _property(objects[290], "SubActions")
+    launch = _property(objects[source_id(290)], "SubActions")
     launch_ids = [item["object_id"] for item in launch["items"]]
-    if 301 not in launch_ids:
+    if source_id(301) not in launch_ids:
         raise ValueError("Pinned strategic kernel is absent from launch")
-    kernel = _property(objects[301], "SubActions")
+    kernel = _property(objects[source_id(301)], "SubActions")
     kernel_ids = [item.get("object_id") for item in kernel["items"]]
-    if kernel_ids[:5] != [315, 316, 317, 318, 319]:
+    if kernel_ids[:5] != [source_id(oid) for oid in (315, 316, 317, 318, 319)]:
         raise ValueError("Pinned strategic kernel layout changed")
     # The compatibility bootstrap used by the old prototype appended a block
     # of five overlapping stock-group missions here.  It must not survive in
@@ -2351,7 +2391,7 @@ def compile_authored_script(raw, compiled):
         group = wing_groups[effect['battalion']] if aircraft else add("TGDVariableUnitGroup")
         marker_id = next(row["id"] for row in compiled["map"]["runtime_positions"]
                          if row["guid"] == effect["position_guid"])
-        camp = 284 if side == "nato" else 283
+        camp = nato_camp if side == "nato" else pact_camp
         create = add("TGDDescriptorCreateUnitOnPosition", [
             prop("TGDDescriptorCreateUnitOnPosition", "Camp", ref(camp, "TGDVariableCamp")),
             prop("TGDDescriptorCreateUnitOnPosition", "Group", ref(group, "TGDVariableUnitGroup")),
@@ -2391,7 +2431,7 @@ def compile_authored_script(raw, compiled):
             class_name = 'TGDDescriptorAddScoreCamp'
             action = add(class_name, [
                 prop(class_name, 'AddToScore', integer(effect['score'])),
-                prop(class_name, 'Camp', ref(284 if effect['side'] == 'nato' else 283,
+                prop(class_name, 'Camp', ref(nato_camp if effect['side'] == 'nato' else pact_camp,
                                              'TGDVariableCamp')),
                 prop(class_name, 'ScoreType', integer(5)),
             ])
@@ -2418,7 +2458,7 @@ def compile_authored_script(raw, compiled):
 
     def cinematic_presentation(slides, side, keys, start_camera=False):
         """Show a numbered series of image-backed dialogs in one native flow."""
-        camp = 284 if side == 'nato' else 283
+        camp = nato_camp if side == 'nato' else pact_camp
         dialogs = []
         for slide, key in zip(slides, keys):
             body = add('TGDDescriptorCutsceneTextComponent', [
@@ -2479,7 +2519,7 @@ def compile_authored_script(raw, compiled):
             presentation = cinematic_presentation(slides, side, [
                 authored_text_key(campaign_id, 'intro', side, str(index))
                 for index in range(len(slides))], start_camera=True)
-            camp = 284 if side == 'nato' else 283
+            camp = nato_camp if side == 'nato' else pact_camp
             local = add('TGDConditionCutSceneIsCampControllableByLocalPlayer', [
                 prop('TGDConditionCutSceneIsCampControllableByLocalPlayer',
                      'Camp', ref(camp, 'TGDVariableCamp'))])
@@ -2537,7 +2577,7 @@ def compile_authored_script(raw, compiled):
                 prop("TGDDescriptorCutsceneTextureComponent", "TextureFile",
                      string(event["adapter_image"])),
             ]) if event['adapter_image'] is not None else None
-            camp = 284 if event["side"] == "nato" else 283
+            camp = nato_camp if event["side"] == "nato" else pact_camp
             dialog = add("TGDDescriptorCutsceneDialog", [
                 prop("TGDDescriptorCutsceneDialog", "AfficherBoutonPause", boolean(True)),
                 prop("TGDDescriptorCutsceneDialog", "AfficherDevantFlou", boolean(True)),
@@ -2604,7 +2644,7 @@ def compile_authored_script(raw, compiled):
             prop('TGDDescriptorCutsceneTextureComponent', 'UIComponentName', string('Texture1')),
             prop('TGDDescriptorCutsceneTextureComponent', 'TextureFile', string(event['adapter_image'])),
         ])
-        camp = 284 if event['side'] == 'nato' else 283
+        camp = nato_camp if event['side'] == 'nato' else pact_camp
         selected = choice_variables[event['id']] if event['id'] in choice_variables else add(
             'TGDVariableInteger', [prop('TGDVariableInteger', 'Value', integer(99))])
         dialog_class = 'TGDDescriptorCutsceneDialogWithMultipleChoice'
@@ -2701,7 +2741,7 @@ def compile_authored_script(raw, compiled):
         index = pawn_import(path)
         group = add("TGDVariableUnitGroup")
         marker = runtime_tags[reinforcement["id"]]
-        camp = 284 if reinforcement["side"] == "nato" else 283
+        camp = nato_camp if reinforcement["side"] == "nato" else pact_camp
         create = add("TGDDescriptorCreateUnitOnPosition", [
             prop("TGDDescriptorCreateUnitOnPosition", "Camp", ref(camp, "TGDVariableCamp")),
             prop("TGDDescriptorCreateUnitOnPosition", "Group", ref(group, "TGDVariableUnitGroup")),
@@ -2723,13 +2763,14 @@ def compile_authored_script(raw, compiled):
         reinforcement_roots.append((wait_then(effect, "TGDDescriptorSequential", condition),
                                     "TGDDescriptorSequential"))
 
-    content_items = [(384, "TGDDescriptorGereObjectif"), (385, "TGDDescriptorGereObjectif")]
+    content_items = [(source_id(384), "TGDDescriptorGereObjectif"),
+                     (source_id(385), "TGDDescriptorGereObjectif")]
     content_items += [(item, "TGDDescriptorGereObjectifWithVariableOwner") for item in objective_ids]
     content_items += mission_roots + frozen_sequences + intro_roots + scheduled_events + reinforcement_roots
     if deadline_rule:
         compare=add('TGDOperatorIntegerCompare',[prop('TGDOperatorIntegerCompare','OperatorType',integer(2)),
             prop('TGDOperatorIntegerCompare','Value',integer(deadline_rule['before_turn']))])
-        before=add('TGDConditionVariable',[prop('TGDConditionVariable','Variable',ref(381,'TGDVariableInteger')),
+        before=add('TGDConditionVariable',[prop('TGDConditionVariable','Variable',ref(source_id(381),'TGDVariableInteger')),
             prop('TGDConditionVariable','Operator',ref(compare,'TGDOperatorIntegerCompare'))])
         ownership=flag_owner_condition(deadline_rule['flag'],deadline_rule['owner'])
         captured=add('TGDConditionAnd',[prop('TGDConditionAnd','SousConditions',listref([
@@ -2741,7 +2782,7 @@ def compile_authored_script(raw, compiled):
         capture_flow=wait_then(latch,'TGDDescriptorModifieVariableInteger',captured)
         end_compare=add('TGDOperatorIntegerCompare',[prop('TGDOperatorIntegerCompare','OperatorType',integer(5)),
             prop('TGDOperatorIntegerCompare','Value',integer(deadline_rule['before_turn']))])
-        expired=add('TGDConditionVariable',[prop('TGDConditionVariable','Variable',ref(381,'TGDVariableInteger')),
+        expired=add('TGDConditionVariable',[prop('TGDConditionVariable','Variable',ref(source_id(381),'TGDVariableInteger')),
             prop('TGDConditionVariable','Operator',ref(end_compare,'TGDOperatorIntegerCompare'))])
         stop=add('TGDDescriptorWaitCondition',[prop('TGDDescriptorWaitCondition','Condition',ref(expired,'TGDConditionVariable'))])
         monitor=add('TGDDescriptorCompetition',[prop('TGDDescriptorCompetition','SubActions',listref([
@@ -2765,7 +2806,7 @@ def compile_authored_script(raw, compiled):
                 tag_constraint=add('TGDContrainteOnUnitTag',[
                     prop('TGDContrainteOnUnitTag','Tag',string(wing['tracking_tag']))])
                 camp_constraint=add('TGDContrainteOnUnitTeam',[
-                    prop('TGDContrainteOnUnitTeam','Camp',ref(284 if wing['side']=='nato' else 283,'TGDVariableCamp'))])
+                    prop('TGDContrainteOnUnitTeam','Camp',ref(nato_camp if wing['side']=='nato' else pact_camp,'TGDVariableCamp'))])
                 constraints=add('TGDContrainteOnUnitAllContrainte',[
                     prop('TGDContrainteOnUnitAllContrainte','ContrainteList',listref([
                         ref(tag_constraint,'TGDContrainteOnUnitTag'),ref(camp_constraint,'TGDContrainteOnUnitTeam')]))])
@@ -2793,7 +2834,7 @@ def compile_authored_script(raw, compiled):
                 continue
             compare=add('TGDOperatorIntegerCompare',[prop('TGDOperatorIntegerCompare','OperatorType',integer(5)),
                 prop('TGDOperatorIntegerCompare','Value',integer(wing['withdraw_turn']))])
-            condition=add('TGDConditionVariable',[prop('TGDConditionVariable','Variable',ref(381,'TGDVariableInteger')),
+            condition=add('TGDConditionVariable',[prop('TGDConditionVariable','Variable',ref(source_id(381),'TGDVariableInteger')),
                 prop('TGDConditionVariable','Operator',ref(compare,'TGDOperatorIntegerCompare'))])
             remove=add('TGDDescriptorKillAllUnit',[prop('TGDDescriptorKillAllUnit','GroupList',listref([
                 ref(wing_groups[wing['battalion']],'TGDVariableUnitGroup')]))])
@@ -2812,7 +2853,7 @@ def compile_authored_script(raw, compiled):
                 prop("TGDStrategicReinforcementGroup", "SpawnPositionsSortedByPriority",
                      listref([ref(runtime_tags[point], "TGDTagPosition") for point in division["deployment_points"]])),
             ])
-        for side, camp in (("nato", 284), ("pact", 283)):
+        for side, camp in (("nato", nato_camp), ("pact", pact_camp)):
             groups = [division_ids[row["id"]] for row in production["divisions"] if row["side"] == side]
             if groups:
                 class_name = "TGDDescriptorStrategicSetPossibleSpawnPositionsForProduction"
@@ -2834,7 +2875,7 @@ def compile_authored_script(raw, compiled):
             action = (add(class_name, [
                 prop(class_name, "Pawns", listref(pawns)),
                 prop(class_name, "DisplayName", loc(authored_text_key(campaign_id, "regiment", group["id"]))),
-                prop(class_name, "Camp", ref(284 if group["side"] == "nato" else 283, "TGDVariableCamp")),
+                prop(class_name, "Camp", ref(nato_camp if group["side"] == "nato" else pact_camp, "TGDVariableCamp")),
                 prop(class_name, "ReinforcementGroup", ref(division_ids[group["division"]], "TGDStrategicReinforcementGroup")),
                 prop(class_name, "UnlockAtTurnVariable", ref(turn, "TGDVariableInteger")),
             ]), class_name)
@@ -2876,7 +2917,7 @@ def compile_authored_script(raw, compiled):
                         path = "$/GFX/Pawn/" + export
                         class_name = "TGDDescriptorCreateUnitOnPosition"
                         creates.append(add(class_name, [
-                            prop(class_name, "Camp", ref(284 if group["side"] == "nato" else 283,
+                            prop(class_name, "Camp", ref(nato_camp if group["side"] == "nato" else pact_camp,
                                                          "TGDVariableCamp")),
                             prop(class_name, "Group", ref(
                                 unit_group if member_groups is None else member_groups[member_index],
@@ -2940,7 +2981,7 @@ def compile_authored_script(raw, compiled):
                 return gate_choices(timed, 'TGDDescriptorSequential', group.get('when', []))[0]
 
             side_branches = []
-            for side, camp in (("nato", 284), ("pact", 283)):
+            for side, camp in (("nato", nato_camp), ("pact", pact_camp)):
                 side_groups = [row for row in production["groups"] if row["side"] == side]
                 if not side_groups:
                     continue
@@ -3032,7 +3073,7 @@ def compile_authored_script(raw, compiled):
                     ref(landing_status, 'TGDDescriptorIfThenElse')])),
                 prop('TGDDescriptorSequential', 'NbExecutions', uint(1)),
             ])
-            camp = 284 if side == 'nato' else 283
+            camp = nato_camp if side == 'nato' else pact_camp
             local = add('TGDConditionCutSceneIsCampControllableByLocalPlayer', [
                 prop('TGDConditionCutSceneIsCampControllableByLocalPlayer',
                      'Camp', ref(camp, 'TGDVariableCamp'))])
@@ -3045,9 +3086,9 @@ def compile_authored_script(raw, compiled):
         # The pinned generic dispatcher reads the current NATO victory type:
         # 3 is a draw; 4–6 are NATO victories; lower types are NATO defeats.
         for sequence_id, nato_result, pact_result in (
-                (588, 'stagnation', 'stagnation'),
-                (690, 'victory', 'defeat'),
-                (691, 'defeat', 'victory')):
+                (source_id(588), 'stagnation', 'stagnation'),
+                (source_id(690), 'victory', 'defeat'),
+                (source_id(691), 'defeat', 'victory')):
             actions = _property(objects[sequence_id], 'SubActions')
             if len(actions['items']) != 1:
                 raise ValueError('Pinned end-game dispatch is not isolated')
@@ -3076,42 +3117,46 @@ def compile_authored_script(raw, compiled):
         nato_end, pact_end = capture_end('nato'), capture_end('pact')
         nato_condition = flag_owner_condition(policy['nato_capture'], 'nato')
         pact_condition = flag_owner_condition(policy['pact_capture'], 'pact')
-        _property(objects[384], 'Condition').update(ref(nato_condition, 'TGDConditionPositionInInfluenceMap'))
-        _property(objects[385], 'Condition').update(ref(pact_condition, 'TGDConditionPositionInInfluenceMap'))
-        _property(objects[384], 'ActionsReussi').update(ref(nato_end, 'TGDDescriptorSequential'))
+        _property(objects[source_id(384)], 'Condition').update(ref(nato_condition, 'TGDConditionPositionInInfluenceMap'))
+        _property(objects[source_id(385)], 'Condition').update(ref(pact_condition, 'TGDConditionPositionInInfluenceMap'))
+        _property(objects[source_id(384)], 'ActionsReussi').update(ref(nato_end, 'TGDDescriptorSequential'))
         failure_conditions = ([ref(pact_condition, 'TGDConditionPositionInInfluenceMap')]
                               if policy.get('pact_capture_immediate', True) else [])
-        failure_conditions.append(ref(409, 'TGDConditionVariable'))
+        failure_conditions.append(ref(source_id(409), 'TGDConditionVariable'))
         failure = add('TGDConditionOr', [prop('TGDConditionOr', 'SousConditions', listref(failure_conditions))])
-        _property(objects[384], 'ConditionEchec').update(ref(failure, 'TGDConditionOr'))
+        _property(objects[source_id(384)], 'ConditionEchec').update(ref(failure, 'TGDConditionOr'))
         dispatcher = add('TGDDescriptorIfThenElse', [
             prop('TGDDescriptorIfThenElse', 'Condition', ref(pact_condition, 'TGDConditionPositionInInfluenceMap')),
             prop('TGDDescriptorIfThenElse', 'EffetIfTrue', ref(pact_end, 'TGDDescriptorSequential')),
-            prop('TGDDescriptorIfThenElse', 'EffetIfFalse', ref(448, 'TGDDescriptorSequential'))])
-        _property(objects[402], 'SubActions').update(items=[ref(dispatcher, 'TGDDescriptorIfThenElse')], length=1)
+            prop('TGDDescriptorIfThenElse', 'EffetIfFalse', ref(source_id(448), 'TGDDescriptorSequential'))])
+        _property(objects[source_id(402)], 'SubActions').update(items=[ref(dispatcher, 'TGDDescriptorIfThenElse')], length=1)
         no_op = add('TGDDescriptorWaitDuration', [prop('TGDDescriptorWaitDuration', 'Duree', floating(0))])
-        _property(objects[385], 'ActionsReussi').update(ref(no_op, 'TGDDescriptorWaitDuration'))
+        _property(objects[source_id(385)], 'ActionsReussi').update(ref(no_op, 'TGDDescriptorWaitDuration'))
         for objective in (384, 385):
-            _property(objects[objective], 'BonusScoreMission')['value'] = 0
-            _property(objects[objective], 'ObjectiveEtiquetteText')['value_hex'] = authored_text_key(campaign_id, 'frozen', 'empty').hex()
+            target = objects[source_id(objective)]
+            if revision == '201602':
+                _property(target, 'BonusScoreMission')['value'] = 0
+            elif any(prop['property_name'] == 'BonusScoreMission' for prop in target['properties']):
+                raise ValueError('Unexpected 210942 objective bonus field')
+            _property(target, 'ObjectiveEtiquetteText')['value_hex'] = authored_text_key(campaign_id, 'frozen', 'empty').hex()
         # If neither decisive capture occurred by the time limit, both sides
         # receive a stalemate. Score ratios cannot silently override it.
-        objects[586]['properties'] = [prop('TGDVariableInteger', 'Value', integer(
+        objects[source_id(586)]['properties'] = [prop('TGDVariableInteger', 'Value', integer(
             {'draw':3,'nato':6,'pact':0}[policy['time_limit']]))]
-        _property(objects[448], 'SubActions').update(items=[ref(514, 'TGDDescriptorIfThenElse')], length=1)
-        _property(objects[688], 'VictoryReason')['value'] = 6
-        _property(objects[688], 'VictoryType')['value'] = 3
+        _property(objects[source_id(448)], 'SubActions').update(items=[ref(source_id(514), 'TGDDescriptorIfThenElse')], length=1)
+        _property(objects[source_id(688)], 'VictoryReason')['value'] = 6
+        _property(objects[source_id(688)], 'VictoryType')['value'] = 3
         if policy['time_limit'] != 'draw':
             # Stock deadlines use Tour > TourMax. The carrier withdrawal
             # requires exactly turns 15--19: twenty hours, then turn 20 closes
             # the operation before another player turn can extend the window.
-            _property(objects[454],'OperatorType')['value']=0
-            end = objects[920 if policy['time_limit']=='nato' else 924]
+            _property(objects[source_id(454)],'OperatorType')['value']=0
+            end = objects[source_id(920 if policy['time_limit']=='nato' else 924)]
             _property(end,'VictoryReason')['value']=6
             _property(end,'VictoryType')['value']=6
             _property(end,'WinningAlliance')['value']=1 if policy['time_limit']=='nato' else 0
 
-    content = _property(objects[353], "SubActions")
+    content = _property(objects[source_id(353)], "SubActions")
     content["items"] = [ref(item, class_name) for item, class_name in content_items]
     content["length"] = len(content["items"])
 
@@ -3125,8 +3170,8 @@ def compile_authored_script(raw, compiled):
             prop('TGDDescriptorSimultaneous', 'NbExecutions', uint(1)),
         ])
         aircraft_launch.append(ref(container, 'TGDDescriptorSimultaneous'))
-    launch["items"] = [ref(291, "TGDDescriptorSequential"), *aircraft_launch, *frozen_launch, *loss_launch,
-                       ref(301, "TGDDescriptorSimultaneous")]
+    launch["items"] = [ref(source_id(291), "TGDDescriptorSequential"), *aircraft_launch, *frozen_launch, *loss_launch,
+                       ref(source_id(301), "TGDDescriptorSimultaneous")]
     launch["length"] = len(launch["items"])
 
     base = {"classes": graph["classes"], "properties": graph["properties"],
@@ -3143,7 +3188,7 @@ def compile_authored_script(raw, compiled):
         result = rebuild_sections(tag_document, {'TOPO': struct.pack('<' + 'I' * len(top), *top)})
     _, check = decode(result)
     reachable = set()
-    pending = [282]
+    pending = [source_id(282)]
     while pending:
         item = pending.pop()
         if item in reachable:
@@ -3155,7 +3200,7 @@ def compile_authored_script(raw, compiled):
                 pending.append(value["object_id"])
             elif value.get("type") == "list":
                 pending.extend(x["object_id"] for x in value["items"] if "object_id" in x)
-    legacy_content = {386, 387, 388, 389, 390, 391}
+    legacy_content = {source_id(oid) for oid in (386, 387, 388, 389, 390, 391)}
     if reachable & legacy_content:
         raise ValueError("Authored script retains reachable Bruderkrieg content")
     semantic = authored_script_contract(result, compiled)
@@ -3178,14 +3223,18 @@ def build_authored_definition(compiled, localisation_root, source=DEFAULT_DEFINI
         source, config_path, _dictionary_keys(localisation_root))
     _, entries, _ = read_directory(prototype)
     payloads = _payloads(prototype)
-    name = "NDF/Scenarios/GDScript/CampagneStrat_RedLine1989.ndfbin"
-    if name not in payloads:
+    names = ("NDF/Scenarios/GDScript/CampagneStrat_RedLine1989.ndfbin",
+             "NDF/Scenarios/CampagneStrat_RedLine1989/GDScript.txn")
+    matches = [name for name in names if name in payloads]
+    if len(matches) != 1:
         raise ValueError("Prototype Definition lacks renamed GDScript")
+    name, = matches
     script, script_report = compile_authored_script(payloads[name], compiled)
     from .campaign_menu import patch_map_configuration
     replacements = {name: script}
     for key, data in payloads.items():
-        if '/MapConfiguration/' in key and key.endswith('ndfbin'):
+        if (('/MapConfiguration/' in key and key.endswith('.ndfbin'))
+                or key.endswith('/MapConfiguration.txn')):
             replacements[key] = patch_map_configuration(data, compiled)
     result = clone_v3(prototype, replacements, {})
     out_header, out_entries, _ = read_directory(result)
@@ -3202,17 +3251,21 @@ def compile_authored_definition(prototype, compiled):
     prototype = bytes(prototype)
     _, entries, _ = read_directory(prototype)
     payloads = _payloads(prototype)
-    name = f"NDF/Scenarios/GDScript/{SCENARIO}.ndfbin"
-    if name not in payloads:
+    names = (f"NDF/Scenarios/GDScript/{SCENARIO}.ndfbin",
+             f"NDF/Scenarios/{SCENARIO}/GDScript.txn")
+    matches = [name for name in names if name in payloads]
+    if len(matches) != 1:
         raise ValueError("Isolated Definition lacks its GDScript payload")
+    name, = matches
     script, report = compile_authored_script(payloads[name], compiled)
     from .authored_compaction import release_script
-    script, compaction = release_script(script)
+    script, compaction = release_script(script, compiled)
     report = {**report, 'compaction': compaction}
     from .campaign_menu import patch_map_configuration
     replacements = {name: script}
     for key, data in payloads.items():
-        if '/MapConfiguration/' in key and key.endswith('ndfbin'):
+        if (('/MapConfiguration/' in key and key.endswith('.ndfbin'))
+                or key.endswith('/MapConfiguration.txn')):
             replacements[key] = patch_map_configuration(data, compiled)
     result = clone_v3(prototype, replacements, {})
     _, after, _ = read_directory(result)
@@ -3407,8 +3460,9 @@ def patch_authored_localisation(root, compiled):
 
 def authored_oob_contract(root, compiled):
     """Compare actual compiled company/platoon packs against public YAML."""
+    from .generated_ndf import graph_path
     root = Path(root)
-    _, graph = decode((root / "Gen/NDF/GFX/Deck.ndfbin").read_bytes())
+    _, graph = decode(graph_path(root / 'Gen', 'GFX/Deck').read_bytes())
     exports = {path: oid for oid, path in graph["exports"].items()}
     loc = root / "Gen/Localisation/Localisation" / authored_build_name(root)
     texts = {}
@@ -3417,8 +3471,8 @@ def authored_oob_contract(root, compiled):
     authored_rows = [row['oob'] for row in compiled['battalions'] if 'oob' in row
                      and 'division_definition' in row['oob']]
     if authored_rows:
-        _, divisions = decode((root / 'Gen/NDF/GFX/Division.ndfbin').read_bytes())
-        _, commands = decode((root / 'Gen/NDF/UI/BattleOrder.ndfbin').read_bytes())
+        _, divisions = decode(graph_path(root / 'Gen', 'GFX/Division').read_bytes())
+        _, commands = decode(graph_path(root / 'Gen', 'UI/BattleOrder').read_bytes())
         division_exports = {path: divisions['objects'][oid] for oid, path in divisions['exports'].items()}
         command_exports = {path: commands['objects'][oid] for oid, path in commands['exports'].items()}
         for oob in authored_rows:
@@ -3507,12 +3561,19 @@ def validate_authored_candidate(root, compiled):
     from .battleground_policy import validate_authored_battleground_policy
     validate_authored_battleground_policy(compiled)
     root = Path(root).resolve()
-    from .modconfig import validate_scenario_config
+    from .modconfig import validate_scenario_config, validate_modgen_layout
+    from .generated_ndf import generated_layout
     from .campaign_identity import campaign_identity, definition_identity_contract
     identity = campaign_identity(compiled)
     scenario = identity['scenario']
     from .current_campaign import VANILLA_MAPS, _vanilla_maps
-    validate_scenario_config((root / "Config.ini").read_bytes(), identity['display_name'],
+    config_raw = (root / 'Config.ini').read_bytes()
+    graph_suffix = generated_layout(root / 'Gen')
+    validate_modgen_layout(config_raw, graph_suffix)
+    if graph_suffix == '.txn':
+        from .native_toolchain import verify_generated_tag_sources
+        verify_generated_tag_sources(root)
+    validate_scenario_config(config_raw, identity['display_name'],
                              local_mod_id=identity.get('local_mod_id'),
                              build_version=compiled.get('build_version'))
     if {path.name for path in (root / "Scenarios").glob("*.dat")} != {
@@ -3548,15 +3609,28 @@ def validate_authored_candidate(root, compiled):
                 raise ValueError("Authored runtime text mismatch")
     definition = root / f"Scenarios/{scenario}_Definition.dat"
     details = root / f"Scenarios/{scenario}_Details.dat"
-    pawn = root / "Gen/NDF/GFX/Pawn.ndfbin"
+    from .generated_ndf import graph_path
+    pawn = graph_path(root / 'Gen', 'GFX/Pawn')
     for path in (definition, details, pawn):
         if not path.is_file():
             raise ValueError(f"Authored candidate resource is missing: {path}")
     definition_payloads = _payloads(definition.read_bytes())
     definition_identity_contract(definition.read_bytes(), compiled)
-    script = definition_payloads[f"NDF/Scenarios/GDScript/{scenario}.ndfbin"]
-    script_report = authored_script_contract(script, compiled)
+    from .registry_localisation import validate_registry_localisation
+    validate_registry_localisation(root, scenario)
+    script_names = (f"NDF/Scenarios/GDScript/{scenario}.ndfbin",
+                    f"NDF/Scenarios/{scenario}/GDScript.txn")
+    matches = [definition_payloads[name] for name in script_names if name in definition_payloads]
+    if len(matches) != 1:
+        raise ValueError('Authored candidate has no unique script resource')
+    script, = matches
     _, script_graph = decode(script)
+    detail_payloads = _payloads(details.read_bytes())
+    runtime = detail_payloads["out/LevelDesign.ndfbin"]
+    if compiled['adapter'].get('strategic_map'):
+        from .map_registration import validate_script_map_positions
+        validate_script_map_positions(script_graph, runtime)
+    script_report = authored_script_contract(script, compiled)
     from .authored_compaction import script_root, validate_pawn_imports
     _, pawn_graph = decode(pawn.read_bytes())
     validate_pawn_imports(script_graph, pawn_graph)
@@ -3571,19 +3645,15 @@ def validate_authored_candidate(root, compiled):
     production_localisation = validate_ingame_choices(root, set(ingame_text['US']), ingame_text)
     state_report = pawn_state_contract(pawn.read_bytes(), compiled)
     from .pawn import pawn_strategy_contract, ghost_mimetic_contract
-    strategy_report = pawn_strategy_contract(pawn.read_bytes(), compiled)
+    strategy_report = pawn_strategy_contract(pawn.read_bytes(), compiled, layout=pawn.suffix)
     from .aviation import airfield_descriptor_contract
-    airfield_report = airfield_descriptor_contract(pawn.read_bytes(), compiled)
-    depiction = root / 'Gen/NDF/GFX/Depiction.ndfbin'
-    if not depiction.is_file():
-        raise ValueError('Missing ghost mimetic registry binary')
+    airfield_report = airfield_descriptor_contract(pawn.read_bytes(), compiled, layout=pawn.suffix)
+    depiction = graph_path(root / 'Gen', 'GFX/Depiction')
     ghost_report = ghost_mimetic_contract(depiction.read_bytes(), compiled)
     oob_report = authored_oob_contract(root, compiled)
-    detail_payloads = _payloads(details.read_bytes())
     expected_details, _ = build_authored_details(compiled)
     if details.read_bytes() != expected_details:
         raise ValueError("Authored geography content differs from compiled config")
-    runtime = detail_payloads["out/LevelDesign.ndfbin"]
     expected = {row["adapter_slot"]["name"]: row for row in compiled["deployments"]}
     active = [row for row in spawn_inventory(runtime)
               if row["auto_spawn"] and ("_pion_" in row["name"] or row['name'] in expected)]
@@ -3656,15 +3726,16 @@ def assemble_authored_candidate(base_candidate, destination, compiled, *, event_
     definition_path.write_bytes(definition)
     details, details_report = build_authored_details(compiled)
     (destination / f"Scenarios/{SCENARIO}_Details.dat").write_bytes(details)
-    pawn_path = destination / "Gen/NDF/GFX/Pawn.ndfbin"
+    from .generated_ndf import graph_path
+    pawn_path = graph_path(destination / 'Gen', 'GFX/Pawn')
     pawn, state_report = patch_authored_pawn_states(pawn_path.read_bytes(), compiled)
     pawn_path.write_bytes(pawn)
     localisation_report = patch_authored_localisation(destination, compiled)
     localisation_report['ingame'] = publish_ingame_choices(destination, authored_ingame_text(compiled))
-    from .campaign_identity import isolate_candidate_identity
+    from .campaign_identity import campaign_identity, isolate_candidate_identity
     isolate_candidate_identity(destination, compiled)
     from .registry_localisation import validate_registry_localisation
-    validate_registry_localisation(destination)
+    validate_registry_localisation(destination, campaign_identity(compiled)['scenario'])
     from .campaign_assets import stage_candidate_event_images, write_candidate_asset_metadata
     staged_event_art = stage_candidate_event_images(destination, compiled, event_images)
     write_candidate_asset_metadata(destination, compiled)
@@ -3692,6 +3763,10 @@ def package_authored_campaign(source, profile, modgen_output, destination, *,
     destination = Path(destination).resolve()
     if destination.exists():
         raise FileExistsError("Build destination already exists: " + str(destination))
+    from .generated_ndf import generated_layout
+    from .modconfig import validate_modgen_layout
+    layout = generated_layout(Path(modgen_output) / 'Gen')
+    validate_modgen_layout((Path(modgen_output) / 'Config.ini').read_bytes(), layout)
     from .battleground_policy import validate_authored_battleground_policy
     preview, _ = compile_campaign(source, profile)
     validate_authored_battleground_policy(preview)

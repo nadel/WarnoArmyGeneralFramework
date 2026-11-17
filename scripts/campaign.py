@@ -81,28 +81,33 @@ def inputs(source, game, output):
     from warno_ag.event_images import compile_event_images
     from warno_ag.world_source import prepare_world_source
     from warno_ag.game_resources import GameResources
-    from warno_ag.cndf import decode
-    from warno_ag.native_campaign_source import scalar
+    from warno_ag.scenario_layout import SCENARIO, bruderkrieg_source
     from warno_ag.stock_scenery import load_stock_scenery
     source = source_folder(source)
     output = Path(output).resolve()
     if output.exists():
         raise FileExistsError('Choose a new output folder: ' + str(output))
+    resources = GameResources(game)
+    definition = resources.scenario(SCENARIO, 'Definition')
+    source_definition = bruderkrieg_source(definition, resources.data_root)
+    layout = source_definition['layout']
     output.mkdir(parents=True)
     compiled, report = compile_campaign(source, source / 'profile.yaml', output / 'compiled')
     result = {'source': str(source), 'profile': str(source / 'profile.yaml'),
               'compile': report, 'compiled': str(output / 'compiled/campaign.compiled.json'),
-              'world_source': None, 'event_images': None}
+              'world_source': None, 'event_images': None,
+              'scenario_source': {'revision': source_definition['source_revision'],
+                                  'layout_revision': layout.revision,
+                                  'archive': str(source_definition['archive']),
+                                  'scenario_info': layout.resource_path('ScenarioInfo'),
+                                  'map_configuration': layout.resource_path('MapConfiguration'),
+                                  'map_name': source_definition['map_name'],
+                                  'guid': source_definition['guid']}}
     if (source / 'event-images.yaml').is_file():
         compile_event_images(source / 'event-images.yaml', output / 'event-images')
         result['event_images'] = str(output / 'event-images')
     if (source / 'world.yaml').is_file():
-        resources = GameResources(game)
-        scenario = 'CampagneStrat_Bruderkrieg'
-        _, info = decode(resources.scenario(scenario, 'Definition').read(
-            f'NDF/Scenarios/ScenarioInfo/{scenario}.ndfbin'))
-        load = next(o for o in info['objects'] if o['class'] == 'TScenarioLoadInfo')
-        stock_map = scalar(load, 'RootDatapackName')
+        stock_map = source_definition['map_name']
         scene_archive = resources.map(stock_map, 'Details').require('Items.sav').archive
         scenery_archive = game / 'Data/PC/201602/DecorsSets/Steelman_Definition.dat'
         from warno_ag.world_source import load_scene_template
@@ -118,6 +123,7 @@ def catalog(game, template, output):
     from warno_ag.editor_catalog import discover_editor_catalog
     from warno_ag.game_resources import GameResources
     from warno_ag.native_campaign_source import NativeCampaignReader
+    from warno_ag.scenario_layout import SCENARIO, bruderkrieg_source
     from warno_ag.label_tokens import label_token_key
     from warno_ag.modgen import strategic_pack_signatures
     from warno_ag.stock_scenery import load_stock_scenery
@@ -129,7 +135,8 @@ def catalog(game, template, output):
     if units['status'] != 'verified':
         raise ValueError(units.get('error', 'Unit catalog unavailable'))
     reader = NativeCampaignReader(GameResources(game))
-    scenario = 'CampagneStrat_Bruderkrieg'
+    scenario = SCENARIO
+    bruderkrieg_source(reader.game.scenario(scenario, 'Definition'), reader.game.data_root)
     raw = (template / 'GameData/Generated/Gameplay/TacticalUnits.ndf').read_text(encoding='utf-8-sig')
     blocks = re.split(r'\bexport\s+Descriptor_Unit_(\w+)\s+is\s+TEntityDescriptor\b', raw)
     tokens = {identifier: re.findall(r'\bNameToken\s*=\s*[\'\"](\w+)', block)

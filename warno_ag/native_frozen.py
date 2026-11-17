@@ -7,18 +7,20 @@ it does not assert interactive WARNO acceptance.
 import copy
 import hashlib
 import json
-import struct
 import uuid
 from pathlib import Path
 
 from .cndf import decode
-from .game_resources import GameResources
+from .game_resources import ResourceSet
 from .native_graph import NativeGraphEditor
+from .native_source_layout import add_tag_guid, tag_guid
+from .scenario_layout import bruderkrieg_layout
 from .storage import sha256
 
 
 HIGHWAY_SCRIPT_SHA256 = 'a23d75ec8bdde4ca396d6db5b850f8b895d179a02727b3643a9230093658464e'
 BRUDERKRIEG_SCRIPT_SHA256 = '3892070a2757f3e4b1457e32e3554374bd8e6bb2954e90c300b8624099d3d223'
+BRUDERKRIEG_210942_SCRIPT_SHA256 = '6866a8ebbc03f6e7f1c21a93f51e16a107ad395a4d338bf6767fbe5f7fa7a05c'
 SPAWN_NAMESPACE = uuid.UUID('b6969afb-aea9-5f58-ae04-26d6f6f73b70')
 INITIAL_READINESS_SOURCES = frozenset({
     'CampagneStrat_Highway', 'CampagneStrat_Hanovre', 'CampagneStrat_Baor',
@@ -90,8 +92,17 @@ SOURCE_ADAPTERS = {
         'intro_count': 11, 'insert_before': 10},
 }
 
+BRUDERKRIEG_210942_ADAPTER = {
+    'sha256': BRUDERKRIEG_210942_SCRIPT_SHA256,
+    'intro_id': 293, 'content_id': 356, 'turn_id': 384,
+    'nato_id': 286, 'pact_id': 285,
+    'intro_count': 11, 'insert_before': 10,
+}
+
 
 def frozen_source_spec(scenario, digest):
+    if scenario == 'CampagneStrat_Bruderkrieg' and digest == BRUDERKRIEG_210942_SCRIPT_SHA256:
+        return BRUDERKRIEG_210942_ADAPTER
     spec = SOURCE_ADAPTERS.get(scenario)
     return spec if spec is not None and spec['sha256'] == digest else None
 
@@ -122,14 +133,16 @@ def add_native_frozen(script_raw, source_script_raw, compiled):
             or set(camp_by_side.values()) != {0, 1}):
         raise ValueError('Native frozen adapter requires verified source coalition camp indices')
     manifest = json.loads((Path(compiled['snapshot']) / 'native-source.json').read_text(encoding='utf-8'))
-    game = GameResources(manifest['game_root'])
-    donor_raw = game.scenario('CampagneStrat_Bruderkrieg', 'Definition').read(
-        'NDF/Scenarios/GDScript/CampagneStrat_Bruderkrieg.ndfbin')
+    game_root = Path(manifest['game_root'])
+    donor_archive = game_root / 'Data/PC/201602/Scenarios/CampagneStrat_Bruderkrieg_Definition.dat'
+    donor_source = ResourceSet.archive(donor_archive)
+    donor_layout = bruderkrieg_layout(donor_source, game_root / 'Data/PC')
+    donor_raw = donor_source.read(donor_layout.resource_path('GDScript'))
     if sha256(donor_raw) != BRUDERKRIEG_SCRIPT_SHA256:
         raise ValueError('Pinned native frozen donor script changed')
     donor = NativeGraphEditor(donor_raw)
     editor = NativeGraphEditor(script_raw)
-    intro = editor.named(spec['intro'])
+    intro = editor.objects[spec['intro_id']] if 'intro_id' in spec else editor.named(spec['intro'])
     content = editor.objects[spec['content_id']] if 'content_id' in spec else editor.named(spec['content'])
     if intro['class'] != 'TGDDescriptorSequential' or content['class'] != 'TGDDescriptorSimultaneous':
         raise ValueError('Pinned native lifecycle root changed')
@@ -163,19 +176,18 @@ def add_native_frozen(script_raw, source_script_raw, compiled):
             raise ValueError('Frozen native spawn tag is ambiguous')
         if existing_tags:
             tag = editor.objects[existing_tags[0]]
-            words = struct.unpack('>4i', bytes.fromhex(spawn['guid']))
-            values = [editor.property(tag, 'GUID' + str(number)) for number in range(1, 5)]
-            if (tag['class'] != 'TGDTagUnitGroup' or any(value is None for value in values)
-                    or [value['value'].get('value') for value in values] != list(words)):
+            if (tag['class'] != 'TGDTagUnitGroup' or tag_guid(tag) != spawn['guid']):
                 raise ValueError('Frozen native spawn tag conflicts with private AI pawn')
         else:
             tag = editor.add('TGDTagUnitGroup', export=tag_path)
-            for number, word in enumerate(struct.unpack('>4i', bytes.fromhex(spawn['guid'])), 1):
-                editor.set_scalar(tag, 'GUID' + str(number), word, kind='int32')
+            add_tag_guid(editor, tag, spawn['guid'], compiled['source_script_path'])
         group = editor.add('TGDVariableUnitGroup')
-        own_camp = editor.named(spec[deployment['side']])
-        other_camp = editor.named(spec['pact' if deployment['side'] == 'nato' else 'nato'])
-        turn = editor.named(spec['turn'])
+        own_camp = (editor.objects[spec[deployment['side'] + '_id']]
+                    if 'intro_id' in spec else editor.named(spec[deployment['side']]))
+        other_side = 'pact' if deployment['side'] == 'nato' else 'nato'
+        other_camp = (editor.objects[spec[other_side + '_id']]
+                      if 'intro_id' in spec else editor.named(spec[other_side]))
+        turn = editor.objects[spec['turn_id']] if 'intro_id' in spec else editor.named(spec['turn'])
         if (own_camp['class'] != 'TGDVariableCamp' or other_camp['class'] != 'TGDVariableCamp'
                 or turn['class'] != 'TGDVariableInteger'):
             raise ValueError('Pinned native side or turn binding changed')
@@ -260,7 +272,8 @@ def add_native_frozen(script_raw, source_script_raw, compiled):
                   'turns': deployment['frozenTurns'], 'camp_index': camp_index,
                   'spawn_tag': tag_path, 'spawn_guid': spawn['guid'],
                   'group_object': group['id'], 'setup_object': setup['id'],
-                  'clear_action': action_id, 'intro_path': spec['intro'],
+                  'clear_action': action_id, 'intro_path': spec.get('intro'),
+                  'intro_object': intro['id'],
                   'content_path': spec.get('content'), 'content_object': content['id'],
                   'donor_sha256': BRUDERKRIEG_SCRIPT_SHA256,
                   'cloned_objects': len(mapping), 'runtime_verified': False}
@@ -328,13 +341,22 @@ def verify_native_frozen(script_raw, level_raw, reports):
         return [item['object_id'] for item in value['items']]
 
     intro_path = reports[0].get('intro_path', SOURCE_ADAPTERS['CampagneStrat_Highway']['intro'])
+    intro_object = reports[0].get('intro_object')
     content_path = reports[0].get('content_path', SOURCE_ADAPTERS['CampagneStrat_Highway']['content'])
     content_object = reports[0].get('content_object')
     if any(row.get('intro_path', intro_path) != intro_path
+           or row.get('intro_object', intro_object) != intro_object
            or row.get('content_path', content_path) != content_path
            or row.get('content_object', content_object) != content_object for row in reports):
         raise ValueError('Frozen native reports disagree on lifecycle roots')
-    intro = objects[next(i for i, path in graph['exports'].items() if path == intro_path)]
+    if intro_path is None:
+        if type(intro_object) is not int or not 0 <= intro_object < len(objects):
+            raise ValueError('Frozen native intro object is missing')
+        intro = objects[intro_object]
+    else:
+        intro = objects[next(i for i, path in graph['exports'].items() if path == intro_path)]
+        if intro_object is not None and intro['id'] != intro_object:
+            raise ValueError('Frozen native intro path differs from its object')
     if content_path is None:
         if type(content_object) is not int or not 0 <= content_object < len(objects):
             raise ValueError('Frozen native content object is missing')
@@ -360,8 +382,7 @@ def verify_native_frozen(script_raw, level_raw, reports):
         tag_id = next((i for i, path in graph['exports'].items() if path == row['spawn_tag']), None)
         if tag_id is None or objects[tag_id]['class'] != 'TGDTagUnitGroup':
             raise ValueError('Frozen spawn has no native GDScript unit tag')
-        words = struct.unpack('>4i', bytes.fromhex(row['spawn_guid']))
-        if [prop(objects[tag_id], 'GUID' + str(i))['value'] for i in range(1, 5)] != list(words):
+        if tag_guid(objects[tag_id]) != row['spawn_guid']:
             raise ValueError('Frozen spawn tag GUID differs from its map registration')
         if level_raw is not None:
             name = row['spawn_tag'].rsplit('/', 1)[-1]

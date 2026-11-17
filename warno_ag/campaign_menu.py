@@ -57,7 +57,7 @@ def stage_menu(source,workspace):
     bank=workspace/RESOURCE
     text=bank.read_text(encoding='utf-8')
     if token in text:raise ValueError('Campaign menu texture token collision')
-    text+='\n'+token+' is TUIResourceTexture_Common\n( FileName = "'+menu['asset'].replace('GameData/','GameData:/',1)+'" )\n'
+    text+='\n'+token+' is TUIResourceTexture\n( FileName = "'+menu['asset'].replace('GameData/','GameData:/',1)+'" )\n'
     text+='unnamed TBUCKToolAdditionalTextureBank\n( Textures = MAP [("'+token+'", MAP [(~/ComponentState/Normal, ~/'+token+')])] )\n'
     bank.write_text(text,encoding='utf-8')
     return {'image':menu['image'],'asset':menu['asset']}
@@ -126,7 +126,9 @@ def verify_menu(root,compiled,source=None):
     scenario=campaign_identity(compiled)['scenario']
     definition=root/'Scenarios'/f'{scenario}_Definition.dat'
     if definition.is_file():
-        payload=next(v for k,v in _payloads(definition.read_bytes()).items() if '/MapConfiguration/' in k and k.endswith('ndfbin'))
+        payload=next(v for k,v in _payloads(definition.read_bytes()).items()
+                     if (('/MapConfiguration/' in k and k.endswith('.ndfbin'))
+                         or k.endswith('/MapConfiguration.txn')))
         _,g=decode(payload)
         info,=[o for o in g['objects'] if o['class']=='TStrategicMapInfo']
         fields={p['property_name']:p['value'] for p in info['properties']}

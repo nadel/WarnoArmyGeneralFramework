@@ -217,7 +217,8 @@ template AGF_ChoiceOverlay [] is BUCKContainerDescriptor
 def verify_cinematic_layout(gen, compiled, *, require_graphic_caption_bounds=False):
     if compiled.get('cinematics', {}).get('layout') != 'briefing':
         return None
-    _, graph = decode((Path(gen) / 'NDF/UI/Components.ndfbin').read_bytes())
+    from .generated_ndf import graph_path
+    _, graph = decode(graph_path(gen, 'UI/Components').read_bytes())
     name='AGF_BriefingSlideV2' if compiled['cinematics'].get('layout_version')==2 else 'AGF_BriefingSlide'
     matches = []
     for obj in graph['objects']:

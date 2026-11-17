@@ -15,7 +15,7 @@ from .storage import sha256
 
 
 NAMESPACE = uuid.UUID('92269d1a-2944-57da-9c82-d9cfd7a6d64b')
-IDENTITY_CLASSES = {'TStrategicMapInfo', 'TScenarioLoadInfo'}
+IDENTITY_CLASSES = {'TStrategicMapInfo', 'TScenarioLoadInfo', 'TScenarioDefinition'}
 TROPHY_FIELDS = {
     'TTrophy': 'Id',
     'TTrophyUnlockerOnObjectiveCompleted': 'ObjectiveId',
@@ -41,7 +41,8 @@ def clone_native_definition(payloads, source, target):
             or re.fullmatch(r'CampagneStrat_[A-Za-z0-9_]+', target) is None
             or source.casefold() == target.casefold()):
         raise ValueError('Native clone requires a distinct valid campaign identity')
-    graphs = {name: decode(raw) for name, raw in payloads.items()}
+    graphs = {name: decode(raw) for name, raw in payloads.items()
+              if name.endswith(('.ndfbin', '.txn'))}
     guids = {value['value_hex'] for _, graph in graphs.values() for obj in graph['objects']
              if obj['class'] in IDENTITY_CLASSES for value in [_value(obj, 'GUID')]}
     if len(guids) != 1:
@@ -58,9 +59,12 @@ def clone_native_definition(payloads, source, target):
         raise ValueError('Native trophy identity collision')
     outputs = {}
     changes = []
-    for name, (document, graph) in graphs.items():
+    for name, raw in payloads.items():
         if source not in name:
             raise ValueError('Definition contains a resource outside the source campaign: ' + name)
+        if name not in graphs:
+            outputs[name.replace(source, target)] = raw
+    for name, (document, graph) in graphs.items():
         sections = {}
         for key, section in (('strings', 'STRG'), ('translations', 'TRAN')):
             before = graph[key]
@@ -125,6 +129,10 @@ def verify_native_definition_clone(original, cloned, report):
         emitted = output[original_name.replace(source, target)]
         if emitted == raw:
             unchanged += 1
+        if not original_name.endswith(('.ndfbin', '.txn')):
+            if emitted != raw:
+                raise ValueError('Native Definition companion changed: ' + original_name)
+            continue
         before_document, before = decode(raw)
         after_document, after = decode(emitted)
         before_sections = {section.name: before_document.full_data[section.offset:section.offset + section.size]

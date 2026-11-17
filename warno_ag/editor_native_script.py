@@ -13,26 +13,35 @@ EDITABLE = {'TGDVariableInteger': 'int32', 'TGDVariableFloat': 'float32',
             'TGDVariableBoolean': 'bool'}
 
 
+def _captured_script(manifest, projection_raw):
+    if sha256(projection_raw) != manifest['projection_sha256']:
+        raise ValueError('Captured native projection changed before graph browsing')
+    projection = json.loads(projection_raw)
+    script = projection.get('script', {})
+    if projection.get('scenario') != manifest['scenario'] or not isinstance(script.get('path'), str):
+        raise ValueError('Captured native projection has no source script path')
+    matches = [row for row in manifest['resources'] if row['scope'] == 'scenario_definition'
+               and row['path'] == script['path']]
+    if len(matches) != 1 or matches[0]['sha256'] != script.get('sha256'):
+        raise ValueError('Captured native script differs from its projection')
+    return matches[0]
+
+
 def capture_native_script_catalog(source):
     source = Path(source).resolve()
     verify_native_snapshot(source)
     manifest = json.loads((source / 'native-source.json').read_text(encoding='utf-8'))
-    script_name = f"NDF/Scenarios/GDScript/{manifest['scenario']}.ndfbin"
-    resource = next(row for row in manifest['resources'] if row['scope'] == 'scenario_definition'
-                    and row['path'] == script_name)
+    projection_path = safe_child(source, manifest['projection_file'])
+    resource = _captured_script(manifest, projection_path.read_bytes())
     return capture_native_script_catalog_files(source / 'native-source.json',
-        safe_child(source, resource['file']), safe_child(source, manifest['projection_file']))
+        safe_child(source, resource['file']), projection_path)
 
 
 def capture_native_script_catalog_files(manifest_path, script_path, projection_path):
     manifest_path, script_path, projection_path = (Path(path).resolve()
                                                    for path in (manifest_path, script_path, projection_path))
     manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
-    script_name = f"NDF/Scenarios/GDScript/{manifest['scenario']}.ndfbin"
-    resource = next(row for row in manifest['resources'] if row['scope'] == 'scenario_definition'
-                    and row['path'] == script_name)
-    if sha256(projection_path.read_bytes()) != manifest['projection_sha256']:
-        raise ValueError('Captured native projection changed before graph browsing')
+    resource = _captured_script(manifest, projection_path.read_bytes())
     raw = script_path.read_bytes()
     if sha256(raw) != resource['sha256']:
         raise ValueError('Captured native script changed before graph browsing')

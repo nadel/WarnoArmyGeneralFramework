@@ -4,17 +4,37 @@ from pathlib import Path
 import shutil
 
 from .deployment import default_mod_parent
-from .native_world import _run_phase, verify_native_world_payload
+from .native_world import (_run_phase, baked_map_pack_command,
+                           map_registration_pack_command, verify_native_world_payload)
 from .storage import safe_child, sha256
 from .strategic_grid_binary import write_grid
 from .strategic_map_package import (RUNTIME_TEXTURES, authored_native_tiles,
-                                    native_raster_dimensions)
+                                    native_raster_dimensions, map_definition_layout,
+                                    _archive_payloads)
 from .toolchain_lock import compiler_workspace_lock
 from .world_assets import load_world_asset_recipe
 
 
 def _inventory(root):
     return {path.name: sha256(path.read_bytes()) for path in root.iterdir() if path.is_file()}
+
+
+def _installed_map_revision(game):
+    from .game_resources import ResourceSet
+    source_name = '_2x2_CampagneStrat_2'
+    data_root = game / 'Data/PC'
+    paths = [path for path in data_root.rglob(source_name + '_Definition.dat')
+             if path.parent.name == 'Maps']
+    source = ResourceSet.latest(paths, data_root)
+    return map_definition_layout(source.paths, source_name)
+
+
+def _reusable_registration(definition_path, map_name, expected_revision):
+    try:
+        actual = map_definition_layout(_archive_payloads(definition_path.read_bytes()), map_name)
+    except (OSError, ValueError):
+        return False
+    return actual == expected_revision
 
 
 def _payload(local, game, name, destination):
@@ -28,7 +48,7 @@ def _payload(local, game, name, destination):
         filename = name + suffix + '.dat'
         target = payload / 'DatasMap' / filename
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(local / 'DatasMap' / filename, target)
+        shutil.copyfile(local / 'Datapacks/Maps' / filename, target)
     textures = game / 'Gen/PC/Texture' / name
     if not textures.is_dir() or {path.name for path in textures.iterdir()
                                  if path.is_file() and path.suffix == '.tgv'} != RUNTIME_TEXTURES:
@@ -55,6 +75,7 @@ def bake_public_world(prepared, compiled, game_root, destination, *, progress=No
     recipe = load_world_asset_recipe(prepared, contract)
     source = recipe['source']
     name = contract['map_name']
+    expected_revision = _installed_map_revision(game)
     expected_inventory = source['source_inventory']
     dimensions = native_raster_dimensions(contract)
     grid = {'width': dimensions[0], 'height': dimensions[1],
@@ -63,6 +84,7 @@ def bake_public_world(prepared, compiled, game_root, destination, *, progress=No
                                sort_keys=True, separators=(',', ':')).encode())
     destination.mkdir(parents=True)
     report = {'format': 'agf-public-world-bake/v1', 'map_name': name,
+              'map_definition_revision': expected_revision,
               'source_digest': digest, 'prepared_source': str(prepared),
               'source_inventory': expected_inventory, 'game_root': str(game),
               'phases': {}, 'bake_verified': False, 'runtime_verified': False}
@@ -78,12 +100,16 @@ def bake_public_world(prepared, compiled, game_root, destination, *, progress=No
                 shutil.copytree(safe_child(prepared, source['levelbuild']), local_source)
             registration = [local / 'Datapacks/Maps' / (name + '_' + suffix + '.dat')
                             for suffix in ('Definition', 'Details', 'Assets')]
-            strategic = [local / 'DatasMap' / (name + suffix + '.dat')
+            strategic = [local / 'Datapacks/Maps' / (name + suffix + '.dat')
                          for suffix in ('', '_Shooting', '_Stickers')]
-            packed = registration + strategic
-            if any(path.exists() for path in packed) and not all(path.is_file() for path in packed):
+            if any(any(path.exists() for path in group) and
+                   not all(path.is_file() for path in group)
+                   for group in (registration, strategic)):
                 raise ValueError('Incomplete existing authored-map compiler output; inspect it before retrying')
-            reused = all(path.is_file() for path in packed)
+            reused = all(path.is_file() for path in registration + strategic)
+            if reused and not _reusable_registration(registration[0], name, expected_revision):
+                reused = False
+                report['stale_registration_repacked'] = True
             if not reused:
                 executable = game / 'WARNO.exe'
                 if progress: progress(3, 'Generating new map with official toolchain')
@@ -103,18 +129,14 @@ def bake_public_world(prepared, compiled, game_root, destination, *, progress=No
                                                  grid['width'], grid['height'], grid['tiles']))
                 if progress: progress(17, 'Packing new map archives')
                 report['phases']['map_packing'] = _run_phase(game, destination, 'world-map-packing',
-                    [game / 'Tools/DataPacker.exe', 'pack',
-                     'ProgDir:/DataPacking/datapack_baked_map.ndf', 'ZZ:/DatasMap/MapName.ndf',
-                     '-gendir', '../Gen', '-local-data', 'EugenSystems/WARNO',
-                     '-outputdir', 'LocalSaveDir:/DatasMap'])
+                    baked_map_pack_command(game, local))
                 report['phases']['registration'] = _run_phase(game, destination, 'world-registration',
-                    [game / 'Tools/DataPacker.exe', 'pack',
-                     'ProgDir:/DataPacking/datapack_local_maps.ndf',
-                     '-gendir', '../Gen', '-local-data', 'EugenSystems/WARNO'])
+                    map_registration_pack_command(game))
             report['reused_verified_local_bake'] = reused
             payload = _payload(local, game, name, destination)
             expected = {'map_name': name, 'inventory': expected_inventory, 'grid': grid}
-            report['verification'] = verify_native_world_payload(payload, expected)
+            report['verification'] = verify_native_world_payload(
+                payload, expected, expected_revision=expected_revision)
             report['payload'] = str(payload)
             report['files'] = {path.relative_to(payload).as_posix(): sha256(path.read_bytes())
                                for path in payload.rglob('*') if path.is_file()}

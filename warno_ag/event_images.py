@@ -111,7 +111,7 @@ def compile_event_images(source, destination):
     for record in records:
         virtual = record['asset'].replace('GameData/', 'GameData:/', 1)
         lines.append('        ("' + record['token'] + '", MAP [(~/ComponentState/Normal, '
-                     + "TUIResourceTexture_Common(FileName='" + virtual + "'))]),")
+                     + "TUIResourceTexture(FileName='" + virtual + "'))]),")
     lines += ['    ]', ')', '']
     fragment = '\n'.join(lines)
     report = {'format': 'agf-event-images-compiled-v1', 'namespace': namespace,
@@ -218,7 +218,8 @@ def verify_cooked_event_images(staged, gen):
     manifest = json.loads((staged / 'event-images.compiled.json').read_text(encoding='utf-8'))
     if manifest.get('format') != 'agf-event-images-compiled-v1' or not manifest.get('images'):
         raise ValueError('Invalid compiled event-image manifest')
-    components_raw = (gen / 'NDF/UI/Components.ndfbin').read_bytes()
+    from .generated_ndf import graph_path
+    components_raw = graph_path(gen, 'UI/Components').read_bytes()
     _, graph = decode(components_raw)
     requested = {record['token'] for record in manifest['images']}
     if len(requested) != len(manifest['images']):

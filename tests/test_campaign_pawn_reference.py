@@ -1,6 +1,7 @@
 """Build-specific pawn joins and publication, without running WARNO or ModGen."""
 import copy
 import json
+import os
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -10,6 +11,7 @@ import uuid
 
 from scripts import export_campaign_pawn_reference as exporter
 from warno_ag.full_campaign import _pack_trad
+from warno_ag.generated_ndf import GRAPH_STEMS
 from warno_ag.label_tokens import label_token_key
 
 
@@ -78,6 +80,15 @@ class CampaignPawnReferenceTests(unittest.TestCase):
             path = self.candidate / ('Gen/NDF/GFX/' + name + '.ndfbin')
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(name.encode())
+        for stem in ('GFX/Depiction', 'UI/BattleOrder', 'UI/Components'):
+            path = self.candidate / ('Gen/NDF/' + stem + '.ndfbin')
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b'other graph')
+        for relative in ('Localisation/WarnoAGFTestBuild.ndfbin',
+                         'ResourcePacks/WarnoAGFTestBuild.ndfbin'):
+            path = self.candidate / 'Gen/NDF' / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b'registry')
         scenario = self.candidate / 'Scenarios/CampagneStrat_Test_Definition.dat'
         scenario.parent.mkdir()
         scenario.write_bytes(b'built scenario')
@@ -108,6 +119,23 @@ class CampaignPawnReferenceTests(unittest.TestCase):
     def export(self):
         metadata = exporter.export_reference(self.build)
         return json.loads(Path(metadata['path']).read_text(encoding='utf-8'))
+
+    def use_txn_layout(self):
+        ndf = self.candidate / 'Gen/NDF'
+        for stem in GRAPH_STEMS:
+            old = ndf / (stem + '.ndfbin')
+            new = ndf / (stem + '.txn')
+            old.rename(new)
+            new.with_suffix('.txn.tag').write_bytes(b'tag')
+            new.with_suffix('.dbg').write_bytes(b'dbg')
+        for folder, name in (('Localisation', 'DicoDef'),
+                             ('ResourcePacks', 'ResourcePackDefinition')):
+            old = ndf / folder / 'WarnoAGFTestBuild.ndfbin'
+            new = ndf / folder / 'WarnoAGFTestBuild' / (name + '.txn')
+            new.parent.mkdir(parents=True)
+            old.rename(new)
+            new.with_suffix('.txn.tag').write_bytes(b'tag')
+            new.with_suffix('.dbg').write_bytes(b'dbg')
 
     def geographic_world(self):
         self.compiled['adapter'] = {'strategic_map': {'map_name': 'BuiltMap', 'bounds': [0, 0, 1000, 2000]}}
@@ -181,6 +209,38 @@ class CampaignPawnReferenceTests(unittest.TestCase):
         self.assertEqual(result['pawn_reference']['path'], str(output))
         self.assertEqual(len(reference['provenance']['captured_files']), 5)
         self.assertEqual(self.export(), reference)
+
+    def test_transaction_graphs_are_captured_from_actual_candidate_paths(self):
+        self.use_txn_layout()
+        reference = self.export()
+        captured = reference['provenance']['captured_files']
+        for name in ('Pawn', 'Deck', 'Division'):
+            path = 'build/package/candidate/Gen/NDF/GFX/' + name + '.txn'
+            self.assertEqual(captured[path], exporter.file_sha256(self.build / path))
+            self.assertNotIn(path.removesuffix('.txn') + '.ndfbin', captured)
+
+    @unittest.skipIf(os.name == 'nt', 'Cross-platform build metadata case')
+    def test_linux_sidecar_keeps_original_windows_build_path(self):
+        result_path = self.build / 'build-result.json'
+        result = json.loads(result_path.read_text(encoding='utf-8'))
+        result['compiled'] = r'C:\DCS-Dev\WarnoArmyGeneralFramework\artifacts\example\compiled\campaign.compiled.json'
+        exporter.write_json(result_path, result)
+        metadata = exporter.export_reference(self.build)
+        self.assertEqual(metadata['path'],
+                         r'C:\DCS-Dev\WarnoArmyGeneralFramework\artifacts\example\campaign_pawn_reference.json')
+        self.assertEqual(metadata['sha256'],
+                         exporter.file_sha256(self.build / exporter.FILENAME))
+
+    def test_rejects_mixed_or_ambiguous_generated_graphs(self):
+        self.use_txn_layout()
+        ndf = self.candidate / 'Gen/NDF/GFX'
+        (ndf / 'Deck.txn').rename(ndf / 'Deck.ndfbin')
+        with self.assertRaisesRegex(ValueError, 'mix'):
+            self.export()
+        (ndf / 'Deck.ndfbin').rename(ndf / 'Deck.txn')
+        (ndf / 'Pawn.ndfbin').write_bytes(b'old pawn')
+        with self.assertRaisesRegex(ValueError, 'Expected one generated NDF graph'):
+            self.export()
 
     def test_changed_native_build_produces_changed_reference(self):
         first = self.export()

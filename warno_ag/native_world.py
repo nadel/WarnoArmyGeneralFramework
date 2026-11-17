@@ -157,6 +157,21 @@ def _run_phase(game, output, name, command, timeout=600):
     return record
 
 
+def baked_map_pack_command(game, local):
+    """Use the input paths and output directory from WARNO's LaunchMapBaking.bat."""
+    return [Path(game) / 'Tools/DataPacker.exe', 'pack',
+            'DataPacking/datapack_baked_map.ndf', '../Gen/DatasMap/MapName.ndf',
+            '-gendir', '../Gen', '-local-data', 'EugenSystems/WARNO',
+            '-outputdir', Path(local) / 'Datapacks/Maps']
+
+
+def map_registration_pack_command(game):
+    """Use the map registration command from WARNO's LaunchDatapacking.bat."""
+    return [Path(game) / 'Tools/DataPacker.exe', 'pack',
+            'DataPacking/datapack_local_maps.ndf', '-gendir', '../Gen',
+            '-local-data', 'EugenSystems/WARNO']
+
+
 def build_native_world(compiled, destination):
     from .toolchain_lock import compiler_workspace_lock
     manifest = json.loads((Path(compiled['snapshot']) / 'native-source.json').read_text(encoding='utf-8'))
@@ -189,11 +204,9 @@ def _build_native_world_locked(compiled, destination):
     grid = source['grid']
     grid_path.write_bytes(write_grid(grid_path.read_bytes(), grid['width'], grid['height'], grid['tiles']))
     phases['map_packing'] = _run_phase(game, destination, 'map-packing',
-        [game / 'Tools/DataPacker.exe', 'pack', 'ProgDir:/DataPacking/datapack_baked_map.ndf', 'ZZ:/DatasMap/MapName.ndf',
-         '-gendir', '../Gen', '-local-data', 'EugenSystems/WARNO', '-outputdir', 'LocalSaveDir:/DatasMap'])
+        baked_map_pack_command(game, local))
     phases['registration'] = _run_phase(game, destination, 'registration',
-        [game / 'Tools/DataPacker.exe', 'pack', 'ProgDir:/DataPacking/datapack_local_maps.ndf',
-         '-gendir', '../Gen', '-local-data', 'EugenSystems/WARNO'])
+        map_registration_pack_command(game))
     payload = destination / 'payload'
     for directory in ('Maps', 'DatasMap'):
         (payload / directory).mkdir(parents=True)
@@ -202,7 +215,7 @@ def _build_native_world_locked(compiled, destination):
         shutil.copyfile(local / 'Datapacks/Maps' / name, payload / 'Maps' / name)
     for suffix in ('', '_Shooting', '_Stickers'):
         name = source['map_name'] + suffix + '.dat'
-        shutil.copyfile(local / 'DatasMap' / name, payload / 'DatasMap' / name)
+        shutil.copyfile(local / 'Datapacks/Maps' / name, payload / 'DatasMap' / name)
     textures = game / 'Gen/PC/Texture' / source['map_name']
     shutil.copytree(textures, payload / 'Gen/PC/Texture' / source['map_name'])
     validation = verify_native_world_payload(payload, source)
@@ -212,7 +225,7 @@ def _build_native_world_locked(compiled, destination):
     return report
 
 
-def verify_native_world_payload(root, source):
+def verify_native_world_payload(root, source, *, expected_revision=None):
     root = Path(root)
     def unpack(path):
         raw = path.read_bytes(); header, entries, _ = read_directory(raw)
@@ -222,8 +235,14 @@ def verify_native_world_payload(root, source):
     details = unpack(root / 'Maps' / (name + '_Details.dat'))
     assets = unpack(root / 'Maps' / (name + '_Assets.dat'))
     definitions = unpack(root / 'Maps' / (name + '_Definition.dat'))
-    _, map_info = decode(definitions['NDF/Maps/MapDefinition/' + name + '.ndfbin'])
-    names = [prop['value'].get('value') for obj in map_info['objects'] if obj['class'] == 'TMapLoadInfo'
+    from .strategic_map_package import map_definition_graph_paths, map_definition_layout
+    revision = map_definition_layout(definitions, name)
+    if expected_revision is not None and revision != expected_revision:
+        raise ValueError(f'Strategic map Definition uses {revision}, expected {expected_revision}')
+    info_path, _ = map_definition_graph_paths(name, revision)
+    _, map_info = decode(definitions[info_path])
+    info_class = 'TMapLoadInfo' if revision == '201602' else 'TMapDefinition'
+    names = [prop['value'].get('value') for obj in map_info['objects'] if obj['class'] == info_class
              for prop in obj['properties'] if prop['property_name'] == 'Name']
     if names != [name]:
         raise ValueError('Rebuilt map registration has the wrong identity')

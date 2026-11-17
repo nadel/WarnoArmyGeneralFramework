@@ -10,7 +10,6 @@ import json
 from pathlib import Path
 import tempfile
 import shutil
-import struct
 import uuid
 
 from .archives import pack_v3, read_directory
@@ -22,6 +21,7 @@ from .native_graph import NativeGraphEditor
 from .native_frozen import add_native_frozen, native_spawn_identity, verify_native_frozen
 from .native_roster_build import build_private_rosters, register_private_battle_orders
 from .native_script_fields import validate_script_field, native_capability_inventory
+from .native_source_layout import add_tag_guid, tag_guid
 from .storage import sha256
 
 
@@ -164,7 +164,7 @@ def build_native_editor_artifacts(source, profile, destination, world_output=Non
             payload('shared_definitions', 'NDF/GFX/Depiction.ndfbin'),
             payload('shared_definitions', 'NDF/GFX/Division.ndfbin'))
         replacements, localized = roster['replacements'], roster['localized']
-    script_path = f"NDF/Scenarios/GDScript/{compiled['original_scenario']}.ndfbin"
+    script_path = compiled['source_script_path']
     script = NativeGraphEditor(original[script_path])
     allowed = set()
     for change in compiled['rule_edits']:
@@ -257,16 +257,11 @@ def build_native_editor_artifacts(source, profile, destination, world_output=Non
                 marker_tag = script.objects[matches[0]]
             else:
                 marker_tag = script.add('TGDTagPosition', export=change['spawnMarkerExport'])
-                for number, word in enumerate(struct.unpack('>4i',
-                        bytes.fromhex(change['spawnMarkerGuid'])), 1):
-                    script.set_scalar(marker_tag, 'GUID' + str(number), word, kind='int32')
+                add_tag_guid(script, marker_tag, change['spawnMarkerGuid'], script_path)
                 new_script_objects += 1
                 new_script_exports[marker_tag['id']] = change['spawnMarkerExport']
-            words = [script.property(marker_tag, 'GUID' + str(number))
-                     for number in range(1, 5)]
-            if (marker_tag['class'] != 'TGDTagPosition' or any(word is None for word in words)
-                    or [word['value'].get('value') for word in words]
-                        != list(struct.unpack('>4i', bytes.fromhex(change['spawnMarkerGuid'])))):
+            if (marker_tag['class'] != 'TGDTagPosition'
+                    or tag_guid(marker_tag) != change['spawnMarkerGuid']):
                 raise ValueError('Private reinforcement point conflicts with its map marker GUID')
         resolved_positions = ([marker_tag['id']] if marker_tag is not None
                               else change['spawnTargetObjectIds'])
@@ -504,14 +499,11 @@ def build_native_editor_artifacts(source, profile, destination, world_output=Non
                 tag = script.objects[matches[0]]
             else:
                 tag = script.add('TGDTagUnitGroup', export=change['spawnTagExport'])
-                for number, word in enumerate(struct.unpack('>4i', bytes.fromhex(change['spawnGuid'])), 1):
-                    script.set_scalar(tag, 'GUID' + str(number), word, kind='int32')
+                add_tag_guid(script, tag, change['spawnGuid'], script_path)
                 new_script_objects += 1
                 new_script_exports[tag['id']] = change['spawnTagExport']
-            guid_words = [script.property(tag, 'GUID' + str(number))['value'].get('value')
-                          for number in range(1, 5)]
             if (tag['class'] != 'TGDTagUnitGroup'
-                    or guid_words != list(struct.unpack('>4i', bytes.fromhex(change['spawnGuid'])))):
+                    or tag_guid(tag) != change['spawnGuid']):
                 raise ValueError('Private AI pawn tag differs from its map spawn GUID')
         else:
             tag = script.objects[change['sourceTagObjectId']]
@@ -582,7 +574,7 @@ def build_native_editor_artifacts(source, profile, destination, world_output=Non
                             new_script_imports, new_script_objects, new_script_exports)
     title_binding = None
     if compiled['state']['title'] != compiled['baseline']['title']:
-        path = f"NDF/Scenarios/MapConfiguration/{compiled['original_scenario']}.ndfbin"
+        path = script_path.replace('GDScript', 'MapConfiguration')
         editor = NativeGraphEditor(original[path])
         info = next(obj for obj in editor.objects if obj['class'] == 'TStrategicMapInfo')
         original_key = _value(editor, info, 'Name')
@@ -644,9 +636,10 @@ def build_native_editor_artifacts(source, profile, destination, world_output=Non
     frozen_verification = (verify_native_frozen(edited[script_path], details['out/LevelDesign.ndfbin'],
                                                frozen['report']) if frozen['report'] else None)
     if world_build is not None:
-        path = f"NDF/Scenarios/ScenarioInfo/{compiled['original_scenario']}.ndfbin"
+        path = script_path.replace('GDScript', 'ScenarioInfo')
         editor = NativeGraphEditor(edited[path])
-        info = next(obj for obj in editor.objects if obj['class'] == 'TScenarioLoadInfo')
+        info_class = 'TScenarioDefinition' if script_path.endswith('.txn') else 'TScenarioLoadInfo'
+        info = next(obj for obj in editor.objects if obj['class'] == info_class)
         editor.set_scalar(info, 'RootDatapackName', world_build['map_name'])
         edited[path] = editor.save()
     definition, clone_report = clone_native_definition(edited, compiled['original_scenario'], compiled['identity']['scenario'])
