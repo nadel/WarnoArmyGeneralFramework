@@ -1,0 +1,66 @@
+schema: 1
+id: damascus_west_template
+template: damascus_west_template
+title:
+  en: DCS Damascus template
+  ru: NA
+summary:
+  ru: 'НАТО: взять Севастополь. СССР: отбить Качу.'
+  en: '...'
+turns: 20
+date:
+- 1989
+- 9
+- 7
+- 2
+score_to_win: 170
+sides:
+  nato:
+    countries:
+    - US
+    playable: true
+  pact:
+    countries:
+    - SOV
+    playable: true
+ai_policy:
+  attack_radius: 2120
+  cooperate: true
+  refresh_each_turn: true
+  continuous_route: true
+victory:
+  nato_capture: flag_r91c77
+  pact_capture: flag_r32c61
+  time_limit: nato
+  pact_capture_immediate: true
+menu:
+  header:
+    en: '#US #SOV #medium{DAMASCUS} DCS Damascus template'
+    ru: NA
+  subtitle:
+    ru: NA
+    en: Subtitle about the campaign
+  description:
+    en: This is a development campaign used as the basis for a real campaign.
+    ru: NA
+  side_forces:
+    nato:
+      en: 'Principal forces:
+
+
+        #US Army Forces
+
+
+        #US DFCP 1st Air Force'
+      ru: NA
+    pact:
+      en: 'Principal forces:
+
+
+        #SOV Soviet Forces
+
+
+        #SOV Soviet aviation'
+      ru: NA
+  image: artwork/menu/placeholder.png
+  attacker: nato

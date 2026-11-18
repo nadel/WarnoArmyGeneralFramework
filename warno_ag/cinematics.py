@@ -4,6 +4,8 @@ from __future__ import annotations
 import copy
 import math
 
+from .localisation import campaign_text
+
 
 END_VARIANTS = {
     'result': ('victory', 'stagnation', 'defeat'),
@@ -27,13 +29,8 @@ def compile_cinematics(document, event_images):
             raise ValueError(where + ' must define title, text and image')
         result = copy.deepcopy(value)
         for field in ('title', 'text', 'voice_script'):
-            if field not in result:
-                continue
-            translation = result[field]
-            if (not isinstance(translation, dict) or set(translation) != {'ru', 'en'}
-                    or any(not isinstance(item, str) or not item.strip()
-                           for item in translation.values())):
-                raise ValueError(where + '.' + field + ' needs RU/EN text')
+            if field in result:
+                result[field] = campaign_text(result[field], f'{where}.{field}')
         if result['image'] not in event_images:
             raise ValueError(where + '.image is missing from the event image catalog')
         result['adapter_image'] = event_images[result['image']]

@@ -1,0 +1,128 @@
+schema: 1
+deployments:
+- id: dep_bn_1st_armor_battalion
+  battalion: bn_1st_armor_battalion
+  side: nato
+  position:
+  - 785134.2574257426
+  - 694292.2772277228
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_2nd_armor_battalion
+  battalion: bn_2nd_armor_battalion
+  side: nato
+  position:
+  - 888953.6633663367
+  - 668337.4257425743
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_1st_mechanized_battalion
+  battalion: bn_1st_mechanized_battalion
+  side: nato
+  position:
+  - 772156.8316831683
+  - 655360.0
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_1st_motor_rifle_battalion
+  battalion: bn_1st_motor_rifle_battalion
+  side: pact
+  position:
+  - 733224.5544554456
+  - 979795.6435643565
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_8th_armored_cavalry
+  battalion: bn_8th_armored_cavalry
+  side: nato
+  position:
+  - 785134.2574257426
+  - 811089.1089108911
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_6th_air_defense_sa_6
+  battalion: bn_6th_air_defense_sa_6
+  side: pact
+  position:
+  - 720247.1287128713
+  - 1070637.6237623761
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_11th_air_defense_sa_11
+  battalion: bn_11th_air_defense_sa_11
+  side: pact
+  position:
+  - 1018727.9207920793
+  - 1304231.287128713
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_3rd_air_defense_sa_3
+  battalion: bn_3rd_air_defense_sa_3
+  side: pact
+  position:
+  - 1018727.9207920793
+  - 1200411.8811881188
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_2nd_air_defense_sa_2
+  battalion: bn_2nd_air_defense_sa_2
+  side: pact
+  position:
+  - 1018727.9207920793
+  - 1226366.7326732674
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_1st_artillery
+  battalion: bn_1st_artillery
+  side: pact
+  position:
+  - 746201.9801980199
+  - 1057660.198019802
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_1st_air_defense
+  battalion: bn_1st_air_defense
+  side: nato
+  position:
+  - 759179.4059405942
+  - 551540.594059406
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_1st_artillery_2
+  battalion: bn_1st_artillery_2
+  side: nato
+  position:
+  - 850021.3861386139
+  - 538563.1683168317
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_2nd_motor_rifle_battalion
+  battalion: bn_2nd_motor_rifle_battalion
+  side: pact
+  position:
+  - 720247.1287128713
+  - 992773.0693069308
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_3rd_motor_rifle_battalion
+  battalion: bn_3rd_motor_rifle_battalion
+  side: pact
+  position:
+  - 1044682.7722772277
+  - 966818.2178217822
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0

@@ -6,6 +6,7 @@ from PIL import Image
 import yaml
 from .storage import sha256, safe_child
 from .cndf import decode, rebuild_sections, encode_objects, encode_strings
+from .localisation import campaign_text
 
 RESOURCE = Path('GameData/Generated/UserInterface/Textures/DivisionTextures.ndf')
 
@@ -16,29 +17,26 @@ def compile_menu(source, campaign):
         return None
     if not isinstance(menu,dict) or not {'header','subtitle','description','side_forces','image','attacker'} <= set(menu) or set(menu)-{'header','subtitle','description','side_forces','image','attacker','side_titles'}:
         raise ValueError('campaign.menu needs header, subtitle, description, side_forces, image and attacker')
+    menu = copy.deepcopy(menu)
     for key in ('header','subtitle','description'):
-        value=menu[key]
-        if not isinstance(value,dict) or set(value)!={'ru','en'} or any(not isinstance(x,str) or not x.strip() for x in value.values()):
-            raise ValueError('campaign.menu.'+key+' needs RU/EN text')
+        menu[key] = campaign_text(menu[key], f'campaign.menu.{key}')
     if menu['attacker'] not in ('nato','pact') or not isinstance(menu['side_forces'],dict) or set(menu['side_forces'])!={'nato','pact'}:
         raise ValueError('campaign.menu side configuration is invalid')
     for side,value in menu['side_forces'].items():
-        if not isinstance(value,dict) or set(value)!={'ru','en'} or any(not isinstance(x,str) or not x.strip() for x in value.values()):
-            raise ValueError('campaign.menu.side_forces.'+side+' needs RU/EN text')
+        menu['side_forces'][side] = campaign_text(value, f'campaign.menu.side_forces.{side}')
     if 'side_titles' in menu:
         titles = menu['side_titles']
-        if (not isinstance(titles, dict) or set(titles) != {'nato', 'pact'}
-                or any(not isinstance(value, dict) or set(value) != {'ru', 'en'}
-                       or any(not isinstance(text, str) or not text.strip() for text in value.values())
-                       for value in titles.values())):
-            raise ValueError('campaign.menu.side_titles needs NATO and PACT RU/EN text')
+        if not isinstance(titles, dict) or set(titles) != {'nato', 'pact'}:
+            raise ValueError('campaign.menu.side_titles needs NATO and PACT titles')
+        for side, value in titles.items():
+            titles[side] = campaign_text(value, f'campaign.menu.side_titles.{side}')
     path=safe_child(Path(source).resolve(), menu['image'])
     with Image.open(path) as im:
         if im.format!='PNG' or not 400<=im.width<=4096 or not 1.5<=im.width/im.height<=2.5:
             raise ValueError('Campaign menu map must be a landscape PNG at least 400 pixels wide')
         render_size=[400,round(400*im.height/im.width)]
     asset='GameData/Assets/2D/Interface/UseOutGame/AGFCampaigns/'+campaign['id']+'/MapTexture_AG.png'
-    return {**copy.deepcopy(menu),'asset':asset,'image_sha256':sha256(path.read_bytes()),'render_size':render_size}
+    return {**menu,'asset':asset,'image_sha256':sha256(path.read_bytes()),'render_size':render_size}
 
 
 def stage_menu(source,workspace):

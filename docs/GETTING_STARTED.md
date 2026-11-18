@@ -62,7 +62,7 @@ Use a new destination. The ID starts with a lowercase Latin letter, contains low
 | Introduction, endings, start camera | `cinematics.yaml` |
 | Event artwork and paired cards | `event-images.yaml` |
 | Custom insignia | `emblems.yaml` |
-| Other game languages | `localization.yaml` |
+| Optional English text overrides | `localization.yaml` |
 | Map dimensions, bounds and native bindings | `profile.yaml` |
 
 A ground battalion appears through exactly one mechanism: deployment, production, event or automatic reinforcement. Aircraft belong in aviation. Even mutually exclusive variants require distinct battalion definitions: native mutable Pawn state cannot be shared. Start with a name and one roster; progress to reserve timing and terrain. Invented fields are rejected.

@@ -113,10 +113,12 @@ def _authored_text_base(compiled, language):
 
 
 def authored_text(compiled,language):
-    from .localisation import locale,translate
+    from .localisation import locale, translate, uses_placeholders
     language=locale(language)
-    values=_authored_text_base(compiled,'ru' if language=='ru' else 'en')
-    return values if language=='ru' else {key:translate(compiled,text,language) for key,text in values.items()}
+    if language == 'ru' and not uses_placeholders(compiled):
+        return _authored_text_base(compiled, 'ru')
+    values = _authored_text_base(compiled, 'en')
+    return {key: translate(compiled, text, language) for key, text in values.items()}
 
 
 def authored_choice_text(compiled):

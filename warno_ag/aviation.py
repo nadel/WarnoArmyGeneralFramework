@@ -3,6 +3,8 @@ import copy
 import hashlib
 import re
 
+from .localisation import campaign_text
+
 
 def compile_aviation(document, campaign, battalions, events, bounds):
     from .authoring import _exact, _guid, _identifier, _point, _side
@@ -24,9 +26,7 @@ def compile_aviation(document, campaign, battalions, events, bounds):
         if not isinstance(row['country'], str) or not re.fullmatch('[A-Z]{2,3}', row['country']):
             raise ValueError('Invalid airfield country')
         visual_base(row)
-        _exact(row['name'], {'ru', 'en'}, 'airfield.name')
-        if any(not isinstance(value, str) or not value.strip() for value in row['name'].values()):
-            raise ValueError('Airfield requires localized names')
+        row['name'] = campaign_text(row['name'], 'airfield.name')
         row['position'] = _point(row['position'], 'airfield.position', bounds)
         digest = hashlib.sha256((campaign['id'] + ':airfield:' + identifier).encode()).hexdigest()[:16]
         row['unit_export'] = 'Descriptor_Unit_AGF_Airfield_' + digest

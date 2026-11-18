@@ -22,20 +22,48 @@ class LocalisationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Missing fr'):
             translate(c, 'Missing', 'FR')
 
+    def test_authored_campaign_uses_placeholders_with_or_without_a_legacy_table(self):
+        from warno_ag.bruderkrieg import authored_text, authored_text_key
+        from warno_ag.localisation import NATIVE_LOCALES, campaign_text
+
+        name = campaign_text({'en': 'Damascus'}, 'flag.name')
+        compiled = {
+            'campaign': {'id': 'example', 'score_to_win': 20, 'victory': {
+                'nato_capture': 'damascus', 'pact_capture': 'damascus', 'time_limit': 'nato'}},
+            'map': {'flags': [{'id': 'damascus', 'name': name}], 'labels': []},
+            'adapter': {}, 'events': [],
+        }
+        old_table = self.document({'Damascus': 'Damas'})
+        key = authored_text_key('example', 'victory', 'pact')
+        frozen = authored_text_key('example', 'frozen', 'countdown')
+        empty = authored_text_key('example', 'frozen', 'empty')
+        for document in (None, old_table):
+            compiled['localisation'] = compile_localisation(document, compiled)
+            for bank, language in NATIVE_LOCALES.items():
+                with self.subTest(bank=bank, has_legacy_table=document is not None):
+                    text = authored_text(compiled, bank)
+                    self.assertEqual(text[key], 'PACT: capture Damascus' if language == 'en' else 'NA')
+                    self.assertEqual(text[frozen], 'Available in %1 turn(s)' if language == 'en' else 'NA %1')
+                    self.assertEqual(text[empty], '')
+                    self.assertEqual(field(compiled, {'en': '#US #SOV Briefing', 'ru': 'Old text'}, bank),
+                                     '#US #SOV Briefing' if language == 'en' else 'NA #US #SOV')
+
     def test_bad_placeholder_and_markup_are_rejected_before_compilation(self):
         for source, target, error in (
             ('Locked for %1 turns', 'Bloqué', 'placeholder'),
             ('{#US} Attack', 'Attaque', 'coalition markup'),
         ):
             with self.assertRaisesRegex(ValueError, error):
-                compile_localisation(self.document({source: target}), {})
+                compile_localisation({'schema': 1, 'source_language': 'en',
+                                      'translations': {'en': {source: target}}}, {})
 
     def test_unknown_language_and_empty_text_are_rejected(self):
         with self.assertRaisesRegex(ValueError, 'language/table'):
             compile_localisation({'schema': 1, 'source_language': 'en',
                                   'translations': {'unknown': {}}}, {})
         with self.assertRaisesRegex(ValueError, 'translation entry'):
-            compile_localisation(self.document({'Example': ''}), {})
+            compile_localisation({'schema': 1, 'source_language': 'en',
+                                  'translations': {'en': {'Example': ''}}}, {})
 
     def test_capture_victory_text_uses_configured_objective_names(self):
         from warno_ag.bruderkrieg import _victory_text
@@ -72,6 +100,7 @@ class LocalisationTests(unittest.TestCase):
             'deck_export': 'Descriptor_Test', 'companies': [company]}}]}
         texts = {bytes.fromhex(company_key): 'NA', bytes.fromhex(platoon_key): 'NA'}
         with patch.object(Path, 'read_bytes', return_value=b''), \
+                patch('warno_ag.generated_ndf.graph_path', return_value=Path('Deck.txn')), \
                 patch('warno_ag.bruderkrieg.decode', return_value=(None, graph)), \
                 patch('warno_ag.bruderkrieg.authored_build_name', return_value='TestBuild'), \
                 patch('warno_ag.bruderkrieg._trad_data', return_value=texts):
@@ -120,12 +149,15 @@ class LocalisationTests(unittest.TestCase):
         division = compile_oob()['division_definition']
         self.assertEqual(field({}, division['localized_name'], 'US'), 'Armor Division')
 
-        # Legacy names without bilingual fields keep the original text.
         del definition['formation']
         del definition['organization_text']
-        division = compile_oob()['division_definition']
-        self.assertNotIn('localized_name', division)
+        oob = compile_oob()
+        division = oob['division_definition']
         self.assertEqual(division['name'], '1st Armor Regiment')
+        self.assertEqual(division['localized_name'], {'en': '1st Armor Regiment', 'ru': 'NA'})
+        company = oob['companies'][0]
+        self.assertEqual(company['localized_name'], {'en': 'Company', 'ru': 'NA'})
+        self.assertEqual(company['platoons'][0]['localized_name'], {'en': 'Platoon', 'ru': 'NA'})
 
 
 if __name__ == '__main__':

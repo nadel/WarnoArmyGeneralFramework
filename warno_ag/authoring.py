@@ -16,6 +16,7 @@ from pathlib import Path
 
 import yaml
 
+from .localisation import campaign_text, compile_localisation
 from .storage import sha256
 from .strategic_grid import StrategicGrid
 from .strategic_map_contract import StrategicMapContract, validate_campaign_grid
@@ -140,12 +141,7 @@ def _load_battalions(root):
                     for base in (full_fields | {"catalog"}, full_fields | {"country"}))):
             raise ValueError(f"{where}.definition must use either explicit country or one catalog entry")
         for field in localized_fields & fields:
-            text = definition[field]
-            if (not isinstance(text, dict) or set(text) != {'ru', 'en'}
-                    or any(not isinstance(value, str) or not value.strip()
-                           or len(value.encode('utf-16-le')) // 2 > 30
-                           for value in text.values())):
-                raise ValueError(f"{where}.definition.{field} requires short RU/EN text")
+            definition[field] = campaign_text(definition[field], f'{where}.definition.{field}')
         if 'catalog' in definition and not isinstance(definition['catalog'], str):
             raise ValueError(f"{where}.definition.catalog must select one catalog entry")
         if 'country' in definition and (not isinstance(definition['country'], str)
@@ -159,11 +155,8 @@ def _load_battalions(root):
                    f'{where}.definition.formation', optional={'emblem'})
             _identifier(formation['division_id'], f'{where}.formation.division_id')
             _identifier(formation['regiment_id'], f'{where}.formation.regiment_id')
-            _exact(formation['division_text'], {'ru', 'en'}, f'{where}.formation.division_text')
-            if any(not isinstance(value, str) or not value.strip()
-                   or len(value.encode('utf-16-le')) // 2 > 30
-                   for value in formation['division_text'].values()):
-                raise ValueError(f'{where}.formation.division_text requires short RU/EN text')
+            formation['division_text'] = campaign_text(
+                formation['division_text'], f'{where}.formation.division_text')
             if 'emblem' in formation and (not isinstance(formation['emblem'], str)
                     or re.fullmatch(r'Texture_Division_Emblem_[A-Za-z0-9_]+',
                                     formation['emblem']) is None):
@@ -205,20 +198,19 @@ def _compile_oob(row, campaign_id, catalog, pack_signatures):
                   deck_export="Descriptor_Deck_" + identity,
                   division="Descriptor_Deck_Division_" + identity,
                   name=name(definition["name"]), name_token=token("battalion"))
-    if 'name_text' in definition:
-        result['localized_name'] = copy.deepcopy(definition['name_text'])
+    result['localized_name'] = campaign_text(
+        definition.get('name_text', {'en': result['name']}), 'battalion.name_text')
     result["organization"].update(export=identity + "_Subordination",
                                   name=name(definition["organization"]), name_token=token("organization"))
-    if 'organization_text' in definition:
-        result['organization']['localized_name'] = copy.deepcopy(definition['organization_text'])
+    result['organization']['localized_name'] = campaign_text(
+        definition.get('organization_text', {'en': result['organization']['name']}), 'battalion.organization_text')
     result['division_definition'] = {
         'id': identity, 'name': name(definition['organization']), 'name_token': token('organization'),
         'coalition': result['coalition'],
         'emblem': ('Texture_Division_Emblem_RFA_TerrKdo_Sud' if row['side'] == 'nato'
                    else 'Texture_Division_Emblem_RDA_KDA_Erfurt'),
     }
-    if 'organization_text' in definition:
-        result['division_definition']['localized_name'] = copy.deepcopy(definition['organization_text'])
+    result['division_definition']['localized_name'] = copy.deepcopy(result['organization']['localized_name'])
     if 'formation' in definition:
         formation = definition['formation']
         division_id = 'AGF_' + hashlib.sha256(
@@ -228,15 +220,16 @@ def _compile_oob(row, campaign_id, catalog, pack_signatures):
         division_token = 'AG' + hashlib.sha256((division_id + ':name').encode()).hexdigest()[:8].upper()
         regiment_token = 'AG' + hashlib.sha256((regiment_id + ':name').encode()).hexdigest()[:8].upper()
         command_export = division_id + '_Command'
-        division_name = name(formation['division_text']['ru'])
+        division_text = campaign_text(formation['division_text'], 'battalion.formation.division_text')
+        division_name = name(division_text['en'])
         result['division'] = 'Descriptor_Deck_Division_' + division_id
         result['division_definition'].update(id=division_id, name=division_name,
                                              name_token=division_token,
-                                             localized_name=copy.deepcopy(formation['division_text']))
+                                             localized_name=division_text)
         if 'emblem' in formation:
             result['division_definition']['emblem'] = formation['emblem']
         result['command'] = {'export': command_export, 'name': division_name,
-                             'localized_name': copy.deepcopy(formation['division_text']),
+                             'localized_name': copy.deepcopy(division_text),
                              'name_token': division_token, 'superior': None,
                              'texture': 'UIBackgroundTexture_division'}
         result['organization'].update(export=regiment_id + '_Subordination',
@@ -265,10 +258,8 @@ def _compile_oob(row, campaign_id, catalog, pack_signatures):
         seen.add(cid)
         output = {"id": cid, "name": name(company["name"]), "hq": company["hq"],
                   "name_token": token(cid), "platoons": []}
-        if 'name_text' in company:
-            _exact(company['name_text'],{'ru','en'},'company.name_text')
-            if any(not _ui_text(v) for v in company['name_text'].values()):raise ValueError('Invalid localized company name')
-            output['localized_name']=copy.deepcopy(company['name_text'])
+        output['localized_name'] = campaign_text(
+            company.get('name_text', {'en': output['name']}), 'company.name_text')
         if not isinstance(company["platoons"], list) or not company["platoons"]:
             raise ValueError("Company must have platoons")
         platoon_ids = set()
@@ -304,10 +295,8 @@ def _compile_oob(row, campaign_id, catalog, pack_signatures):
                               "signature": pack_signatures[pack_name]})
             prepared={"id": pid, "name": name(platoon["name"]),
                       "hq": platoon["hq"], "name_token": token(cid, pid), "packs": packs}
-            if 'name_text' in platoon:
-                _exact(platoon['name_text'],{'ru','en'},'platoon.name_text')
-                if any(not _ui_text(v) for v in platoon['name_text'].values()):raise ValueError('Invalid localized platoon name')
-                prepared['localized_name']=copy.deepcopy(platoon['name_text'])
+            prepared['localized_name'] = campaign_text(
+                platoon.get('name_text', {'en': prepared['name']}), 'platoon.name_text')
             output["platoons"].append(prepared)
         result["companies"].append(output)
     return result
@@ -417,6 +406,8 @@ def compile_campaign(source, profile_path, destination=None):
     }, 'campaign.yaml', optional={'ai_policy', 'victory', 'menu','capture_deadline'})
     if campaign['schema'] != SCHEMA:
         raise ValueError('Unsupported campaign schema')
+    for key in ('title', 'summary'):
+        campaign[key] = campaign_text(campaign[key], f'campaign.{key}')
     map_doc = _read_yaml(root / "map.yaml")
     _exact(map_doc, {"schema", "influence_sources", "flags", "labels"} | ({"strategic_grid", "markers", "waypoints"} & set(map_doc)), "map.yaml")
     if map_doc["schema"] != SCHEMA:
@@ -433,7 +424,7 @@ def compile_campaign(source, profile_path, destination=None):
             if not isinstance(marker['name'], str) or not marker['name'].strip():
                 raise ValueError('Map marker requires a name')
             map_doc['labels'].append({'id': marker['id'], 'position': marker['position'],
-                                      'text': {'ru': marker['name'], 'en': marker['name']}, 'size': 'small'})
+                                      'text': {'en': marker['name']}, 'size': 'small'})
     deployments_doc = _load_part(root, "deployments.yaml", {"schema", "deployments"})
     reinforcements_doc = _load_part(root, "reinforcements.yaml", {"schema", "reinforcements"})
     events_doc = _load_part(root, "events.yaml", {"schema", "events"})
@@ -647,6 +638,7 @@ def compile_campaign(source, profile_path, destination=None):
                 raise ValueError(f"{where}.{key} must be a non-negative integer")
         resolved_flags.append({
             **copy.deepcopy(row), "position": _point(row["position"], f"{where}.position", bounds),
+            "name": campaign_text(row["name"], f"{where}.name"),
             "guid": _guid("flag", campaign_id, item_id),
             "adapter_slot": slot('flags', item_id, number),
         })
@@ -695,6 +687,7 @@ def compile_campaign(source, profile_path, destination=None):
             raise ValueError(f"{where}.size is invalid")
         resolved_labels.append({
             **copy.deepcopy(row), "position": _point(row["position"], f"{where}.position", bounds),
+            "text": campaign_text(row["text"], f"{where}.text"),
             "token": _label_token(campaign_id, item_id),
             "adapter_slot": slot('labels', item_id, number),
         })
@@ -874,9 +867,7 @@ def compile_campaign(source, profile_path, destination=None):
                 raise ValueError(f"{where}.trigger references an unknown flag")
             _side(trigger["owner"], f"{where}.trigger.owner")
         for localized_name in ("title", "text"):
-            _exact(row[localized_name], {"ru", "en"}, f"{where}.{localized_name}")
-            if not all(isinstance(value, str) and value for value in row[localized_name].values()):
-                raise ValueError(f"{where}.{localized_name} translations must not be empty")
+            row[localized_name] = campaign_text(row[localized_name], f"{where}.{localized_name}")
         if row['image'] is not None and (not isinstance(row["image"], str) or not row["image"]):
             raise ValueError(f"{where}.image must not be empty")
         if row['image'] is not None and row["image"] not in profile["event_images"]:
@@ -944,22 +935,20 @@ def compile_campaign(source, profile_path, destination=None):
         for choice_number, choice in enumerate(choices):
             choice_where = f"{where}.choices[{choice_number}]"
             _exact(choice, {"label", "effects"}, choice_where, optional={"card"})
-            _exact(choice["label"], {"ru", "en"}, f"{choice_where}.label")
+            label = campaign_text(choice["label"], f"{choice_where}.label")
             card = choice.get('card')
             if layout == 'graphic_cards':
                 _exact(card, {'image', 'title', 'text'}, f'{choice_where}.card')
                 if card['image'] not in profile['event_images']:
                     raise ValueError(f'{choice_where}.card.image is absent from the map-profile asset catalog')
                 for field in ('title', 'text'):
-                    _exact(card[field], {'ru', 'en'}, f'{choice_where}.card.{field}')
-                    if not all(isinstance(value, str) and value for value in card[field].values()):
-                        raise ValueError(f'{choice_where}.card.{field} translations must not be empty')
+                    card[field] = campaign_text(card[field], f'{choice_where}.card.{field}')
             elif card is not None:
                 raise ValueError(f'{choice_where}.card is only valid with graphic_cards layout')
             if not isinstance(choice["effects"], list):
                 raise ValueError(f"{choice_where}.effects must be a list")
             resolved_choices.append({
-                "label": copy.deepcopy(choice["label"]),
+                "label": label,
                 **({'card': copy.deepcopy(card)} if card is not None else {}),
                 "effects": [resolve_effect(effect, f"{choice_where}.effects[{i}]")
                             for i, effect in enumerate(choice["effects"])],
@@ -1178,13 +1167,9 @@ def compile_campaign(source, profile_path, destination=None):
     if result['adapter']['ai_mission_version']==7:
         from .ai_distances import compile_distance_units
         result['adapter']['ai_distance_units']=compile_distance_units(result)
-    localisation=root/'localization.yaml'
-    if localisation.is_file():
-        from .localisation import compile_localisation
-        result['localisation']=compile_localisation(_read_yaml(localisation),result)
-    else:
-        from .localisation import validate_ui_names
-        validate_ui_names(result)
+    localisation = root / 'localization.yaml'
+    result['localisation'] = compile_localisation(
+        _read_yaml(localisation) if localisation.is_file() else None, result)
     encoded = json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
     report = {
         "campaign": campaign_id, "template": profile["id"], "compiled_sha256": sha256(encoded),

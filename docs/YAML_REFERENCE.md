@@ -10,9 +10,6 @@ Save UTF-8. Indent with spaces, normally two per level. `-` starts a list item; 
 
 ```yaml
 text:
-  ru: >-
-    Разведка докладывает: противник готовит высадку.
-    Подготовьте резервы.
   en: >-
     Intelligence reports an imminent landing.
     Prepare your reserves.
@@ -25,7 +22,7 @@ text:
 | Identifier | Usually `[a-z][a-z0-9_]*`; unique within its category, untranslated |
 | Side | `nato` or `pact`, internal coalitions rather than necessarily USA/USSR |
 | Country | Installed supported country code; common examples US, SOV, RFA, RDA, UK, FR. Visual bases additionally support BEL, NL, POL, CAN, ESP, TCH, CUB and DDR/RDA mapping |
-| Localized text | Exactly `{ru: ..., en: ...}` with nonempty strings; additional languages use localization.yaml |
+| Localized text | A mapping with nonempty `en` text. Legacy `ru` values are optional. |
 | Position | `[x,y]` in native game units, inside profile bounds; not kilometers or longitude/latitude |
 | Bounds | `[min_x,min_y,max_x,max_y]` |
 | Turn | Integer, first is 1; scheduled arrivals/events must be inside campaign duration |
@@ -52,7 +49,7 @@ Required files: campaign.yaml, map.yaml, deployments.yaml, reinforcements.yaml, 
 | `schema` | Yes | 1 |
 | `id` | Yes | Independent campaign identity; create forks with clone |
 | `template` | Yes | Equals profile.id |
-| `title`, `summary` | Yes | RU/EN title and short UI objective summary |
+| `title`, `summary` | Yes | English title and short UI objective summary |
 | `turns` | Yes | Integer ≥2 |
 | `date` | Yes | Four integers `[year,month,day,period]`; period is not an hour. Kacha's `[1989,9,7,2]` starts at noon |
 | `score_to_win` | Yes | Positive integer score threshold |
@@ -84,11 +81,11 @@ The early-capture rule names an existing flag, side, cutoff 2…turns and produc
 
 ### menu
 
-Required inside menu: `header`, `subtitle`, `description`, `side_forces`, `image`, `attacker`. First three are RU/EN strings; side_forces contains nato/pact RU/EN force descriptions. Use `|-` for paragraphs.
+The menu requires `header`, `subtitle`, `description`, `side_forces`, `image`, and `attacker`. Write the first three in English. The `side_forces` mapping has English descriptions for NATO and PACT. Use `|-` for paragraphs.
 
 `image` is a landscape PNG, width 400–4096 and aspect ratio 1.5–2.5. The compiler produces a proportionate 400-pixel-wide texture. `attacker` is nato/pact and controls menu Attack/Defense captions, not the strategic AI role.
 
-Optional `side_titles` contains nato/pact RU/EN labels for another army. Without it, the example's USA/USSR captions apply. Menu artwork is separate from a Workshop cover.
+Use optional `side_titles` to give NATO and PACT English labels. It defaults to United States and Soviet Union. Menu artwork is separate from a Workshop cover.
 
 ## 2. battalions/*.yaml
 
@@ -127,7 +124,7 @@ battalions:
 
 This is a minimal roster, not a complete playable force: place it through one arrival mechanism and provide real command/support units for a combat battalion.
 
-Required: battalion id/side/definition; definition country, name, organization, strategic, companies. Optional: name_text, organization_text, formation, initial_state. Names are short OOB strings; localized versions are recommended.
+A battalion requires `id`, `side`, and `definition`. Its definition requires `country`, `name`, `organization`, `strategic`, and `companies`. Use optional `name_text.en` and `organization_text.en` to override the English headings. The definition also accepts optional `formation` and `initial_state` settings.
 
 Older `definition: {catalog: ...}` needs an authored profile.battalion_catalog entry. New campaigns should use full country-based definitions. Do not combine country and catalog.
 
@@ -194,7 +191,7 @@ Root requires schema 1, influence_sources, flags and labels. Optional waypoints,
 
 ### flags and influence
 
-Flag fields, all required: id, position, initial_owner (nato/pact/null), capture_score and hold_score (integers ≥0), name RU/EN. Flags list is nonempty. IDs are referenced by victory, routes, events, reserve conditions and camera. A flag is not a separate geographic label; add a label for a place that should remain named.
+Each flag requires `id`, `position`, `initial_owner` (nato/pact/null), nonnegative integer `capture_score` and `hold_score`, and an English `name`. Include at least one flag. Victory rules, routes, events, reserve conditions, and the camera can reference flag IDs. Add a geographic label if you want the place name to stay visible.
 
 Influence entries are exactly `{side,position,value}` with value numeric ≥0. The list is nonempty. They establish initial territorial control/frontline; value is not an AP radius or victory score. A flag's nearest initial source must agree with declared ownership; ambiguous nearest sources are rejected. Moving a flag behind another side's front requires a corresponding influence change.
 
@@ -202,8 +199,8 @@ Influence entries are exactly `{side,position,value}` with value numeric ≥0. T
 
 | Section | Required fields |
 | --- | --- |
-| labels | id, position, text RU/EN, size large/medium/small |
-| markers | id, position, name string; creates a small label with the same RU/EN text |
+| labels | id, position, `text` with English text, size large/medium/small |
+| markers | id, position, name string for a small English label |
 | waypoints | id, position; invisible route target |
 
 Waypoint IDs do not duplicate flags/other waypoints. Labels and production points are not automatically AI targets: declare a flag or waypoint. Capture remains governed by native strategic influence, not the mere presence of an isolated unit nearby.
@@ -298,11 +295,11 @@ Root: schema 1, deployment_points, divisions, groups lists. Every point must be 
 
 ### deployment_points
 
-Required: id, side, position, name RU/EN. These are reserve placement locations, not capture objectives. Their generated small-label ID is `production_<id>`; avoid duplicating it manually.
+Reserve deployment points require `id`, `side`, `position`, and an English `name`. The compiler gives their map labels IDs of the form `production_<id>`.
 
 ### divisions
 
-Required: id, side, name RU/EN, short_name RU/EN, nonempty deployment_points IDs. Optional required_flag names a flag controlled by that side. All points belong to the same side, ordered preferred frontline first/fallback rear last. The engine also checks territory/enemy proximity.
+Required: id, side, `name` with English text, `short_name` with English text, nonempty deployment_points IDs. Optional required_flag names a flag controlled by that side. All points belong to the same side, ordered preferred frontline first/fallback rear last. The engine also checks territory/enemy proximity.
 
 Required-flag control is a live deployment restriction, different from a latched early capture_deadline.
 
@@ -318,7 +315,7 @@ groups:
   ai: {type: defend, target: sevastopol}
 ```
 
-Required: id, division ID, name RU/EN, turn 1…turns and nonempty unique battalions. Members are fully authored, same side as division, not aircraft and not instantiated elsewhere. One card can provide several separate battalions. An ID containing a turn number is just a label: **turn** controls availability.
+Required: id, division ID, `name` with English text, turn 1…turns and nonempty unique battalions. Members are fully authored, same side as division, not aircraft and not instantiated elsewhere. One card can provide several separate battalions. An ID containing a turn number is just a label: **turn** controls availability.
 
 Optional:
 
@@ -342,7 +339,7 @@ Required file, empty in Kacha: schema 1 and `reinforcements: []`. An automatic a
 
 ## 10. events.yaml
 
-Root: schema 1, events list (empty allowed). Required: id, side, trigger, title RU/EN, text RU/EN, image, choices, effects. Optional layout, ai_choice.
+Root: schema 1, events list (empty allowed). Required: id, side, trigger, `title` with English text, `text` with English text, image, choices, effects. Optional layout, ai_choice.
 
 ```yaml
 events:
@@ -389,7 +386,7 @@ There is no arbitrary remove/end_game/camera/fatigue/unlock effect. Use aviation
 
 ### choices and cards
 
-Each choice requires label RU/EN and effects list. Layout defaults to text. For graphic_cards, both choices also require card with image logical ID, title RU/EN, text RU/EN. A card is invalid in text layout. Choice indices are 0 and 1; ai_choice optionally selects one, default 0.
+Each choice requires `label` with English text and effects list. Layout defaults to text. For graphic_cards, both choices also require card with image logical ID, `title` with English text, `text` with English text. A card is invalid in text layout. Choice indices are 0 and 1; ai_choice optionally selects one, default 0.
 
 Consequences can be immediate effects, aircraft availability or production/event when consumers. A completely empty decision with no consumer is rejected. The graphic event background is a paired composite; card.image names its left/right source images. Update both recipe and card references when changing artwork.
 
@@ -399,7 +396,7 @@ Kacha schedules difficulty at 1, SEAL at 2, Soviet air decision at 4. Moving a t
 
 Optional root: schema 1, airfields and wings. Every airplane battalion must be bound exactly once.
 
-Airfield requires id, side, country, position, name RU/EN. It provides an aviation parent/location, not an automatically captureable objective. Side/country visual base must be supported.
+Airfield requires id, side, country, position, `name` with English text. It provides an aviation parent/location, not an automatically captureable objective. Side/country visual base must be supported.
 
 Wing requires battalion ID, airfield ID and available. Battalion is fully authored airplane/air_support and matches side. Optional initial_losses `{max_percent: integer_0…99}` and withdraw_turn integer inside campaign.
 
@@ -411,7 +408,7 @@ Arrival fatigue belongs in definition.initial_state. Kacha's Su-24/MiG-23 arrive
 
 Optional document requires schema 1, intro and endings. Optional layout, layout_version, start_camera, encirclement_flags, ending_flags.
 
-Intro has both nato/pact, **exactly four slides each**. A slide requires title RU/EN, text RU/EN, image logical ID; optional voice_script RU/EN. Voice script is a narration draft, not audio generation/playback.
+The introduction requires **exactly four slides per side**. Each slide requires an English `title` and `text` and an `image` ID. You can include an English narration draft in `voice_script`.
 
 | Field | Rule |
 | --- | --- |
@@ -473,25 +470,11 @@ Assign the token in formation.emblem. A custom token without a declaration is re
 
 ## 15. localization.yaml
 
-Optional root is exactly schema 1, source_language en, translations.
+This file is optional. If present, it uses schema 1, source_language en, and a translations mapping. The compiler reads `translations.en` for optional English overrides keyed by exact source text.
 
-```yaml
-schema: 1
-source_language: en
-translations:
-  fr:
-    Reserves Have Arrived: Les renforts sont arrivés
-  de:
-    Reserves Have Arrived: Verstärkung eingetroffen
-```
+WARNO uses English text for the US and DEV banks. The framework fills the RU, FR, GER, SPA, POL, and SC banks with `NA` for authored campaign text. It retains numbered placeholders and country markup, and preserves empty UI entries. Legacy non-English tables and inline `ru` values are accepted as source data.
 
-An enabled language table must cover **all** used English source strings, not just this partial structural example. Keys are exact English strings, including punctuation/newlines. Values are translations. Changing English narrative/title/name requires updating the source-string key in every enabled language.
-
-Tables use en, fr, de, es, pl, zh; RU comes directly from content. Native banks: DEV/US→en, RU→ru, FR→fr, GER→de, SPA→es, POL→pl, SC→zh: seven languages, eight banks.
-
-The optional en table handles shared base names lacking explicit name_text. A wholly absent language uses English fallback; a partially enabled language missing a required string is rejected. Keep all example tables complete for full multilingual publication.
-
-Targets are nonempty, at most 20,000 characters and contain no NUL. Preserve `%0`, `%1` etc. and coalition markup #US/#SOV. Translated OOB names separately fit 30 UTF-16 units; long event/introduction prose does not use that widget limit. Voice scripts are narration preparation, not required screen translations.
+English overrides must be nonempty, contain at most 20,000 characters, and preserve numbered placeholders and country markup. Resolved OOB names must fit 30 UTF-16 units.
 
 ## 16. world.yaml
 

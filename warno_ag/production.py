@@ -4,6 +4,8 @@ from __future__ import annotations
 import copy
 import hashlib
 
+from .localisation import campaign_text
+
 
 def compile_production(document, campaign, battalions, bounds):
     from .authoring import _exact, _guid, _identifier, _point, _side
@@ -24,11 +26,6 @@ def compile_production(document, campaign, battalions, bounds):
             seen.add(item_id)
             yield copy.deepcopy(row)
 
-    def text(value, where):
-        _exact(value, {'ru', 'en'}, where)
-        if any(not isinstance(item, str) or not item.strip() for item in value.values()):
-            raise ValueError(where + ' must contain nonempty localized text')
-
     def references(values, lookup, where):
         if (not isinstance(values, list) or not values
                 or any(not isinstance(item, str) or item not in lookup for item in values)
@@ -38,7 +35,7 @@ def compile_production(document, campaign, battalions, bounds):
     points = {}
     for row in rows('deployment_points', {'id', 'side', 'position', 'name'}):
         _side(row['side'], 'deployment_point.side')
-        text(row['name'], 'deployment_point.name')
+        row['name'] = campaign_text(row['name'], 'deployment_point.name')
         row['position'] = _point(row['position'], 'deployment_point.position', bounds)
         row['guid'] = _guid('production_point', campaign['id'], row['id'])
         points[row['id']] = row
@@ -49,8 +46,8 @@ def compile_production(document, campaign, battalions, bounds):
         if 'required_flag' in row:
             _identifier(row['required_flag'], 'division.required_flag')
         _side(row['side'], 'division.side')
-        text(row['name'], 'division.name')
-        text(row['short_name'], 'division.short_name')
+        row['name'] = campaign_text(row['name'], 'division.name')
+        row['short_name'] = campaign_text(row['short_name'], 'division.short_name')
         references(row['deployment_points'], points, 'division.deployment_points')
         if any(points[item]['side'] != row['side'] for item in row['deployment_points']):
             raise ValueError('Division deployment points belong to another coalition')
@@ -71,7 +68,7 @@ def compile_production(document, campaign, battalions, bounds):
         if not isinstance(row['division'], str) or row['division'] not in divisions:
             raise ValueError('Unknown reserve division')
         division = divisions[row['division']]
-        text(row['name'], 'regiment.name')
+        row['name'] = campaign_text(row['name'], 'regiment.name')
         if type(row['turn']) is not int or not 1 <= row['turn'] <= campaign['turns']:
             raise ValueError('Reserve turn must be within the campaign')
         references(row['battalions'], battalions, 'regiment.battalions')
@@ -380,17 +377,22 @@ def bind_production_divisions(production, battalions):
 
     for group in production['groups']:
         division = divisions[group['division']]
-        if not _ui_text(division['name']['ru']) or not _ui_text(group['name']['ru']):
+        division_name = division['name']['en']
+        regiment_name = group['name']['en']
+        if not _ui_text(division_name) or not _ui_text(regiment_name):
             raise ValueError('Production division and regiment names must fit 30 UTF-16 units')
         identity = 'AGF_' + division['identity']
         name_token = token(identity, 'division')
-        command = {'export': identity + '_Command', 'name': division['name']['ru'],
+        command = {'export': identity + '_Command', 'name': division_name,
+                   'localized_name': division['name'],
                    'name_token': name_token, 'superior': None, 'texture': 'UIBackgroundTexture_division'}
         regiment_id = 'AGF_' + group['identity']
-        organization = {'export': regiment_id + '_Subordination', 'name': group['name']['ru'],
+        organization = {'export': regiment_id + '_Subordination', 'name': regiment_name,
+                        'localized_name': group['name'],
                         'name_token': token(regiment_id, 'regiment'), 'superior': command['export'],
                         'texture': 'UIBackgroundTexture_regiment'}
-        definition = {'id': identity, 'name': division['name']['ru'], 'name_token': name_token,
+        definition = {'id': identity, 'name': division_name, 'name_token': name_token,
+                      'localized_name': division['name'],
                       'coalition': group['side'].upper(),
                       'emblem': ('Texture_Division_Emblem_RFA_TerrKdo_Sud' if group['side'] == 'nato'
                                  else 'Texture_Division_Emblem_RDA_KDA_Erfurt')}

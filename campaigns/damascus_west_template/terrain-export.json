@@ -1,0 +1,51 @@
+{
+  "backup_directory": ".terrain-export-backups/aeded1ef0ab24d1da64e50dc42777759",
+  "bake_inputs_sha256": "77dc7714cb6a10d3a621bc0dda6290b24a6c63407fedf8a45dd3e7b87d8a446d",
+  "campaign_id": "damascus_west_template",
+  "changed_files": [
+    "map.yaml",
+    "localization.yaml"
+  ],
+  "format": "agf-campaign-terrain-export/v1",
+  "geographic_bounds_changed": false,
+  "georeference": {
+    "bounds_wgs84": [
+      35.321666666666665,
+      32.58571901122559,
+      36.94933910953671,
+      33.946666666666665
+    ],
+    "crs": "EPSG:4326",
+    "elevation_ceiling_m": 1200.0,
+    "raster_origin": "northwest",
+    "source_sha256": "025f5c1bf578a6ce12b072e0f602be4fefc042499c9a637f1a004efe5f345b23"
+  },
+  "map_name": "AGF_damascus_west_template_77dc7714cb6a",
+  "placement_review": [],
+  "previous_georeference": {
+    "bounds_wgs84": [
+      35.321666666666665,
+      32.58571901122559,
+      36.94933910953671,
+      33.946666666666665
+    ],
+    "crs": "EPSG:4326",
+    "elevation_ceiling_m": 1200.0,
+    "raster_origin": "northwest",
+    "source_sha256": "025f5c1bf578a6ce12b072e0f602be4fefc042499c9a637f1a004efe5f345b23"
+  },
+  "previous_world_bounds": [
+    0,
+    0,
+    1310720,
+    1310720
+  ],
+  "scenery_objects": 5490,
+  "world_bounds": [
+    0,
+    0,
+    1310720,
+    1310720
+  ],
+  "world_bounds_changed": false
+}

@@ -1,0 +1,164 @@
+{
+  "attribution": [
+    "Contains modified Copernicus DEM data (2021)",
+    "Map data © OpenStreetMap contributors (ODbL)"
+  ],
+  "bounds_wgs84": [
+    35.321666666666665,
+    32.58571901122559,
+    36.94933910953671,
+    33.946666666666665
+  ],
+  "dem": {
+    "attribution": "Contains modified Copernicus DEM data (2021)",
+    "format": "agf-copernicus-dem-download/v1",
+    "license_url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
+    "mosaic_bounds_wgs84": [
+      35.14262269795096,
+      32.43601476912708,
+      36.99986111111111,
+      34.00013888888889
+    ],
+    "mosaic_sha256": "025f5c1bf578a6ce12b072e0f602be4fefc042499c9a637f1a004efe5f345b23",
+    "mosaic_size": [
+      6687,
+      5631
+    ],
+    "requested_bounds_wgs84": [
+      35.321666666666665,
+      32.58571901122559,
+      36.94933910953671,
+      33.946666666666665
+    ],
+    "runtime_verified": false,
+    "source_tiles": [
+      {
+        "bytes": 44324196,
+        "id": "Copernicus_DSM_COG_10_N32_00_E035_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N32_00_E035_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E035_00_DEM/Copernicus_DSM_COG_10_N32_00_E035_00_DEM.tif",
+        "sha256": "5b088dc8b6d9fab50873ea6daf7459141b4ee2e52cdd23b73297adf6bf602d22",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E035_00_DEM/Copernicus_DSM_COG_10_N32_00_E035_00_DEM.tif"
+      },
+      {
+        "bytes": 38293559,
+        "id": "Copernicus_DSM_COG_10_N32_00_E036_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N32_00_E036_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E036_00_DEM/Copernicus_DSM_COG_10_N32_00_E036_00_DEM.tif",
+        "sha256": "b7d7292fa9bf4ea56c763101b7fc02420e1b8616e8229c8ba22e2a231482d8d0",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E036_00_DEM/Copernicus_DSM_COG_10_N32_00_E036_00_DEM.tif"
+      },
+      {
+        "bytes": 29293414,
+        "id": "Copernicus_DSM_COG_10_N33_00_E035_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N33_00_E035_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E035_00_DEM/Copernicus_DSM_COG_10_N33_00_E035_00_DEM.tif",
+        "sha256": "5c354a55aa89f068d837d5cdbae342702b35c2735866ff7f16873b2fe0e85b37",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E035_00_DEM/Copernicus_DSM_COG_10_N33_00_E035_00_DEM.tif"
+      },
+      {
+        "bytes": 38971002,
+        "id": "Copernicus_DSM_COG_10_N33_00_E036_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N33_00_E036_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E036_00_DEM/Copernicus_DSM_COG_10_N33_00_E036_00_DEM.tif",
+        "sha256": "3b48f2bd7017b53c5ff3d267a24f09a4e61eb2a1fc73ea0e72dea70838e16dd8",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E036_00_DEM/Copernicus_DSM_COG_10_N33_00_E036_00_DEM.tif"
+      }
+    ]
+  },
+  "dem_source_sha256": "025f5c1bf578a6ce12b072e0f602be4fefc042499c9a637f1a004efe5f345b23",
+  "format": "agf-geographic-map-import/v1",
+  "georeference": {
+    "bounds_wgs84": [
+      35.321666666666665,
+      32.58571901122559,
+      36.94933910953671,
+      33.946666666666665
+    ],
+    "crs": "EPSG:4326",
+    "elevation_ceiling_m": 1200.0,
+    "raster_origin": "northwest",
+    "source_sha256": "025f5c1bf578a6ce12b072e0f602be4fefc042499c9a637f1a004efe5f345b23"
+  },
+  "heightmap": "artwork/heightmap.png",
+  "osm": {
+    "archive": {
+      "bytes": 206787070,
+      "resolved_url": "https://download.geofabrik.de/asia/syria-261116-free.gpkg.zip",
+      "sha256": "686ab00a7211a6afd4a252dc4577d35aa8b2b86db338b9b195f9b77313c49d79",
+      "url": "https://download.geofabrik.de/asia/syria-latest-free.gpkg.zip"
+    },
+    "attribution": "Map data © OpenStreetMap contributors (ODbL)",
+    "format": "agf-osm-extract-download/v1",
+    "geopackage_sha256": "517b6f5a65dd93457cde9407dab371bddb42f9b5edd1f22e5427920fe71dff91",
+    "region_id": "syria",
+    "requested_bounds_wgs84": [
+      35.321666666666665,
+      32.58571901122559,
+      36.94933910953671,
+      33.946666666666665
+    ],
+    "runtime_verified": false,
+    "source_url": "https://download.geofabrik.de/asia/syria-latest-free.gpkg.zip",
+    "tile_server_bulk_downloaded": false
+  },
+  "raster_origin": "northwest",
+  "render": {
+    "bounds_wgs84": [
+      35.321666666666665,
+      32.58571901122559,
+      36.94933910953671,
+      33.946666666666665
+    ],
+    "dem": "../dem/dem-source.tif",
+    "dem_sha256": "025f5c1bf578a6ce12b072e0f602be4fefc042499c9a637f1a004efe5f345b23",
+    "feature_counts": {
+      "buildings": 137635,
+      "city_labels": 0,
+      "gis_osm_landuse_a_free": 8256,
+      "gis_osm_natural_a_free": 0,
+      "gis_osm_water_a_free": 340,
+      "railways": 183,
+      "roads": 63437,
+      "waterways": 1676
+    },
+    "format": "agf-osm-raster-tiles/v1",
+    "grid_dimensions": {
+      "height": 101,
+      "width": 101
+    },
+    "labels_rendered": false,
+    "raster_origin": "northwest",
+    "runtime_verified": false,
+    "source": "../osm/source.gpkg",
+    "source_attribution": "Map data © OpenStreetMap contributors (ODbL)",
+    "source_sha256": "517b6f5a65dd93457cde9407dab371bddb42f9b5edd1f22e5427920fe71dff91",
+    "surface_size": [
+      4096,
+      4096
+    ],
+    "terrain_cells": {
+      "StrategicForest": 42,
+      "StrategicPlain": 8653,
+      "StrategicSemiUrban": 714,
+      "StrategicUrban": 330,
+      "StrategicWater": 462
+    },
+    "tile_count": 400,
+    "tile_range": [
+      2449,
+      1636,
+      2469,
+      1656
+    ],
+    "zoom": 12
+  },
+  "runtime_verified": false,
+  "source_rasters": {
+    "artwork/heightmap.png": "6d5870ff5d8be4fcc92008afe4091aaa88acb1ba2e5d94aff80e0684ab6d0e27",
+    "artwork/surface.png": "406676aafd7f4eeb212dbfe7dfa7bec4ae7bde1832983a3751a73e2305152a74"
+  },
+  "surface": "artwork/surface.png",
+  "tile_server_bulk_downloaded": false,
+  "world_source": "world.yaml"
+}

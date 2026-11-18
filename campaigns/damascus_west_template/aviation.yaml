@@ -1,0 +1,65 @@
+schema: 1
+airfields:
+- id: carrier_group
+  side: nato
+  country: US
+  position:
+  - 1031705.3465346536
+  - 317946.93069306936
+  name:
+    ru: NA
+    en: Blue Airbase
+- id: pact_rear_airbase
+  side: pact
+  country: SOV
+  position:
+  - 1005750.495049505
+  - 1239344.1584158419
+  name:
+    ru: NA
+    en: Red Airbase
+wings:
+- battalion: f_14_aviakryla_cvw_8
+  airfield: carrier_group
+  available:
+    turn: 1
+- battalion: av_8b_2_y_divizii_kmp
+  airfield: carrier_group
+  available:
+    turn: 1
+- battalion: mig_29_fighter_group
+  airfield: pact_rear_airbase
+  available:
+    turn: 1
+- battalion: su_25_attack_group
+  airfield: pact_rear_airbase
+  available:
+    turn: 1
+- battalion: cvw_electronic_warfare
+  airfield: carrier_group
+  available:
+    turn: 1
+- battalion: mig_27_strike_group
+  airfield: pact_rear_airbase
+  available:
+    turn: 1
+- battalion: su_24_bomber_group
+  airfield: pact_rear_airbase
+  available:
+    turn: 1
+- battalion: mig_23_fighter_group
+  airfield: pact_rear_airbase
+  available:
+    turn: 1
+- airfield: carrier_group
+  available:
+    turn: 1
+  battalion: vfa_369
+- airfield: carrier_group
+  available:
+    turn: 1
+  battalion: vf_123
+- airfield: carrier_group
+  available:
+    turn: 1
+  battalion: vaq_42

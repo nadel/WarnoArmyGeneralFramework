@@ -592,6 +592,7 @@ class PawnProject:
             raise ValueError(f'Unit {identifier} is missing from the selected {side.upper()} catalog.')
 
     def validate(self, complete=False):
+        from .localisation import campaign_text
         from .pawn import STRATEGIC_ICONS, VISUALS
 
         def name_fields(row, field='name'):
@@ -600,11 +601,9 @@ class PawnProject:
                 raise ValueError(f'{field} must contain 1–30 UTF-16 characters.')
             localized = row.get(field + '_text')
             if localized is not None:
-                if not isinstance(localized, dict) or set(localized) != {'en', 'ru'}:
-                    raise ValueError(field + '_text requires en and ru.')
-                for value in localized.values():
-                    if not isinstance(value, str) or not value.strip() or len(value.encode('utf-16-le')) // 2 > 30:
-                        raise ValueError('Localized names must contain 1–30 UTF-16 characters.')
+                text = campaign_text(localized, field + '_text')['en']
+                if len(text.encode('utf-16-le')) // 2 > 30:
+                    raise ValueError('English names must contain 1–30 UTF-16 characters.')
 
         def identifiers(rows, where):
             seen = set()
