@@ -24,7 +24,7 @@ class NativeSnapshotLayoutTests(unittest.TestCase):
             self.skipTest('Set WARNO_GAME_ROOT to test installed Definition archives')
         root = Path(root_name)
         for revision, count in (('201602', 1729), ('210942', 1709),
-                                ('211352', 1709)):
+                                ('211352', 1709), ('212400', 1709)):
             archive = root / 'Data/PC' / revision / 'Scenarios' / f'{SCENARIO}_Definition.dat'
             if not archive.is_file():
                 self.skipTest(f'Missing installed {revision} Definition')

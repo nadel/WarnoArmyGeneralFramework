@@ -42,14 +42,14 @@ class CurrentDefinitionLayoutTests(unittest.TestCase):
                 f'{SOURCE_SCENARIO}_Definition.dat')
 
     def test_both_pinned_layouts_clone_and_validate(self):
-        for revision, count in (('201602', 10), ('210942', 15), ('211352', 15)):
+        for revision, count in (('201602', 10), ('210942', 15), ('211352', 15), ('212400', 15)):
             with self.subTest(revision=revision):
                 source = self.source(revision)
                 original = source.read_bytes()
                 output, report = build_current_definition(source, CONFIG, dictionary_keys())
                 self.assertEqual(source.read_bytes(), original)
                 self.assertEqual(len(payloads(output)), count)
-                expected_layout = '210942' if revision == '211352' else revision
+                expected_layout = '210942' if revision in ('211352', '212400') else revision
                 self.assertEqual(_definition_contract(output)['revision'], expected_layout)
                 round_tripped = pack_v3(payloads(output))
                 self.assertEqual(payloads(round_tripped), payloads(output))
@@ -58,7 +58,7 @@ class CurrentDefinitionLayoutTests(unittest.TestCase):
                 self.assertEqual(_choice_event_contract(output)['event_branches'], 4)
                 self.assertEqual(_initial_ai_contract(output)['strategic_ai_turn_controllers'], 2)
                 self.assertEqual(report['scenario_name'], SCENARIO)
-                if revision in ('210942', '211352'):
+                if revision in ('210942', '211352', '212400'):
                     self.assertEqual(report['companion_resources_preserved'], 10)
                     original_resources = payloads(original)
                     cloned_resources = payloads(output)
@@ -73,24 +73,26 @@ class CurrentDefinitionLayoutTests(unittest.TestCase):
                             graph, f'Scenarios/{SCENARIO}/{target}.txn')
 
     def test_packed_210942_definition_can_be_repaired_without_changing_other_resources(self):
-        source = self.source('210942').read_bytes()
-        original_graph = decode(payloads(source)[
-            f'NDF/Scenarios/{SOURCE_SCENARIO}/ScenarioInfo.txn'])[1]
-        with self.assertRaisesRegex(ValueError, 'still generates'):
-            require_direct_transaction_load(
-                original_graph, f'Scenarios/{SOURCE_SCENARIO}/ScenarioLoader.txn')
-        patched = patch_210942_runtime_transactions(source, SOURCE_SCENARIO)
-        before, after = payloads(source), payloads(patched)
-        self.assertEqual(set(before), set(after))
-        changed = {name for name in before if before[name] != after[name]}
-        self.assertEqual(changed, {
-            f'NDF/Scenarios/{SOURCE_SCENARIO}/{kind}.txn'
-            for kind in ('ScenarioInfo', 'ScenarioLoader')})
-        for kind, target in (('ScenarioInfo', 'ScenarioLoader'),
-                             ('ScenarioLoader', 'GDScript')):
-            graph = decode(after[f'NDF/Scenarios/{SOURCE_SCENARIO}/{kind}.txn'])[1]
-            require_direct_transaction_load(
-                graph, f'Scenarios/{SOURCE_SCENARIO}/{target}.txn')
+        for revision in ('210942', '212400'):
+            with self.subTest(revision=revision):
+                source = self.source(revision).read_bytes()
+                original_graph = decode(payloads(source)[
+                    f'NDF/Scenarios/{SOURCE_SCENARIO}/ScenarioInfo.txn'])[1]
+                with self.assertRaisesRegex(ValueError, 'still generates'):
+                    require_direct_transaction_load(
+                        original_graph, f'Scenarios/{SOURCE_SCENARIO}/ScenarioLoader.txn')
+                patched = patch_210942_runtime_transactions(source, SOURCE_SCENARIO)
+                before, after = payloads(source), payloads(patched)
+                self.assertEqual(set(before), set(after))
+                changed = {name for name in before if before[name] != after[name]}
+                self.assertEqual(changed, {
+                    f'NDF/Scenarios/{SOURCE_SCENARIO}/{kind}.txn'
+                    for kind in ('ScenarioInfo', 'ScenarioLoader')})
+                for kind, target in (('ScenarioInfo', 'ScenarioLoader'),
+                                     ('ScenarioLoader', 'GDScript')):
+                    graph = decode(after[f'NDF/Scenarios/{SOURCE_SCENARIO}/{kind}.txn'])[1]
+                    require_direct_transaction_load(
+                        graph, f'Scenarios/{SOURCE_SCENARIO}/{target}.txn')
 
     def test_210942_validator_rejects_missing_companion_and_loader_path(self):
         output, _ = build_current_definition(self.source('210942'), CONFIG, dictionary_keys())

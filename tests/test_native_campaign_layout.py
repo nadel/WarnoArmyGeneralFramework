@@ -14,7 +14,7 @@ class NativeCampaignLayoutTests(unittest.TestCase):
         if not os.environ.get('WARNO_GAME_ROOT') or not root.is_dir():
             self.skipTest('Set WARNO_GAME_ROOT to test installed Definition archives')
         for revision, suffix in (('201602', 'ndfbin'), ('210942', 'txn'),
-                                 ('211352', 'txn')):
+                                 ('211352', 'txn'), ('212400', 'txn')):
             archive = root / 'Data/PC' / revision / 'Scenarios' / f'{SCENARIO}_Definition.dat'
             if not archive.is_file():
                 self.skipTest(f'Missing installed {revision} Definition')

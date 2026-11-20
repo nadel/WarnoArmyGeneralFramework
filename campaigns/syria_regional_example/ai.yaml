@@ -1,0 +1,37 @@
+schema: 1
+orders:
+- unit: dep_bn_1st_mechanized_battalion
+  type: defend
+  target: flag_r57c22
+  start_turn: 1
+- unit: dep_bn_1st_armor_battalion
+  type: attack
+  target: flag_r60c20
+  start_turn: 1
+  route:
+  - jabab_junction
+  - as_sanamayn_crossroads
+  - flag_r60c20
+- unit: dep_bn_8th_armored_cavalry
+  type: attack
+  target: flag_r60c20
+  start_turn: 1
+  route:
+  - kafr_shams_road
+  - as_sanamayn_crossroads
+  - flag_r60c20
+- unit: dep_bn_1st_motor_rifle_battalion
+  type: attack
+  target: flag_r57c22
+  start_turn: 1
+- unit: dep_bn_2nd_motor_rifle_battalion
+  type: attack
+  target: flag_r57c22
+  start_turn: 1
+  route:
+  - jabab_junction
+  - flag_r57c22
+- unit: dep_bn_3rd_motor_rifle_battalion
+  type: defend
+  target: flag_r60c20
+  start_turn: 1

@@ -1,0 +1,349 @@
+schema: 1
+source_language: en
+translations:
+  en: {}
+  fr:
+    Ankhul: NA
+    As Sanamayn: NA
+    Ghabagheb: NA
+    Jabab: NA
+    Jasim: NA
+    Kanaker: NA
+    'NATO: capture Jasim': NA
+    'PACT: capture Ghabagheb': NA
+    '#US #SOV #medium{SYRIA 4X} Syria Regional 4x Example': 'NA #US #SOV'
+    '1': NA
+    1st Armor Battalion: NA
+    1st Armor Regiment: NA
+    1st Army: NA
+    1st Infantry Regiment: NA
+    1st Mechanized Battalion: NA
+    1st Motor Rifle Battalion: NA
+    1st Platoon: NA
+    '2': NA
+    2nd Motor Rifle Battalion: NA
+    2nd Platoon: NA
+    '3': NA
+    3rd Motor Rifle Battalion: NA
+    3rd Platoon: NA
+    4th Platoon: NA
+    8th Armored Cavalry: NA
+    A: NA
+    AA Group: NA
+    AT Platoon: NA
+    Air Defense Group: NA
+    Armor Company: NA
+    As Sanamayn and Jabab corridor: NA
+    Available in %1 turn(s): NA %1
+    B: NA
+    C: NA
+    D: NA
+    HQ: NA
+    Locked for %1 turns: NA %1
+    Logistic Group: NA
+    Logistics Group: NA
+    Mortar Platoon: NA
+    'NATO: capture Jasim or hold Ghabagheb. PACT: capture Ghabagheb.': NA
+    New organization: NA
+    Platoon HQ: NA
+    ? 'Principal forces:
+
+
+      #SOV 1st Motor Rifle Battalion
+
+      #SOV 2nd Motor Rifle Battalion
+
+      #SOV 3rd Motor Rifle Battalion'
+    : 'NA #SOV #SOV #SOV'
+    ? 'Principal forces:
+
+
+      #US 1st Armor Battalion
+
+      #US 1st Mechanized Battalion
+
+      #US 8th Armored Cavalry'
+    : 'NA #US #US #US'
+    Recon Group: NA
+    Recon Platoon: NA
+    Six-turn regional 4x ground example in the Ghabagheb, Jabab, As Sanamayn, and Jasim corridor within verified DCS Syria coverage.: NA
+    Supply Group: NA
+    Support Group: NA
+    Syria Regional 4x Example: NA
+    Troop HQ: NA
+  de:
+    Ankhul: NA
+    As Sanamayn: NA
+    Ghabagheb: NA
+    Jabab: NA
+    Jasim: NA
+    Kanaker: NA
+    'NATO: capture Jasim': NA
+    'PACT: capture Ghabagheb': NA
+    '#US #SOV #medium{SYRIA 4X} Syria Regional 4x Example': 'NA #US #SOV'
+    '1': NA
+    1st Armor Battalion: NA
+    1st Armor Regiment: NA
+    1st Army: NA
+    1st Infantry Regiment: NA
+    1st Mechanized Battalion: NA
+    1st Motor Rifle Battalion: NA
+    1st Platoon: NA
+    '2': NA
+    2nd Motor Rifle Battalion: NA
+    2nd Platoon: NA
+    '3': NA
+    3rd Motor Rifle Battalion: NA
+    3rd Platoon: NA
+    4th Platoon: NA
+    8th Armored Cavalry: NA
+    A: NA
+    AA Group: NA
+    AT Platoon: NA
+    Air Defense Group: NA
+    Armor Company: NA
+    As Sanamayn and Jabab corridor: NA
+    Available in %1 turn(s): NA %1
+    B: NA
+    C: NA
+    D: NA
+    HQ: NA
+    Locked for %1 turns: NA %1
+    Logistic Group: NA
+    Logistics Group: NA
+    Mortar Platoon: NA
+    'NATO: capture Jasim or hold Ghabagheb. PACT: capture Ghabagheb.': NA
+    New organization: NA
+    Platoon HQ: NA
+    ? 'Principal forces:
+
+
+      #SOV 1st Motor Rifle Battalion
+
+      #SOV 2nd Motor Rifle Battalion
+
+      #SOV 3rd Motor Rifle Battalion'
+    : 'NA #SOV #SOV #SOV'
+    ? 'Principal forces:
+
+
+      #US 1st Armor Battalion
+
+      #US 1st Mechanized Battalion
+
+      #US 8th Armored Cavalry'
+    : 'NA #US #US #US'
+    Recon Group: NA
+    Recon Platoon: NA
+    Six-turn regional 4x ground example in the Ghabagheb, Jabab, As Sanamayn, and Jasim corridor within verified DCS Syria coverage.: NA
+    Supply Group: NA
+    Support Group: NA
+    Syria Regional 4x Example: NA
+    Troop HQ: NA
+  es:
+    Ankhul: NA
+    As Sanamayn: NA
+    Ghabagheb: NA
+    Jabab: NA
+    Jasim: NA
+    Kanaker: NA
+    'NATO: capture Jasim': NA
+    'PACT: capture Ghabagheb': NA
+    '#US #SOV #medium{SYRIA 4X} Syria Regional 4x Example': 'NA #US #SOV'
+    '1': NA
+    1st Armor Battalion: NA
+    1st Armor Regiment: NA
+    1st Army: NA
+    1st Infantry Regiment: NA
+    1st Mechanized Battalion: NA
+    1st Motor Rifle Battalion: NA
+    1st Platoon: NA
+    '2': NA
+    2nd Motor Rifle Battalion: NA
+    2nd Platoon: NA
+    '3': NA
+    3rd Motor Rifle Battalion: NA
+    3rd Platoon: NA
+    4th Platoon: NA
+    8th Armored Cavalry: NA
+    A: NA
+    AA Group: NA
+    AT Platoon: NA
+    Air Defense Group: NA
+    Armor Company: NA
+    As Sanamayn and Jabab corridor: NA
+    Available in %1 turn(s): NA %1
+    B: NA
+    C: NA
+    D: NA
+    HQ: NA
+    Locked for %1 turns: NA %1
+    Logistic Group: NA
+    Logistics Group: NA
+    Mortar Platoon: NA
+    'NATO: capture Jasim or hold Ghabagheb. PACT: capture Ghabagheb.': NA
+    New organization: NA
+    Platoon HQ: NA
+    ? 'Principal forces:
+
+
+      #SOV 1st Motor Rifle Battalion
+
+      #SOV 2nd Motor Rifle Battalion
+
+      #SOV 3rd Motor Rifle Battalion'
+    : 'NA #SOV #SOV #SOV'
+    ? 'Principal forces:
+
+
+      #US 1st Armor Battalion
+
+      #US 1st Mechanized Battalion
+
+      #US 8th Armored Cavalry'
+    : 'NA #US #US #US'
+    Recon Group: NA
+    Recon Platoon: NA
+    Six-turn regional 4x ground example in the Ghabagheb, Jabab, As Sanamayn, and Jasim corridor within verified DCS Syria coverage.: NA
+    Supply Group: NA
+    Support Group: NA
+    Syria Regional 4x Example: NA
+    Troop HQ: NA
+  pl:
+    Ankhul: NA
+    As Sanamayn: NA
+    Ghabagheb: NA
+    Jabab: NA
+    Jasim: NA
+    Kanaker: NA
+    'NATO: capture Jasim': NA
+    'PACT: capture Ghabagheb': NA
+    '#US #SOV #medium{SYRIA 4X} Syria Regional 4x Example': 'NA #US #SOV'
+    '1': NA
+    1st Armor Battalion: NA
+    1st Armor Regiment: NA
+    1st Army: NA
+    1st Infantry Regiment: NA
+    1st Mechanized Battalion: NA
+    1st Motor Rifle Battalion: NA
+    1st Platoon: NA
+    '2': NA
+    2nd Motor Rifle Battalion: NA
+    2nd Platoon: NA
+    '3': NA
+    3rd Motor Rifle Battalion: NA
+    3rd Platoon: NA
+    4th Platoon: NA
+    8th Armored Cavalry: NA
+    A: NA
+    AA Group: NA
+    AT Platoon: NA
+    Air Defense Group: NA
+    Armor Company: NA
+    As Sanamayn and Jabab corridor: NA
+    Available in %1 turn(s): NA %1
+    B: NA
+    C: NA
+    D: NA
+    HQ: NA
+    Locked for %1 turns: NA %1
+    Logistic Group: NA
+    Logistics Group: NA
+    Mortar Platoon: NA
+    'NATO: capture Jasim or hold Ghabagheb. PACT: capture Ghabagheb.': NA
+    New organization: NA
+    Platoon HQ: NA
+    ? 'Principal forces:
+
+
+      #SOV 1st Motor Rifle Battalion
+
+      #SOV 2nd Motor Rifle Battalion
+
+      #SOV 3rd Motor Rifle Battalion'
+    : 'NA #SOV #SOV #SOV'
+    ? 'Principal forces:
+
+
+      #US 1st Armor Battalion
+
+      #US 1st Mechanized Battalion
+
+      #US 8th Armored Cavalry'
+    : 'NA #US #US #US'
+    Recon Group: NA
+    Recon Platoon: NA
+    Six-turn regional 4x ground example in the Ghabagheb, Jabab, As Sanamayn, and Jasim corridor within verified DCS Syria coverage.: NA
+    Supply Group: NA
+    Support Group: NA
+    Syria Regional 4x Example: NA
+    Troop HQ: NA
+  zh:
+    Ankhul: NA
+    As Sanamayn: NA
+    Ghabagheb: NA
+    Jabab: NA
+    Jasim: NA
+    Kanaker: NA
+    'NATO: capture Jasim': NA
+    'PACT: capture Ghabagheb': NA
+    '#US #SOV #medium{SYRIA 4X} Syria Regional 4x Example': 'NA #US #SOV'
+    '1': NA
+    1st Armor Battalion: NA
+    1st Armor Regiment: NA
+    1st Army: NA
+    1st Infantry Regiment: NA
+    1st Mechanized Battalion: NA
+    1st Motor Rifle Battalion: NA
+    1st Platoon: NA
+    '2': NA
+    2nd Motor Rifle Battalion: NA
+    2nd Platoon: NA
+    '3': NA
+    3rd Motor Rifle Battalion: NA
+    3rd Platoon: NA
+    4th Platoon: NA
+    8th Armored Cavalry: NA
+    A: NA
+    AA Group: NA
+    AT Platoon: NA
+    Air Defense Group: NA
+    Armor Company: NA
+    As Sanamayn and Jabab corridor: NA
+    Available in %1 turn(s): NA %1
+    B: NA
+    C: NA
+    D: NA
+    HQ: NA
+    Locked for %1 turns: NA %1
+    Logistic Group: NA
+    Logistics Group: NA
+    Mortar Platoon: NA
+    'NATO: capture Jasim or hold Ghabagheb. PACT: capture Ghabagheb.': NA
+    New organization: NA
+    Platoon HQ: NA
+    ? 'Principal forces:
+
+
+      #SOV 1st Motor Rifle Battalion
+
+      #SOV 2nd Motor Rifle Battalion
+
+      #SOV 3rd Motor Rifle Battalion'
+    : 'NA #SOV #SOV #SOV'
+    ? 'Principal forces:
+
+
+      #US 1st Armor Battalion
+
+      #US 1st Mechanized Battalion
+
+      #US 8th Armored Cavalry'
+    : 'NA #US #US #US'
+    Recon Group: NA
+    Recon Platoon: NA
+    Six-turn regional 4x ground example in the Ghabagheb, Jabab, As Sanamayn, and Jasim corridor within verified DCS Syria coverage.: NA
+    Supply Group: NA
+    Support Group: NA
+    Syria Regional 4x Example: NA
+    Troop HQ: NA

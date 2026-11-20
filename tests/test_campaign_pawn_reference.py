@@ -137,14 +137,17 @@ class CampaignPawnReferenceTests(unittest.TestCase):
             new.with_suffix('.txn.tag').write_bytes(b'tag')
             new.with_suffix('.dbg').write_bytes(b'dbg')
 
-    def geographic_world(self):
+    def geographic_world(self, *, scale=None):
         self.compiled['adapter'] = {'strategic_map': {'map_name': 'BuiltMap', 'bounds': [0, 0, 1000, 2000]}}
         exporter.write_json(self.config, self.compiled)
+        georef = {'crs': 'EPSG:4326', 'bounds_wgs84': [40, 42, 42, 44],
+                  'raster_origin': 'northwest', 'source_sha256': 'b' * 64}
+        if scale is not None:
+            georef['scale'] = scale
         world = {'format': 'agf-world-compiled-v1', 'map_name': 'BuiltMap',
                  'bounds': [0, 0, 1000, 2000], 'raster_axes': 'columns_x_rows_y',
                  'source_sha256': 'a' * 64,
-                 'georeference': {'crs': 'EPSG:4326', 'bounds_wgs84': [40, 42, 42, 44],
-                                  'raster_origin': 'northwest', 'source_sha256': 'b' * 64}}
+                 'georeference': georef}
         world_path = self.build / 'world-source/compiled/world.compiled.json'
         exporter.write_json(world_path, world)
         exporter.write_json(self.build / 'world-source/world-source.json', {
@@ -165,12 +168,36 @@ class CampaignPawnReferenceTests(unittest.TestCase):
         self.assertEqual(geography['native_bounds'], [0, 0, 1000, 2000])
         self.assertEqual(geography['bounds_wgs84'], [40, 42, 42, 44])
         self.assertEqual(geography['raster_origin'], 'northwest')
+        self.assertNotIn('scale', geography)
         self.assertEqual(geography['coordinate_reference'], 'warno:CampagneStrat_Test')
         self.assertIn('world-source/compiled/world.compiled.json', reference['provenance']['captured_files'])
         self.assertEqual(reference['reference_id'], 'sha256:' + exporter.fingerprint(reference))
-        # The fixture has no authoring YAML and its recorded original-machine
-        # path is missing: the retained local build is sufficient.
         self.assertEqual(self.export(), reference)
+
+    def test_geography_scale_round_trips_fingerprints_and_rejects_invalid_values(self):
+        self.geographic_world()
+        legacy = self.export()
+        seen_ids = {legacy['reference_id']}
+        for scale in range(1, 7):
+            with self.subTest(scale=scale):
+                self.geographic_world(scale=scale)
+                reference = self.export()
+                self.assertEqual(reference['georeference']['scale'], scale)
+                self.assertEqual(reference['reference_id'], 'sha256:' + exporter.fingerprint(reference))
+                self.assertNotIn(reference['reference_id'], seen_ids)
+                seen_ids.add(reference['reference_id'])
+        for bad_scale in (0, 7, -1, 1.5, True, False, '4', None):
+            with self.subTest(bad_scale=bad_scale):
+                path = self.geographic_world()
+                world = json.loads(path.read_text(encoding='utf-8'))
+                world['georeference']['scale'] = bad_scale
+                exporter.write_json(path, world)
+                source_path = self.build / 'world-source/world-source.json'
+                source = json.loads(source_path.read_text(encoding='utf-8'))
+                source['compiled_world_sha256'] = exporter.file_sha256(path)
+                exporter.write_json(source_path, source)
+                with self.assertRaises(ValueError):
+                    self.export()
 
     def test_changed_or_mismatched_geography_cannot_replace_a_reference(self):
         path = self.geographic_world()

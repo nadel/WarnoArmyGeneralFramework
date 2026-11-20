@@ -50,18 +50,23 @@ class StrategicMapDefinitionLayoutTest(unittest.TestCase):
 
     def test_current_map_identity_and_datapack_mounts(self):
         name = '_2x2_CampagneStrat_2'
-        resources = self._resources('210942')
-        _, info = decode(resources[f'NDF/Maps/{name}/MapDefinition.txn'])
-        roots = [obj for obj in info['objects'] if obj['is_top_object']]
-        self.assertEqual([obj['class'] for obj in roots], ['TMapDefinition'])
-        properties = {prop['property_name']: prop['value'].get('value')
-                      for prop in roots[0]['properties']}
-        self.assertEqual(properties['Name'], name)
-        self.assertEqual(properties['Size'], [1310720.0, 1310720.0])
-        _, loader = decode(resources[f'NDF/Maps/{name}/MapLoader.txn'])
-        for suffix in ('', '_Shooting', '_Stickers'):
-            self.assertIn(f'UserDatapacks:/Maps/{name}{suffix}.dat', loader['strings'])
-        self.assertIn(f'Maps/{name}_Details.dat', loader['strings'])
+        for revision in ('210942', '212400'):
+            if not (self.game / f'Data/PC/{revision}/Maps/{name}_Definition.dat').is_file():
+                continue
+            with self.subTest(revision=revision):
+                resources = self._resources(revision)
+                self.assertEqual(map_definition_layout(resources, name), '210942')
+                _, info = decode(resources[f'NDF/Maps/{name}/MapDefinition.txn'])
+                roots = [obj for obj in info['objects'] if obj['is_top_object']]
+                self.assertEqual([obj['class'] for obj in roots], ['TMapDefinition'])
+                properties = {prop['property_name']: prop['value'].get('value')
+                              for prop in roots[0]['properties']}
+                self.assertEqual(properties['Name'], name)
+                self.assertEqual(properties['Size'], [1310720.0, 1310720.0])
+                _, loader = decode(resources[f'NDF/Maps/{name}/MapLoader.txn'])
+                for suffix in ('', '_Shooting', '_Stickers'):
+                    self.assertIn(f'UserDatapacks:/Maps/{name}{suffix}.dat', loader['strings'])
+                self.assertIn(f'Maps/{name}_Details.dat', loader['strings'])
 
 
 if __name__ == '__main__':

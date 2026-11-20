@@ -25,6 +25,13 @@ GRAPH_CLASSES = {
         'ScenarioLoader': {'TClusterMountAdditionalDatapack': 1, 'TClusterLoadTransaction': 4},
         'Trophy': {'TTrophy': 2},
     },
+    '212400': {
+        'GDScript': {'TGDDescriptorLaunchEffetMap': 1},
+        'MapConfiguration': {'TStrategicMapInfo': 1},
+        'ScenarioInfo': {'TScenarioDefinition': 1, 'TClusterLoadTransaction': 2},
+        'ScenarioLoader': {'TClusterMountAdditionalDatapack': 1, 'TClusterLoadTransaction': 3},
+        'Trophy': {'TTrophy': 2},
+    },
 }
 
 
@@ -120,6 +127,9 @@ SUPPORTED_DEFINITIONS = {
     '210942': ('03377d78686ccfedc314260a4de5e3fef0860851019936b313b3c03197c815d4', _paths('210942')),
     # The 211352 hotfix repackages the same 15-resource Definition byte for byte.
     '211352': ('03377d78686ccfedc314260a4de5e3fef0860851019936b313b3c03197c815d4', _paths('210942')),
+    # The 212400 hotfix drops the IAStrategic transaction from ScenarioInfo/ScenarioLoader
+    # while keeping GDScript, MapConfiguration, and TrophyDef byte for byte.
+    '212400': ('9228cc22dd74566bbce3a6ef06c28caae29fcb8d917ee97e9a017a17b4e42920', _paths('212400')),
 }
 
 

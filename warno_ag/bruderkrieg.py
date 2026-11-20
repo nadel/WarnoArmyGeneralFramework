@@ -25,7 +25,7 @@ from .bruderkrieg_script_layout import pinned_script_object_id, script_revision,
 
 
 DEFAULT_DETAILS = GAME_DATA / "197351/201602/Scenarios/CampagneStrat_Bruderkrieg_Details.dat"
-DEFAULT_DEFINITION = GAME_DATA / "211352/Scenarios/CampagneStrat_Bruderkrieg_Definition.dat"
+DEFAULT_DEFINITION = GAME_DATA / "212400/Scenarios/CampagneStrat_Bruderkrieg_Definition.dat"
 DEFAULT_CONFIG = Path(__file__).resolve().parent / "data/native-adapter.json"
 
 

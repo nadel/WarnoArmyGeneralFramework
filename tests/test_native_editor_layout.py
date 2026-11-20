@@ -41,7 +41,7 @@ class NativeEditorLayoutTests(unittest.TestCase):
         game = SimpleNamespace(root=game_root, map=lambda name, kind: SimpleNamespace(
             read=lambda path: image.getvalue()))
         with tempfile.TemporaryDirectory() as temporary:
-            for revision in ('201602', '210942', '211352'):
+            for revision in ('201602', '210942', '211352', '212400'):
                 with self.subTest(revision=revision):
                     archive = data_root / revision / 'Scenarios' / (SCENARIO + '_Definition.dat')
                     definition = ResourceSet.archive(archive)
@@ -100,7 +100,7 @@ class NativeEditorLayoutTests(unittest.TestCase):
             snapshot = Path(temporary)
             (snapshot / 'native-source.json').write_text(
                 json.dumps({'game_root': str(game_root)}), encoding='utf-8')
-            for revision in ('201602', '210942', '211352'):
+            for revision in ('201602', '210942', '211352', '212400'):
                 with self.subTest(revision=revision):
                     archive = data_root / revision / 'Scenarios' / (SCENARIO + '_Definition.dat')
                     source = ResourceSet.archive(archive)
@@ -126,7 +126,7 @@ class NativeEditorLayoutTests(unittest.TestCase):
                     self.assertEqual(actions, ai['source_actions'])
                     self.assertEqual(source_graph['objects'][ai['defend']]['class'],
                                      'TGDDescriptorStrategicDefend')
-                    if revision in ('210942', '211352'):
+                    if revision in ('210942', '211352', '212400'):
                         max_turn = source_graph['objects'][turn['max_turn_object']]
                         self.assertEqual(max_turn['class'], 'TGDVariableInteger')
                         self.assertEqual(next(prop['value']['value'] for prop in max_turn['properties']

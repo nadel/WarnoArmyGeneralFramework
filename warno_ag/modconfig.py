@@ -3,7 +3,7 @@ import configparser
 import re
 
 
-MODGEN_LAYOUTS = {'201602': '.ndfbin', '210942': '.txn', '211352': '.txn'}
+MODGEN_LAYOUTS = {'201602': '.ndfbin', '210942': '.txn', '211352': '.txn', '212400': '.txn'}
 GAMEPLAY_CLUSTERS = {'GFX/Deck', 'GFX/Depiction', 'GFX/Division',
                      'GFX/Pawn', 'UI/BattleOrder', 'UI/Components'}
 

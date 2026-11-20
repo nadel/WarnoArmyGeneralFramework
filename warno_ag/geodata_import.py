@@ -10,9 +10,11 @@ import re
 import sys
 import tempfile
 
-from .geodata_download import _bounds, download_copernicus_dem, download_osm_geopackage
+from .geodata_download import (DEFAULT_MAX_SPAN_DEGREES, _bounds,
+                               download_copernicus_dem, download_osm_geopackage)
 from .geotiff import crop_geotiff, inspect_geotiff
-from .osm_tiles import EARTH_RADIUS, render_osm_tiles
+from .osm_tiles import EARTH_RADIUS, MAX_ZOOM, MIN_ZOOM, render_osm_tiles
+from .strategic_map_contract import MAX_MAP_SCALE, MIN_MAP_SCALE, validate_map_scale
 
 
 GRID_DIMENSIONS = (101, 101)
@@ -51,22 +53,24 @@ def bounds_from_corners(first, second):
     lat_a, lon_a = _parse_corner(first)
     lat_b, lon_b = _parse_corner(second)
     return _bounds((min(lon_a, lon_b), min(lat_a, lat_b),
-                    max(lon_a, lon_b), max(lat_a, lat_b)))
+                    max(lon_a, lon_b), max(lat_a, lat_b)), max_span=3)
 
 
-def bounds_from_nw_corner(corner):
-    """Extend a DDM northwest corner by 101 cells of 1,500 m east and south.
+def bounds_from_nw_corner(corner, scale=1):
+    """Extend a DDM northwest corner by 101 scaled cells east and south.
 
     Use a spherical equidistant cylindrical measurement, with the completed
     rectangle's centre as its reference latitude. Ground distances vary slightly
     across the rectangle, keeping the grid aligned with latitude/longitude.
     """
+    scale = validate_map_scale(scale)
     north, west = _parse_corner(corner)
-    extent_m = GRID_DIMENSIONS[0] * GRID_CELL_SIZE_M
+    cell_size_m = GRID_CELL_SIZE_M * scale
+    extent_m = GRID_DIMENSIONS[0] * cell_size_m
     south = north - math.degrees(extent_m / EARTH_RADIUS)
     reference_latitude = math.radians((north + south) / 2)
     east = west + math.degrees(extent_m / (EARTH_RADIUS * math.cos(reference_latitude)))
-    return _bounds((west, south, east, north))
+    return _bounds((west, south, east, north), max_span=3 * scale)
 
 
 def _grid_coordinates(bounds, dimensions):
@@ -87,9 +91,13 @@ def _grid_coordinates(bounds, dimensions):
 
 
 def import_geographic_map(bounds_wgs84, destination, cache, *, resolution=2048,
-                          surface_size=4096, elevation_ceiling_m=1600, zoom=12,
-                          progress=None):
-    bounds = _bounds(bounds_wgs84)
+                          surface_size=4096, elevation_ceiling_m=1600, zoom=None,
+                          scale=None, progress=None):
+    if scale is not None:
+        scale = validate_map_scale(scale)
+    if zoom is not None and (type(zoom) is not int or not MIN_ZOOM <= zoom <= MAX_ZOOM):
+        raise ValueError(f'OSM zoom must be an integer from {MIN_ZOOM} to {MAX_ZOOM}')
+    bounds = _bounds(bounds_wgs84, max_span=3 * scale if scale is not None else DEFAULT_MAX_SPAN_DEGREES)
     destination = Path(destination).resolve()
     cache = Path(cache).resolve()
     if destination.exists():
@@ -131,13 +139,19 @@ def import_geographic_map(bounds_wgs84, destination, cache, *, resolution=2048,
         rewrite_report(stage / 'dem-preview' / 'geotiff.json',
                        {'source': '../dem/dem-source.tif'})
         update(78, 'Rendering OpenStreetMap tiles, map surface and cells')
-        rendered = render_osm_tiles(osm_dir / 'source.gpkg', dem_dir / 'dem-source.tif',
+        extracts = osm.get('extracts')
+        osm_files = ([osm_dir / entry['file'] for entry in extracts]
+                     if extracts else [osm_dir / 'source.gpkg'])
+        osm_input = osm_files[0] if len(osm_files) == 1 else osm_files
+        rendered = render_osm_tiles(osm_input, dem_dir / 'dem-source.tif',
                                     bounds, stage / 'surface', zoom=zoom,
                                     surface_size=surface_size, render_labels=False,
                                     grid_dimensions=GRID_DIMENSIONS)
-        rendered = rewrite_report(stage / 'surface' / 'osm-tiles.json',
-                                  {'source': '../osm/source.gpkg',
-                                   'dem': '../dem/dem-source.tif'})
+        relative_osm = ['../osm/' + path.name for path in osm_files]
+        render_fields = {'source': relative_osm[0], 'dem': '../dem/dem-source.tif'}
+        if len(relative_osm) > 1 or 'sources' in rendered:
+            render_fields['sources'] = relative_osm
+        rendered = rewrite_report(stage / 'surface' / 'osm-tiles.json', render_fields)
         if cropped.get('raster_origin') != 'northwest' or rendered.get('raster_origin') != 'northwest':
             raise ValueError('Geographic import requires aligned north-up height and surface rasters')
         coordinates = _grid_coordinates(bounds, rendered['grid_dimensions'])
@@ -157,6 +171,9 @@ def import_geographic_map(bounds_wgs84, destination, cache, *, resolution=2048,
                             'Map data © OpenStreetMap contributors (ODbL)'],
             'tile_server_bulk_downloaded': False, 'runtime_verified': False,
         }
+        if scale is not None:
+            report['scale'] = scale
+            report['cell_size_m'] = GRID_CELL_SIZE_M * scale
         (stage / 'geodata.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n',
                                            encoding='utf-8')
         stage.rename(destination)

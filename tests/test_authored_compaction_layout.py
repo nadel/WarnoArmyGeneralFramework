@@ -43,7 +43,7 @@ class AuthoredCompactionLayoutTests(unittest.TestCase):
         details, _ = build_authored_details(compiled)
         level_design = payloads(details)['out/LevelDesign.ndfbin']
 
-        for revision in ('201602', '210942'):
+        for revision in ('201602', '210942', '212400'):
             with self.subTest(revision=revision):
                 source_archive = (GAME_DATA / revision / 'Scenarios' /
                                   'CampagneStrat_Bruderkrieg_Definition.dat')

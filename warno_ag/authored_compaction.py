@@ -57,7 +57,7 @@ def verify_release_script(raw, compiled):
         'TGDDescriptorLaunchEffetStandard': (
             '201602', f'NDF/Scenarios/GDScript/{scenario}.ndfbin'),
         'TGDDescriptorLaunchEffetMap': (
-            '211352', f'NDF/Scenarios/{scenario}/GDScript.txn'),
+            '212400', f'NDF/Scenarios/{scenario}/GDScript.txn'),
     }
     if root['class'] not in layouts:
         raise ValueError(f'Unsupported release script root class: {root["class"]}')

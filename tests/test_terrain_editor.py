@@ -242,6 +242,24 @@ class TerrainProjectTests(TerrainFixture):
         with self.assertRaisesRegex(ValueError, 'northwest'):
             TerrainProject.open(self.folder)
 
+    def test_scale_metadata_loads_exports_reopens_and_rejects_invalid_values(self):
+        report = json.loads((self.folder / 'geodata.json').read_text())
+        report.update(bounds_wgs84=[34.73823333, 30.83900938, 41.27105398, 36.2828],
+                      dem_source_sha256='a' * 64, scale=4)
+        (self.folder / 'geodata.json').write_text(json.dumps(report))
+        loaded = TerrainProject.open(self.folder)
+        self.assertEqual(loaded.world['georeference']['scale'], 4)
+        loaded.export()
+        reopened = TerrainProject.open(self.folder)
+        self.assertEqual(reopened.world['georeference']['scale'], 4)
+        for bad_scale in (0, 7, -1, 1.5, True, '4'):
+            with self.subTest(bad_scale=bad_scale):
+                bad_world = copy.deepcopy(reopened.world)
+                bad_world['georeference']['scale'] = bad_scale
+                (self.folder / 'world.yaml').write_text(yaml.safe_dump(bad_world), encoding='utf-8')
+                with self.assertRaises(ValueError):
+                    TerrainProject.open(self.folder)
+
 
 class TerrainMapRenderingTests(TerrainFixture):
     def test_marker_positions_colors_and_visibility_are_independent(self):

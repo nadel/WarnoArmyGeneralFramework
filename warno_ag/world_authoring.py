@@ -10,6 +10,7 @@ from PIL import Image
 from .authoring import _read_yaml
 from .stock_scenery import POINT_CLASSES
 from .storage import safe_child, sha256
+from .strategic_map_contract import validate_map_scale
 
 
 SCHEMA = 'agf-world/v1'
@@ -139,7 +140,8 @@ def compile_world(source, destination=None, *, scenery_catalog=None):
     georeference = document.get('georeference')
     if georeference is not None:
         _fields(georeference, {'crs', 'bounds_wgs84', 'elevation_ceiling_m',
-                              'source_sha256', 'raster_origin'}, 'georeference')
+                              'source_sha256', 'raster_origin'}, 'georeference',
+                optional={'scale'})
         coordinates = georeference['bounds_wgs84']
         if (georeference['crs'] != 'EPSG:4326'
                 or georeference['raster_origin'] not in ('northwest', 'southwest')
@@ -153,6 +155,8 @@ def compile_world(source, destination=None, *, scenery_catalog=None):
             raise ValueError('Invalid WGS84 GeoTIFF georeference')
         _number(georeference['elevation_ceiling_m'], 'georeference.elevation_ceiling_m',
                 minimum=1, maximum=10000)
+        if 'scale' in georeference:
+            validate_map_scale(georeference['scale'])
     bounds = document['bounds']
     if not isinstance(bounds, list) or len(bounds) != 4:
         raise ValueError('World bounds require four numbers')

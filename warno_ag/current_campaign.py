@@ -341,13 +341,13 @@ def _patch_210942_script_rules(raw):
 
 
 def edit_210942_definition(source):
-    """Edit the verified 210942 Definition in place, before campaign cloning."""
+    """Edit the verified transaction-layout Definition in place, before campaign cloning."""
     source = Path(source).resolve()
     raw = source.read_bytes()
     resources = ResourceSet.archive(source)
     layout = bruderkrieg_layout(resources, source.parents[2])
-    if layout.revision != '210942':
-        raise ValueError('Expected verified 210942 Bruderkrieg Definition')
+    if layout.revision not in ('210942', '212400'):
+        raise ValueError('Expected verified 210942+ Bruderkrieg Definition')
     path = layout.resource_path('GDScript')
     script = _patch_210942_script_rules(resources.read(path))
     script, casualty_report = _start_casualty_actions(script)
@@ -450,7 +450,7 @@ def clone_210942_definition(source, config_path, dictionary_keys):
     config = json.loads(config_path.read_text(encoding='utf-8'))['campaign']
     mapping = _hash_mapping(set(dictionary_keys))
     _, entries, payloads = _payloads(edited)
-    layout = ScenarioLayout('210942')
+    layout = ScenarioLayout(edit_report['revision'])
     replacements = {}
 
     def resource(kind):
@@ -1477,7 +1477,11 @@ def _remap_definition_hashes(raw, mapping):
 def build_current_definition(source, config_path, dictionary_keys):
     source, config_path = Path(source).resolve(), Path(config_path).resolve()
     raw = source.read_bytes()
-    if sha256(raw) == SUPPORTED_DEFINITIONS['210942'][0]:
+    transaction_hashes = {
+        digest for revision, (digest, _) in SUPPORTED_DEFINITIONS.items()
+        if revision != '201602'
+    }
+    if sha256(raw) in transaction_hashes:
         return clone_210942_definition(source, config_path, dictionary_keys)
     if sha256(raw) != DEFINITION_SHA:
         raise ValueError('Current Definition source fingerprint mismatch')
@@ -1620,7 +1624,7 @@ def build_current_details(source, config_path):
 
 
 def assemble_current_candidate(modgen_output, localisation_source, destination, config_path,
-                               validate=True, definition_revision='211352'):
+                               validate=True, definition_revision='212400'):
     paths = [Path(p).resolve() for p in (modgen_output,localisation_source,destination,config_path)]
     modgen_output, localisation_source, destination, config_path = paths
     if destination.exists(): raise FileExistsError(f'Refusing to replace candidate: {destination}')

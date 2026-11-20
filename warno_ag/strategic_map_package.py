@@ -24,7 +24,7 @@ RUNTIME_TEXTURES = frozenset({
     'Preview.tgv', 'Splat_map.tgv', 'WaterFlow.tgv',
 })
 MAP_DEFINITION_KINDS = ('MapConstante', 'MapDefinition', 'MapLoader', 'MapTextures')
-MAP_LAYOUT_BY_MODGEN = {'201602': '201602', '210942': '210942', '211352': '210942'}
+MAP_LAYOUT_BY_MODGEN = {'201602': '201602', '210942': '210942', '211352': '210942', '212400': '210942'}
 
 
 def map_definition_layout(paths, map_name):

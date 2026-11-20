@@ -1,0 +1,56 @@
+schema: 1
+deployments:
+- id: dep_bn_1st_mechanized_battalion
+  battalion: bn_1st_mechanized_battalion
+  side: nato
+  position:
+  - 291992.0792079208
+  - 733224.5544554456
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_1st_armor_battalion
+  battalion: bn_1st_armor_battalion
+  side: nato
+  position:
+  - 304969.5049504951
+  - 746201.9801980199
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_8th_armored_cavalry
+  battalion: bn_8th_armored_cavalry
+  side: nato
+  position:
+  - 279014.65346534655
+  - 746201.9801980199
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_1st_motor_rifle_battalion
+  battalion: bn_1st_motor_rifle_battalion
+  side: pact
+  position:
+  - 291992.0792079208
+  - 772156.8316831683
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_2nd_motor_rifle_battalion
+  battalion: bn_2nd_motor_rifle_battalion
+  side: pact
+  position:
+  - 304969.5049504951
+  - 772156.8316831683
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_3rd_motor_rifle_battalion
+  battalion: bn_3rd_motor_rifle_battalion
+  side: pact
+  position:
+  - 279014.65346534655
+  - 785134.2574257426
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0

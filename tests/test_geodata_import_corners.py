@@ -79,8 +79,15 @@ class GeodataCornersTests(unittest.TestCase):
         self.assertEqual(cache, 'artifacts/geodata-cache')
         self.assertEqual(importer.call_args.kwargs, {
             'resolution': 2048, 'surface_size': 4096, 'elevation_ceiling_m': 1200,
-            'zoom': 12, 'progress': cli_progress})
+            'zoom': None, 'progress': cli_progress})
         self.assertEqual(json.loads(output.getvalue()), {'surface': 'surface/surface.png'})
+
+    def test_two_corner_cli_accepts_explicit_zoom(self):
+        with patch('sys.argv', ['warno_ag', 'geodata-import-corners', 'my-region', SE, NW, '--zoom', '11']), \
+             patch('warno_ag.geodata_import.import_geographic_map', return_value={}) as importer, \
+             contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(main(), 0)
+        self.assertEqual(importer.call_args.kwargs['zoom'], 11)
 
     def test_cli_reports_invalid_input_before_importing(self):
         for name, first, second, error in (
@@ -140,9 +147,55 @@ class NorthwestGridTests(unittest.TestCase):
              contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(main(), 0)
         importer.assert_called_once_with(
-            bounds_from_nw_corner(corner), Path('artifacts/abkhazia'), 'artifacts/geodata-cache',
+            bounds_from_nw_corner(corner, scale=1), Path('artifacts/abkhazia'), 'artifacts/geodata-cache',
             resolution=2048, surface_size=4096, elevation_ceiling_m=1200,
-            zoom=12, progress=cli_progress)
+            zoom=None, progress=cli_progress, scale=1)
+
+    def test_all_six_scales_compute_expected_ground_extents_and_syria_4x_footprint(self):
+        from rasterio.warp import transform
+        syria_nw = "N 36°16.968', E 34°44.294'"
+        syria_4x = bounds_from_nw_corner(syria_nw, scale=4)
+        for actual, expected in zip(syria_4x, [34.73823333, 30.83900938, 41.27105398, 36.28280000]):
+            self.assertAlmostEqual(actual, expected, places=8)
+        self.assertEqual(bounds_from_nw_corner(syria_nw), bounds_from_nw_corner(syria_nw, scale=1))
+        for scale in range(1, 7):
+            with self.subTest(scale=scale):
+                west, south, east, north = bounds_from_nw_corner(syria_nw, scale=scale)
+                crs = (f'+proj=eqc +lat_ts={(north + south) / 2} '
+                       f'+lat_0={north} +lon_0={west} +R=6378137 +units=m +no_defs')
+                xs, ys = transform('EPSG:4326', crs, [west, east], [north, south])
+                expected_extent = 101 * 1500 * scale
+                self.assertAlmostEqual(xs[1] - xs[0], expected_extent, places=5)
+                self.assertAlmostEqual(ys[0] - ys[1], expected_extent, places=5)
+
+    def test_northwest_cli_forwards_scale_and_optional_zoom(self):
+        syria_nw = "N 36°16.968', E 34°44.294'"
+        with patch('sys.argv', ['warno_ag', 'geodata-import-nw-corner', 'syria-4x', syria_nw,
+                                '--scale', '4', '--zoom', '10']), \
+             patch('warno_ag.geodata_import.import_geographic_map', return_value={}) as importer, \
+             contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(main(), 0)
+        importer.assert_called_once_with(
+            bounds_from_nw_corner(syria_nw, scale=4), Path('artifacts/syria-4x'), 'artifacts/geodata-cache',
+            resolution=2048, surface_size=4096, elevation_ceiling_m=1200,
+            zoom=10, progress=cli_progress, scale=4)
+
+    def test_rejects_invalid_scale_and_zoom_before_importing(self):
+        syria_nw = "N 36°16.968', E 34°44.294'"
+        for bad_scale in (0, 7, -1, 1.5, True, False, '4'):
+            with self.subTest(python_scale=bad_scale), self.assertRaises(ValueError):
+                bounds_from_nw_corner(syria_nw, scale=bad_scale)
+        for cli_extra in (['--scale', '0'], ['--scale', '7'], ['--scale', '-1'],
+                          ['--scale', '1.5'], ['--scale', 'True'], ['--scale', 'four'],
+                          ['--zoom', '7'], ['--zoom', '14'], ['--zoom', 'abc']):
+            with self.subTest(cli_extra=cli_extra), \
+                 patch('sys.argv', ['warno_ag', 'geodata-import-nw-corner', 'syria', syria_nw, *cli_extra]), \
+                 patch('warno_ag.geodata_import.import_geographic_map') as importer, \
+                 contextlib.redirect_stderr(io.StringIO()), \
+                 self.assertRaises(SystemExit) as raised:
+                main()
+            self.assertEqual(raised.exception.code, 2)
+            importer.assert_not_called()
 
     def test_rejects_invalid_corner_or_derived_bounds_before_importing(self):
         for name, corner in (('region', 'bad coordinates'),

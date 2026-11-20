@@ -22,6 +22,7 @@ from warno_ag.full_campaign import _trad_data
 from warno_ag.game_resources import GameResources
 from warno_ag.generated_ndf import generated_layout, graph_path
 from warno_ag.label_tokens import label_token_key
+from warno_ag.strategic_map_contract import validate_map_scale
 
 
 FILENAME = 'campaign_pawn_reference.json'
@@ -224,12 +225,15 @@ def built_georeference(build_output, compiled, files):
             or not -180 <= bounds[0] < bounds[2] <= 180 or not -90 <= bounds[1] < bounds[3] <= 90
             or not native[0] < native[2] or not native[1] < native[3]):
         raise ValueError('Invalid geographic bounds/orientation in the retained compiled world')
-    return dict(format='warno-map-georeference', schema_version=1, crs='EPSG:4326',
-                map_name=contract['map_name'], native_bounds=native, bounds_wgs84=bounds,
-                raster_origin=geo['raster_origin'],
-                provenance=dict(compiled_world_sha256=sha256(world_raw),
-                                world_source_sha256=world['source_sha256'],
-                                geodata_source_sha256=geo['source_sha256']))
+    result = dict(format='warno-map-georeference', schema_version=1, crs='EPSG:4326',
+                  map_name=contract['map_name'], native_bounds=native, bounds_wgs84=bounds,
+                  raster_origin=geo['raster_origin'],
+                  provenance=dict(compiled_world_sha256=sha256(world_raw),
+                                  world_source_sha256=world['source_sha256'],
+                                  geodata_source_sha256=geo['source_sha256']))
+    if 'scale' in geo:
+        result['scale'] = validate_map_scale(geo['scale'])
+    return result
 
 
 def build_reference(build_output, workspace, game_root):

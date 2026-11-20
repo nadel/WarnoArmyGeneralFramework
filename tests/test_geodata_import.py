@@ -6,10 +6,15 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+import zipfile
 
+import numpy as np
+import rasterio
+from rasterio.transform import from_bounds
 from shapely.geometry import box, mapping
 
-from warno_ag.geodata_download import _bounds, _download, _geofabrik_region
+from warno_ag.geodata_download import (_bounds, _download, _geofabrik_region, _geofabrik_regions,
+                                       download_copernicus_dem, download_osm_geopackage)
 from warno_ag.geodata_import import bounds_from_nw_corner, import_geographic_map
 
 
@@ -39,10 +44,13 @@ class GeodataImportTests(unittest.TestCase):
 
     def test_bounds_reject_large_or_misordered_requests(self):
         self.assertEqual(_bounds([32, 44, 34, 45]), (32, 44, 34, 45))
-        for value in ([34, 44, 32, 45], [32, 44, 36, 45],
+        self.assertEqual(_bounds([32, 44, 41, 50]), (32, 44, 41, 50))
+        for value in ([34, 44, 32, 45], [32, 44, 51, 45], [32, 44, 34, 63],
                       [32, 44, 34, float('nan')]):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 _bounds(value)
+        with self.assertRaisesRegex(ValueError, 'three degrees'):
+            _bounds([32, 44, 36, 45], max_span=3)
 
     def test_compact_extract_wins_when_coverage_is_nearly_equal(self):
         features = []
@@ -55,6 +63,221 @@ class GeodataImportTests(unittest.TestCase):
                                        (32.45, 44.28, 34.15, 45.55))
         self.assertEqual(region, 'regional')
         self.assertTrue(url.endswith('regional-latest-free.gpkg.zip'))
+        self.assertEqual(_geofabrik_regions({'features': features},
+                                            (32.45, 44.28, 34.15, 45.55)), [(region, url)])
+
+    def test_multi_extract_selection_prefers_compact_cover_and_prunes_redundant(self):
+        features = []
+        polygons = [
+            ('asia', box(25, 20, 60, 50)),
+            ('asia/syria', box(35.7, 32.3, 42.3, 37.3)),
+            ('asia/lebanon', box(35.1, 33.0, 36.6, 34.7)),
+            ('asia/jordan', box(34.9, 29.1, 39.3, 33.4)),
+            ('asia/israel-and-palestine', box(34.2, 29.5, 35.9, 33.3)),
+            ('europe/turkey', box(26.0, 35.8, 44.8, 42.1)),
+            ('asia/iraq', box(38.8, 29.1, 48.6, 37.4)),
+        ]
+        for identifier, polygon in polygons:
+            features.append({'geometry': mapping(polygon), 'properties': {
+                'id': identifier, 'urls': {'shp':
+                    f'https://example.org/{identifier}-latest-free.shp.zip'}}})
+        syria_4x = (34.73823333, 30.83900938, 41.27105398, 36.2828)
+        selected = _geofabrik_regions({'features': features}, syria_4x)
+        selected_ids = [region for region, _ in selected]
+        self.assertEqual(selected_ids[0], 'asia/syria')
+        self.assertEqual(set(selected_ids), {
+            'asia/syria', 'asia/lebanon', 'asia/jordan',
+            'asia/israel-and-palestine', 'europe/turkey', 'asia/iraq'})
+        self.assertNotIn('asia', selected_ids)
+
+        redundant_features = [
+            {'geometry': mapping(box(0, 0, 10, 10)), 'properties': {
+                'id': 'parent', 'urls': {'shp': 'https://example.org/parent-latest-free.shp.zip'}}},
+            {'geometry': mapping(box(0, 0, 4, 10)), 'properties': {
+                'id': 'partial_child', 'urls': {'shp': 'https://example.org/partial-latest-free.shp.zip'}}},
+        ]
+        self.assertEqual([r for r, _ in _geofabrik_regions({'features': redundant_features}, (0, 0, 10, 10))],
+                         ['parent'])
+
+    def test_download_osm_geopackage_handles_multiple_extracts_and_cache(self):
+        index_payload = {'features': [
+            {'geometry': mapping(box(35, 32, 38, 35)), 'properties': {
+                'id': 'region/west', 'urls': {'shp': 'https://example.org/west-latest-free.shp.zip'}}},
+            {'geometry': mapping(box(38, 32, 41, 35)), 'properties': {
+                'id': 'region/east', 'urls': {'shp': 'https://example.org/east-latest-free.shp.zip'}}},
+        ]}
+        archives = {}
+        for name, content in (('west', b'WEST_GPKG_DATA'), ('east', b'EAST_GPKG_DATA')):
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, 'w') as zf:
+                zf.writestr(f'{name}.gpkg', content)
+            archives[f'https://example.org/{name}-latest-free.gpkg.zip'] = buf.getvalue()
+
+        class FakeResponse:
+            def __init__(self, url, payload):
+                self.url = url
+                self._payload = payload
+                self.headers = {'Content-Length': str(len(payload))} if isinstance(payload, bytes) else {}
+            def __enter__(self): return self
+            def __exit__(self, *_): pass
+            def raise_for_status(self): pass
+            def json(self): return self._payload
+            def iter_content(self, _): yield self._payload
+
+        class FakeSession:
+            def __init__(self): self.downloads = []
+            def __enter__(self): return self
+            def __exit__(self, *_): pass
+            def get(self, url, **_kwargs):
+                if url.endswith('index-v1.json'):
+                    return FakeResponse(url, index_payload)
+                self.downloads.append(url)
+                return FakeResponse(url, archives[url])
+
+        session = FakeSession()
+        cache = self.root / 'cache'
+        with patch('warno_ag.geodata_download._session', return_value=session):
+            first = download_osm_geopackage((35, 32, 41, 35), self.root / 'osm1', cache)
+            second = download_osm_geopackage((35, 32, 41, 35), self.root / 'osm2', cache)
+        self.assertEqual(len(session.downloads), 2)
+        self.assertEqual(len(first['extracts']), 2)
+        self.assertEqual(first['region_id'], first['extracts'][0]['region_id'])
+        self.assertEqual(first['geopackage_sha256'], first['extracts'][0]['geopackage_sha256'])
+        self.assertEqual([e['file'] for e in first['extracts']], [e['file'] for e in second['extracts']])
+        for entry in first['extracts']:
+            self.assertTrue((self.root / 'osm1' / entry['file']).is_file())
+        self.assertIn('OpenStreetMap', first['attribution'])
+
+    def test_download_copernicus_dem_paginates_and_mosaics_multiple_tiles(self):
+        tiles = {}
+        for col, lon in enumerate((35, 36, 37)):
+            for row, lat in enumerate((32, 33)):
+                tile_id = f'Copernicus_DSM_COG_10_N{lat}_00_E0{lon}_00_DEM'
+                tile_path = self.root / f'{tile_id}.tif'
+                elevation = np.full((32, 32), float(100 + col * 50 + row * 25), dtype='float32')
+                with rasterio.open(tile_path, 'w', driver='GTiff', width=32, height=32,
+                                   count=1, dtype='float32', crs='EPSG:4326',
+                                   transform=from_bounds(lon, lat, lon + 1, lat + 1, 32, 32)) as dst:
+                    dst.write(elevation, 1)
+                tiles[tile_id] = tile_path.read_bytes()
+
+        tile_ids = sorted(tiles)
+        page1 = {
+            'features': [{'id': tid, 'assets': {'data': {'href': f's3://copernicus-dem-30m/{tid}.tif'}}}
+                         for tid in tile_ids[:3]],
+            'links': [{'rel': 'next', 'href': 'https://example.org/stac-page-2', 'method': 'GET'}],
+        }
+        page2 = {
+            'features': [{'id': tid, 'assets': {'data': {'href': f's3://copernicus-dem-30m/{tid}.tif'}}}
+                         for tid in tile_ids[3:]],
+            'links': [],
+        }
+
+        class FakeResponse:
+            def __init__(self, url, payload):
+                self.url = url
+                self._payload = payload
+                self.headers = {'Content-Length': str(len(payload))} if isinstance(payload, bytes) else {}
+            def __enter__(self): return self
+            def __exit__(self, *_): pass
+            def raise_for_status(self): pass
+            def json(self): return self._payload
+            def iter_content(self, _): yield self._payload
+
+        class FakeSession:
+            def __enter__(self): return self
+            def __exit__(self, *_): pass
+            def post(self, url, **_kwargs):
+                return FakeResponse(url, page1)
+            def get(self, url, **_kwargs):
+                if url == 'https://example.org/stac-page-2':
+                    return FakeResponse(url, page2)
+                tid = Path(url).stem
+                return FakeResponse(url, tiles[tid])
+
+        with patch('warno_ag.geodata_download._session', return_value=FakeSession()):
+            report = download_copernicus_dem((34.5, 32.1, 37.9, 33.9), self.root / 'dem', self.root / 'cache')
+        self.assertEqual(len(report['source_tiles']), 6)
+        self.assertLessEqual(report['mosaic_size'][0], 8192)
+        self.assertLessEqual(report['mosaic_size'][1], 8192)
+        self.assertLessEqual(report['mosaic_bounds_wgs84'][0], 34.5)
+        self.assertGreaterEqual(report['mosaic_bounds_wgs84'][2], 37.9)
+        with rasterio.open(self.root / 'dem/dem-source.tif') as mosaic:
+            data = mosaic.read(1)
+            self.assertGreater(float(data.max()), 150.0)
+            self.assertEqual(float(data[:, 0].max()), 0.0)
+
+    def test_import_geographic_map_rejects_invalid_scale_before_downloads(self):
+        for bad_scale in (0, 7, -1, 1.5, True, False, '4'):
+            with self.subTest(scale=bad_scale), \
+                 patch('warno_ag.geodata_import.download_copernicus_dem') as dem_dl, \
+                 patch('warno_ag.geodata_import.download_osm_geopackage') as osm_dl, \
+                 self.assertRaises(ValueError):
+                import_geographic_map((32, 44, 34, 45), self.root / 'out', self.root / 'cache',
+                                      scale=bad_scale)
+            dem_dl.assert_not_called()
+            osm_dl.assert_not_called()
+
+    def test_import_geographic_map_records_scale_and_passes_multi_extracts(self):
+        bounds = bounds_from_nw_corner("N 36°16.968', E 34°44.294'", scale=4)
+        seen_osm_input = []
+
+        def fake_dem(req_bounds, destination, _cache, **_):
+            destination.mkdir()
+            (destination / 'dem-source.tif').write_bytes(b'raw')
+            return {'requested_bounds_wgs84': list(req_bounds)}
+
+        def fake_osm(req_bounds, destination, _cache, **_):
+            destination.mkdir()
+            (destination / 'asia_syria.gpkg').write_bytes(b's')
+            (destination / 'asia_lebanon.gpkg').write_bytes(b'l')
+            return {
+                'requested_bounds_wgs84': list(req_bounds),
+                'region_id': 'asia/syria',
+                'extracts': [
+                    {'region_id': 'asia/syria', 'file': 'asia_syria.gpkg'},
+                    {'region_id': 'asia/lebanon', 'file': 'asia_lebanon.gpkg'},
+                ],
+            }
+
+        def fake_crop(_source, _bounds, _resolution, destination, **_):
+            destination.mkdir()
+            (destination / 'heightmap.png').write_bytes(b'h')
+            report = {'source': 'staging', 'source_sha256': 'a' * 64, 'raster_origin': 'northwest'}
+            (destination / 'crop.json').write_text(json.dumps(report), encoding='utf-8')
+            return report
+
+        def fake_inspect(_source, destination):
+            destination.mkdir()
+            (destination / 'preview.png').write_bytes(b'p')
+            report = {'source': 'staging'}
+            (destination / 'geotiff.json').write_text(json.dumps(report), encoding='utf-8')
+            return report
+
+        def fake_render(gpkg_input, _dem, _bounds, destination, **options):
+            seen_osm_input.append((gpkg_input, options['zoom']))
+            destination.mkdir()
+            (destination / 'surface.png').write_bytes(b's')
+            (destination / 'strategic-grid-cells.json').write_text('[]', encoding='utf-8')
+            report = {
+                'source': 'staging', 'sources': ['staging1', 'staging2'], 'dem': 'staging',
+                'tile_count': 1, 'grid_dimensions': {'width': 101, 'height': 101},
+                'raster_origin': 'northwest',
+            }
+            (destination / 'osm-tiles.json').write_text(json.dumps(report), encoding='utf-8')
+            return report
+
+        with patch('warno_ag.geodata_import.download_copernicus_dem', fake_dem), \
+             patch('warno_ag.geodata_import.download_osm_geopackage', fake_osm), \
+             patch('warno_ag.geodata_import.crop_geotiff', fake_crop), \
+             patch('warno_ag.geodata_import.inspect_geotiff', fake_inspect), \
+             patch('warno_ag.geodata_import.render_osm_tiles', fake_render):
+            report = import_geographic_map(bounds, self.root / 'syria4x', self.root / 'cache', scale=4)
+        self.assertEqual(report['scale'], 4)
+        self.assertEqual(report['cell_size_m'], 6000)
+        self.assertEqual(report['render']['sources'], ['../osm/asia_syria.gpkg', '../osm/asia_lebanon.gpkg'])
+        self.assertEqual(len(seen_osm_input[0][0]), 2)
+        self.assertIsNone(seen_osm_input[0][1])
 
     def test_cache_is_reused_only_when_receipt_matches_bytes_and_url(self):
         session = _Session()
@@ -160,6 +383,33 @@ class GeodataImportTests(unittest.TestCase):
         self.assertEqual(render_options['grid_dimensions'], (101, 101))
         with self.assertRaises(FileExistsError):
             import_geographic_map(requested_bounds, destination, self.root / 'cache')
+
+    def test_download_reuses_geofabrik_flat_and_nested_region_url_alias(self):
+        from warno_ag.geodata_download import _digest, _download
+        cached = self.root / 'cache' / 'geofabrik' / 'syria-latest-free.gpkg.zip'
+        cached.parent.mkdir(parents=True)
+        cached.write_bytes(b'cached-syria-archive')
+        receipt = cached.with_name(cached.name + '.source.json')
+        receipt.write_text(json.dumps({
+            'url': 'https://download.geofabrik.de/asia/syria-latest-free.gpkg.zip',
+            'resolved_url': 'https://download.geofabrik.de/asia/syria-261116-free.gpkg.zip',
+            'bytes': len(b'cached-syria-archive'),
+            'sha256': _digest(cached),
+        }), encoding='utf-8')
+        record = _download(
+            None,
+            'https://download.geofabrik.de/asia/syria/syria-latest-free.gpkg.zip',
+            cached,
+            1024,
+        )
+        self.assertEqual(record['sha256'], _digest(cached))
+        with self.assertRaises(ValueError):
+            _download(
+                None,
+                'https://download.geofabrik.de/europe/syria/syria-latest-free.gpkg.zip',
+                cached,
+                1024,
+            )
 
 
 if __name__ == '__main__':

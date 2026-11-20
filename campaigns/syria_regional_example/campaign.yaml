@@ -1,0 +1,69 @@
+schema: 1
+id: syria_regional_example
+template: syria_regional_example
+title:
+  en: Syria Regional 4x Example
+  ru: NA
+summary:
+  en: 'NATO: capture Jasim or hold Ghabagheb. PACT: capture Ghabagheb.'
+  ru: NA
+turns: 6
+date:
+- 1989
+- 9
+- 7
+- 2
+score_to_win: 24
+sides:
+  nato:
+    countries:
+    - US
+    playable: true
+  pact:
+    countries:
+    - SOV
+    playable: true
+ai_policy:
+  attack_radius: 2120
+  cooperate: true
+  refresh_each_turn: true
+  continuous_route: true
+victory:
+  nato_capture: flag_r60c20
+  pact_capture: flag_r57c22
+  time_limit: nato
+  pact_capture_immediate: true
+menu:
+  header:
+    en: '#US #SOV #medium{SYRIA 4X} Syria Regional 4x Example'
+    ru: 'NA #US #SOV'
+  subtitle:
+    en: As Sanamayn and Jabab corridor
+    ru: NA
+  description:
+    en: Six-turn regional 4x ground example in the Ghabagheb, Jabab, As Sanamayn,
+      and Jasim corridor within verified DCS Syria coverage.
+    ru: NA
+  side_forces:
+    nato:
+      en: 'Principal forces:
+
+
+        #US 1st Armor Battalion
+
+        #US 1st Mechanized Battalion
+
+        #US 8th Armored Cavalry'
+      ru: 'NA #US #US #US'
+    pact:
+      en: 'Principal forces:
+
+
+        #SOV 1st Motor Rifle Battalion
+
+        #SOV 2nd Motor Rifle Battalion
+
+        #SOV 3rd Motor Rifle Battalion'
+      ru: 'NA #SOV #SOV #SOV'
+  image: artwork/menu/placeholder.png
+  attacker: pact

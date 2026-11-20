@@ -10,6 +10,7 @@ import re
 import yaml
 
 from .strategic_grid import StrategicGrid
+from .strategic_map_contract import validate_map_scale
 
 
 LAYERS = ('influence', 'flags', 'labels', 'strategic_grid', 'road', 'waypoints')
@@ -133,19 +134,26 @@ class TerrainProject:
             if report.get('dem_source_sha256') and report.get('bounds_wgs84'):
                 crop_path = folder / 'heightmap/crop.json'
                 crop = _read(crop_path) if crop_path.is_file() else {}
-                world['georeference'] = {
+                georeference = {
                     'crs': 'EPSG:4326', 'bounds_wgs84': report['bounds_wgs84'],
                     'elevation_ceiling_m': crop.get('elevation_ceiling_m', 1200),
                     'source_sha256': report['dem_source_sha256'],
                     'raster_origin': 'northwest'}
+                if 'scale' in report and report['scale'] is not None:
+                    georeference['scale'] = validate_map_scale(report['scale'])
+                world['georeference'] = georeference
             project = cls(folder, world, {
                 'schema': 1, 'influence_sources': [], 'flags': [], 'labels': [], 'waypoints': [],
                 'strategic_grid': {'dimensions': dimensions, 'bounds': bounds,
                                    'default_terrain': 'StrategicPlain', 'cells': cells}})
         if project.world.get('raster_axes') != 'columns_x_rows_y':
             raise ValueError('Only columns_x_rows_y rasters are supported')
-        if project.world.get('georeference', {}).get('raster_origin', 'northwest') != 'northwest':
-            raise ValueError('Legacy southwest-origin worlds need migration before editing')
+        georeference = project.world.get('georeference')
+        if isinstance(georeference, dict):
+            if georeference.get('raster_origin', 'northwest') != 'northwest':
+                raise ValueError('Legacy southwest-origin worlds need migration before editing')
+            if 'scale' in georeference:
+                validate_map_scale(georeference['scale'])
         project.asset_path(project.world['surface']['file'])
         if 'file' in project.world['heightmap']:
             project.asset_path(project.world['heightmap']['file'])

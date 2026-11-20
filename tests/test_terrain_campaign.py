@@ -274,6 +274,21 @@ class CampaignTerrainTests(unittest.TestCase):
         self.assertEqual(unit['position'], [6500, 6500])
         self.assertEqual(unit['reasons'], ['Position is on water in the new terrain'])
 
+    def test_scale_propagates_to_campaign_files_and_scale_change_flags_review(self):
+        self.old_world['georeference'] = copy.deepcopy(self.project.world['georeference'])
+        write_yaml(self.campaign / 'world.yaml', self.old_world)
+        self.project.world['georeference']['scale'] = 4
+        report = self.project.export_to_campaign(self.campaign)
+        self.assertTrue(report['geographic_bounds_changed'])
+        self.assertEqual(report['georeference']['scale'], 4)
+        self.assertEqual(self.read('world.yaml')['georeference']['scale'], 4)
+        self.assertEqual(self.read('GEODATA.json')['georeference']['scale'], 4)
+        self.assertEqual(self.read('terrain-export.json')['georeference']['scale'], 4)
+        unit = next(row for row in report['placement_review'] if row['id'] == 'unit')
+        self.assertIn('Geographic bounds or orientation changed', unit['reasons'])
+        repeat = self.project.export_to_campaign(self.campaign)
+        self.assertFalse(repeat['geographic_bounds_changed'])
+
     def test_failed_replace_rolls_back_every_written_file(self):
         before = {str(path.relative_to(self.campaign)): path.read_bytes()
                   for path in self.campaign.rglob('*') if path.is_file()}

@@ -10,6 +10,14 @@ from typing import Any
 NAME = re.compile(r'[A-Za-z][A-Za-z0-9_]*\Z')
 NATIVE_ACTION_POINT_STEP = 13000
 CAMPAIGN_GRID_DIMENSIONS = {'width': 101, 'height': 101}
+MIN_MAP_SCALE = 1
+MAX_MAP_SCALE = 6
+
+
+def validate_map_scale(scale):
+    if type(scale) is not int or not MIN_MAP_SCALE <= scale <= MAX_MAP_SCALE:
+        raise ValueError(f'Map scale must be an integer from {MIN_MAP_SCALE} to {MAX_MAP_SCALE}')
+    return scale
 
 
 def validate_campaign_grid(config, grid=None):

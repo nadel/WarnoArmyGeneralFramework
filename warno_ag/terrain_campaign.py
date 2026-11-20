@@ -84,10 +84,11 @@ def _translations(document, campaign, map_data):
 
 
 def _review(project, destination, previous_world, map_data, unit_documents):
-    geographic_change = (previous_world.get('georeference', {}).get('bounds_wgs84') !=
-                         project.world.get('georeference', {}).get('bounds_wgs84')
-                         or previous_world.get('georeference', {}).get('raster_origin') !=
-                         project.world.get('georeference', {}).get('raster_origin'))
+    previous_geo = previous_world.get('georeference') or {}
+    current_geo = project.world.get('georeference') or {}
+    geographic_change = (previous_geo.get('bounds_wgs84') != current_geo.get('bounds_wgs84')
+                         or previous_geo.get('raster_origin') != current_geo.get('raster_origin')
+                         or previous_geo.get('scale') != current_geo.get('scale'))
     geometry_change = previous_world.get('bounds') != project.world['bounds']
     points = []
     for key in (*ENTRY_KEYS.values(), 'markers'):

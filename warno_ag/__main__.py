@@ -22,6 +22,26 @@ from .stress import write_stress_campaign
 from .bruderkrieg import assemble_authored_candidate, package_authored_campaign
 
 
+def _parse_cli_scale(value):
+    try:
+        parsed = int(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError('Map scale must be an integer from 1 to 6') from error
+    if not 1 <= parsed <= 6:
+        raise argparse.ArgumentTypeError('Map scale must be an integer from 1 to 6')
+    return parsed
+
+
+def _parse_cli_zoom(value):
+    try:
+        parsed = int(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError('OSM zoom must be an integer from 8 to 13') from error
+    if not 8 <= parsed <= 13:
+        raise argparse.ArgumentTypeError('OSM zoom must be an integer from 8 to 13')
+    return parsed
+
+
 def main():
     parser = argparse.ArgumentParser(description="Offline WARNO Army General research")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -133,15 +153,22 @@ def main():
             ('geodata-import-corners',
              'Import a 101 x 101 grid from two pasted degrees/decimal-minutes corners'),
             ('geodata-import-nw-corner',
-             'Import a 101 x 101 grid of 1500 m cells extending east and south from a northwest corner')):
+             'Import a 101 x 101 grid of scaled cells extending east and south from a northwest corner')):
         geodata_corners = sub.add_parser(command, help=help_text)
         geodata_corners.add_argument(
             'subregion_name', help='New folder under artifacts; letters, digits, underscores and hyphens')
         geodata_corners.add_argument('corner_a', help='Quoted latitude/longitude pair, e.g. N 43°42.257’, E 039°07.450’')
         if command == 'geodata-import-corners':
             geodata_corners.add_argument('corner_b', help='Quoted opposite corner; either corner may come first')
+        else:
+            geodata_corners.add_argument(
+                '--scale', type=_parse_cli_scale, default=1,
+                help='Integer map scale 1..6; cell size is 1500 * scale metres')
+        geodata_corners.add_argument(
+            '--zoom', type=_parse_cli_zoom, default=None,
+            help='Optional OSM render zoom 8..13; defaults to auto selection')
         geodata_corners.set_defaults(cache='artifacts/geodata-cache', resolution=2048,
-                                    surface_size=4096, elevation_ceiling_m=1200, zoom=12)
+                                    surface_size=4096, elevation_ceiling_m=1200)
     pack_options = sub.add_parser('editor-pack-options', help='Inspect verified game transport choices for a tactical unit')
     pack_options.add_argument('unit')
     pack_options.add_argument('--transport')
@@ -387,7 +414,7 @@ def main():
                 parser.error('subregion_name must start with a letter or digit and contain only '
                              'letters, digits, underscores and hyphens')
             try:
-                bounds = (bounds_from_nw_corner(args.corner_a)
+                bounds = (bounds_from_nw_corner(args.corner_a, scale=args.scale)
                           if args.command == 'geodata-import-nw-corner'
                           else bounds_from_corners(args.corner_a, args.corner_b))
             except ValueError as error:
@@ -396,12 +423,14 @@ def main():
         else:
             bounds = [args.west, args.south, args.east, args.north]
             destination = args.destination
+        import_kwargs = dict(
+            resolution=args.resolution, surface_size=args.surface_size,
+            elevation_ceiling_m=args.elevation_ceiling_m,
+            zoom=args.zoom, progress=cli_progress)
+        if args.command == 'geodata-import-nw-corner':
+            import_kwargs['scale'] = args.scale
         try:
-            report = import_geographic_map(
-                bounds, destination, args.cache,
-                resolution=args.resolution, surface_size=args.surface_size,
-                elevation_ceiling_m=args.elevation_ceiling_m,
-                zoom=args.zoom, progress=cli_progress)
+            report = import_geographic_map(bounds, destination, args.cache, **import_kwargs)
         except ValueError as error:
             if args.command != 'geodata-import':
                 parser.error(str(error))

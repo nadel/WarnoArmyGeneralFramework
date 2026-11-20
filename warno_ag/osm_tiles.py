@@ -24,6 +24,9 @@ from shapely import wkb
 EARTH_RADIUS = 6378137.0
 WEB_EDGE = math.pi * EARTH_RADIUS
 TILE_SIZE = 256
+MIN_ZOOM = 8
+MAX_ZOOM = 13
+MAX_RENDER_PIXELS = 48_000_000
 
 
 def _sha256(path):
@@ -58,9 +61,35 @@ def _gpkg_geometry(blob, bounds):
     return wkb.loads(blob[8 + envelope_size:])
 
 
+def _table_exists(database, table):
+    row = database.execute(
+        "SELECT 1 FROM sqlite_master WHERE type IN ('table', 'view') AND name = ?",
+        (table,)).fetchone()
+    return row is not None
+
+
+def _primary_key_column(database, table):
+    columns = database.execute('PRAGMA table_info("' + table + '")').fetchall()
+    for _, name, _, _, _, pk in columns:
+        if pk == 1:
+            return name
+    return None
+
+
 def _rows(database, table, bounds):
-    for blob, kind, name in database.execute(
-            'SELECT geom, fclass, name FROM "' + table + '"'):
+    if not _table_exists(database, table):
+        return
+    rtree = f'rtree_{table}_geom'
+    pk = _primary_key_column(database, table) if _table_exists(database, rtree) else None
+    if pk is not None:
+        query = (f'SELECT t.geom, t.fclass, t.name FROM "{table}" AS t '
+                 f'JOIN "{rtree}" AS r ON t."{pk}" = r.id '
+                 'WHERE r.maxx >= ? AND r.minx <= ? AND r.maxy >= ? AND r.miny <= ? '
+                 f'ORDER BY t."{pk}"')
+        cursor = database.execute(query, (bounds[0], bounds[2], bounds[1], bounds[3]))
+    else:
+        cursor = database.execute('SELECT geom, fclass, name FROM "' + table + '" ORDER BY rowid')
+    for blob, kind, name in cursor:
         geometry = _gpkg_geometry(blob, bounds)
         if geometry is not None and not geometry.is_empty:
             yield geometry, kind, name
@@ -157,34 +186,71 @@ def _world_copy(source, src_transform, src_shape, bounds, destination_size):
     return np.moveaxis(target, 0, 2).copy()
 
 
-def render_osm_tiles(geopackage, geotiff, bounds_wgs84, destination, *, zoom=12,
-                     surface_size=4096, render_labels=False, grid_dimensions=(101, 101)):
-    """Render an OSM web-tile mosaic and an aligned authored map surface."""
-    geopackage, geotiff, destination = map(lambda value: Path(value).resolve(),
-                                           (geopackage, geotiff, destination))
-    if destination.exists():
-        raise FileExistsError(destination)
-    if (not isinstance(grid_dimensions, (tuple, list)) or len(grid_dimensions) != 2
-            or any(type(value) is not int or not 1 <= value <= 8192 for value in grid_dimensions)):
-        raise ValueError('Terrain grid dimensions must be 1..8192 cells per axis')
-    grid_width, grid_height = grid_dimensions
-    if (not geopackage.is_file() or not geotiff.is_file()
-            or type(zoom) is not int or not 8 <= zoom <= 13
-            or type(surface_size) is not int or not 512 <= surface_size <= 8192):
-        raise ValueError('OSM tile rendering requires source files, zoom 8..13 and surface size 512..8192')
+def _validate_bounds(bounds_wgs84):
     if (not isinstance(bounds_wgs84, (tuple, list)) or len(bounds_wgs84) != 4
             or any(type(v) not in (int, float) or not math.isfinite(v) for v in bounds_wgs84)):
         raise ValueError('OSM rendering requires four finite WGS84 bounds')
     west, south, east, north = map(float, bounds_wgs84)
     if not -180 <= west < east <= 180 or not -85 < south < north < 85:
         raise ValueError('Invalid OSM tile rendering rectangle')
+    return west, south, east, north
+
+
+def _tile_grid(west, south, east, north, zoom):
     x0, y1 = _web_pixel(west, south, zoom)
     x1, y0 = _web_pixel(east, north, zoom)
     left_tile, top_tile = math.floor(x0 / TILE_SIZE), math.floor(y0 / TILE_SIZE)
     right_tile, bottom_tile = math.ceil(x1 / TILE_SIZE), math.ceil(y1 / TILE_SIZE)
     width = (right_tile - left_tile) * TILE_SIZE
     height = (bottom_tile - top_tile) * TILE_SIZE
-    if width * height > 48_000_000:
+    return left_tile, top_tile, right_tile, bottom_tile, width, height
+
+
+def select_osm_zoom(bounds_wgs84, *, max_pixels=MAX_RENDER_PIXELS):
+    """Choose the highest integer zoom in 8..13 that fits within the pixel limit."""
+    west, south, east, north = _validate_bounds(bounds_wgs84)
+    for candidate in range(MAX_ZOOM, MIN_ZOOM - 1, -1):
+        _, _, _, _, width, height = _tile_grid(west, south, east, north, candidate)
+        if width * height <= max_pixels:
+            return candidate
+    raise ValueError('Selected OSM zoom/area would create too many raster pixels')
+
+
+def _geopackage_paths(geopackage):
+    if isinstance(geopackage, (str, Path)):
+        paths = [Path(geopackage).resolve()]
+    elif isinstance(geopackage, (list, tuple)) and geopackage and all(
+            isinstance(item, (str, Path)) for item in geopackage):
+        paths = [Path(item).resolve() for item in geopackage]
+    else:
+        raise ValueError('OSM tile rendering requires one or more GeoPackage source files')
+    if any(not path.is_file() for path in paths):
+        raise ValueError('OSM tile rendering requires source files, zoom 8..13 and surface size 512..8192')
+    return paths
+
+
+def render_osm_tiles(geopackage, geotiff, bounds_wgs84, destination, *, zoom=None,
+                     surface_size=4096, render_labels=False, grid_dimensions=(101, 101)):
+    """Render an OSM web-tile mosaic and an aligned authored map surface."""
+    geopackages = _geopackage_paths(geopackage)
+    geotiff, destination = Path(geotiff).resolve(), Path(destination).resolve()
+    if destination.exists():
+        raise FileExistsError(destination)
+    if (not isinstance(grid_dimensions, (tuple, list)) or len(grid_dimensions) != 2
+            or any(type(value) is not int or not 1 <= value <= 8192 for value in grid_dimensions)):
+        raise ValueError('Terrain grid dimensions must be 1..8192 cells per axis')
+    grid_width, grid_height = grid_dimensions
+    if (not geotiff.is_file()
+            or (zoom is not None and (type(zoom) is not int or not MIN_ZOOM <= zoom <= MAX_ZOOM))
+            or type(surface_size) is not int or not 512 <= surface_size <= 8192):
+        raise ValueError('OSM tile rendering requires source files, zoom 8..13 and surface size 512..8192')
+    west, south, east, north = _validate_bounds(bounds_wgs84)
+    resolved_bounds = (west, south, east, north)
+    if zoom is None:
+        zoom = select_osm_zoom(resolved_bounds)
+    left_tile, top_tile, right_tile, bottom_tile, width, height = _tile_grid(
+        west, south, east, north, zoom)
+    if width * height > MAX_RENDER_PIXELS:
         raise ValueError('Selected OSM zoom/area would create too many raster pixels')
     transform = _tile_transform(left_tile, top_tile, width, height, zoom)
     dem = _web_dem(geotiff, transform, (height, width))
@@ -194,67 +260,77 @@ def render_osm_tiles(geopackage, geotiff, bounds_wgs84, destination, *, zoom=12,
     draw = ImageDraw.Draw(canvas)
     forest_draw = ImageDraw.Draw(forest)
     urban_draw = ImageDraw.Draw(urban)
-    total = TILE_SIZE * (1 << zoom)
 
     def project(lon, lat):
         lon_px, lat_px = _web_pixel(lon, lat, zoom)
         return (round(lon_px - left_tile * TILE_SIZE),
                 round(lat_px - top_tile * TILE_SIZE))
 
-    database = sqlite3.connect(geopackage)
+    databases = []
     counts = {}
     try:
+        for path in geopackages:
+            databases.append(sqlite3.connect(path))
         for table in ('gis_osm_landuse_a_free', 'gis_osm_natural_a_free'):
             number = 0
-            for geometry, kind, _ in _rows(database, table, bounds_wgs84):
-                color = _style_polygon(kind)
-                if color is None: continue
-                _draw_polygon(draw, geometry, project, color)
-                if kind in {'forest', 'wood'}:
-                    _draw_polygon(forest_draw, geometry, project, 255)
-                if kind in {'residential', 'commercial', 'industrial'}:
-                    _draw_polygon(urban_draw, geometry, project, 220)
-                number += 1
+            for database in databases:
+                for geometry, kind, _ in _rows(database, table, resolved_bounds):
+                    color = _style_polygon(kind)
+                    if color is None: continue
+                    _draw_polygon(draw, geometry, project, color)
+                    if kind in {'forest', 'wood'}:
+                        _draw_polygon(forest_draw, geometry, project, 255)
+                    if kind in {'residential', 'commercial', 'industrial'}:
+                        _draw_polygon(urban_draw, geometry, project, 220)
+                    number += 1
             counts[table] = number
         for table in ('gis_osm_water_a_free',):
             counts[table] = 0
-            for geometry, _, _ in _rows(database, table, bounds_wgs84):
-                _draw_polygon(draw, geometry, project, (108, 162, 190))
-                counts[table] += 1
-        for geometry, _, _ in _rows(database, 'gis_osm_buildings_a_free', bounds_wgs84):
-            _draw_polygon(draw, geometry, project, (166, 155, 138))
-            _draw_polygon(urban_draw, geometry, project, 255)
-            counts['buildings'] = counts.get('buildings', 0) + 1
-        for geometry, _, _ in _rows(database, 'gis_osm_waterways_free', bounds_wgs84):
-            _draw_line(draw, geometry, project, (105, 159, 188), 2)
-            counts['waterways'] = counts.get('waterways', 0) + 1
-        for geometry, _, _ in _rows(database, 'gis_osm_railways_free', bounds_wgs84):
-            _draw_line(draw, geometry, project, (100, 102, 101), 2)
-            counts['railways'] = counts.get('railways', 0) + 1
-        roads = [(geometry, *_road_style(kind)) for geometry, kind, _
-                 in _rows(database, 'gis_osm_roads_free', bounds_wgs84)]
-        for geometry, width_px, _, border in roads:
-            _draw_line(draw, geometry, project, border, width_px + 2)
-        for geometry, width_px, inside, _ in roads:
-            _draw_line(draw, geometry, project, inside, width_px)
-        counts['roads'] = len(roads)
+            for database in databases:
+                for geometry, _, _ in _rows(database, table, resolved_bounds):
+                    _draw_polygon(draw, geometry, project, (108, 162, 190))
+                    counts[table] += 1
+        for database in databases:
+            for geometry, _, _ in _rows(database, 'gis_osm_buildings_a_free', resolved_bounds):
+                _draw_polygon(draw, geometry, project, (166, 155, 138))
+                _draw_polygon(urban_draw, geometry, project, 255)
+                counts['buildings'] = counts.get('buildings', 0) + 1
+        for database in databases:
+            for geometry, _, _ in _rows(database, 'gis_osm_waterways_free', resolved_bounds):
+                _draw_line(draw, geometry, project, (105, 159, 188), 2)
+                counts['waterways'] = counts.get('waterways', 0) + 1
+        for database in databases:
+            for geometry, _, _ in _rows(database, 'gis_osm_railways_free', resolved_bounds):
+                _draw_line(draw, geometry, project, (100, 102, 101), 2)
+                counts['railways'] = counts.get('railways', 0) + 1
+        road_count = 0
+        for database in databases:
+            for geometry, kind, _ in _rows(database, 'gis_osm_roads_free', resolved_bounds):
+                width_px, _, border = _road_style(kind)
+                _draw_line(draw, geometry, project, border, width_px + 2)
+                road_count += 1
+        for database in databases:
+            for geometry, kind, _ in _rows(database, 'gis_osm_roads_free', resolved_bounds):
+                width_px, inside, _ = _road_style(kind)
+                _draw_line(draw, geometry, project, inside, width_px)
+        counts['roads'] = road_count
         counts['city_labels'] = 0
         if render_labels:
             font_path = Path('C:/Windows/Fonts/arial.ttf')
             font = ImageFont.truetype(str(font_path), 16) if font_path.is_file() else ImageFont.load_default()
-            for geometry, kind, name in _rows(database, 'gis_osm_places_free', bounds_wgs84):
-                if kind not in {'city', 'town'} or not name: continue
-                for point in _parts(geometry):
-                    if point.geom_type == 'Point':
-                        x, y = project(point.x, point.y)
-                        draw.text((x + 4, y - 7), name, font=font, fill=(42, 50, 47),
-                                  stroke_width=2, stroke_fill=(244, 239, 218))
-                        counts['city_labels'] += 1
+            for database in databases:
+                for geometry, kind, name in _rows(database, 'gis_osm_places_free', resolved_bounds):
+                    if kind not in {'city', 'town'} or not name: continue
+                    for point in _parts(geometry):
+                        if point.geom_type == 'Point':
+                            x, y = project(point.x, point.y)
+                            draw.text((x + 4, y - 7), name, font=font, fill=(42, 50, 47),
+                                      stroke_width=2, stroke_fill=(244, 239, 218))
+                            counts['city_labels'] += 1
     finally:
-        database.close()
+        for database in databases:
+            database.close()
 
-    # The in-game strategic light rig lifts map colors. Keep enough contrast
-    # and darker midtones so roads, fields and forests remain legible there.
     canvas = ImageEnhance.Contrast(canvas).enhance(1.12)
     canvas = ImageEnhance.Brightness(canvas).enhance(0.84)
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -273,9 +349,8 @@ def render_osm_tiles(geopackage, geotiff, bounds_wgs84, destination, *, zoom=12,
                 tile.save(path / f'{row}.png')
         canvas.save(staged / 'tile-mosaic.png')
         image = Image.fromarray(_world_copy(canvas, transform, (height, width),
-                                           (west, south, east, north), surface_size))
+                                           resolved_bounds, surface_size))
         image.save(staged / 'surface.png')
-        # Semantic masks use the same geo transform, so map cells and art agree.
         target_transform = from_bounds(west, south, east, north, grid_width, grid_height)
         masks = {}
         for key, pixels in [('water', (dem <= 0.7).astype('float32')),
@@ -298,8 +373,11 @@ def render_osm_tiles(geopackage, geotiff, bounds_wgs84, destination, *, zoom=12,
                 terrain.append({'row': row, 'column': column, 'terrain': kind})
                 counts_by_terrain[kind] = counts_by_terrain.get(kind, 0) + 1
         (staged / 'strategic-grid-cells.json').write_text(json.dumps(terrain) + '\n', encoding='utf-8')
+        source_hashes = [_sha256(path) for path in geopackages]
         report = {'format': 'agf-osm-raster-tiles/v1',
-                  'source': str(geopackage), 'source_sha256': _sha256(geopackage),
+                  'source': str(geopackages[0]), 'source_sha256': source_hashes[0],
+                  'sources': [str(path) for path in geopackages],
+                  'sources_sha256': source_hashes,
                   'dem': str(geotiff), 'dem_sha256': _sha256(geotiff),
                   'bounds_wgs84': [west, south, east, north], 'zoom': zoom,
                   'tile_range': [left_tile, top_tile, right_tile, bottom_tile],

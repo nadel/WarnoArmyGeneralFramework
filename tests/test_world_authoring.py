@@ -60,6 +60,23 @@ class WorldAuthoringTests(unittest.TestCase):
                 }
                 compiled, _ = self.compile()
                 self.assertEqual(compiled['georeference']['raster_origin'], origin)
+                self.assertNotIn('scale', compiled['georeference'])
+
+    def test_georeference_accepts_valid_scales_and_rejects_invalid_scales(self):
+        base = {
+            'crs': 'EPSG:4326', 'bounds_wgs84': [34.73823333, 30.83900938, 41.27105398, 36.2828],
+            'elevation_ceiling_m': 1200, 'source_sha256': 'a' * 64,
+            'raster_origin': 'northwest',
+        }
+        for scale in range(1, 7):
+            with self.subTest(scale=scale):
+                self.document['georeference'] = {**base, 'scale': scale}
+                compiled, _ = self.compile()
+                self.assertEqual(compiled['georeference']['scale'], scale)
+        for bad_scale in (0, 7, -1, 1.5, True, False, '4', None):
+            with self.subTest(bad_scale=bad_scale), self.assertRaises(ValueError):
+                self.document['georeference'] = {**base, 'scale': bad_scale}
+                self.compile()
 
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()

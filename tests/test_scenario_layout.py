@@ -15,6 +15,7 @@ class ScenarioLayoutTests(unittest.TestCase):
     def test_logical_paths_and_class_requirements(self):
         old = ScenarioLayout('201602')
         new = ScenarioLayout('210942')
+        hotfix = ScenarioLayout('212400')
         self.assertEqual(old.resource_path('ScenarioInfo'),
                          f'NDF/Scenarios/ScenarioInfo/{SCENARIO}.ndfbin')
         self.assertEqual(old.resource_path('Trophy', 'tag'),
@@ -25,9 +26,15 @@ class ScenarioLayoutTests(unittest.TestCase):
                          f'NDF/Scenarios/{SCENARIO}/TrophyDef.txn.tag')
         self.assertEqual(new.resource_path('Trophy', 'dbg'),
                          f'NDF/Scenarios/{SCENARIO}/TrophyDef.dbg')
+        self.assertEqual(hotfix.resource_path('ScenarioInfo'),
+                         f'NDF/Scenarios/{SCENARIO}/ScenarioInfo.txn')
         self.assertEqual(old.expected_classes('ScenarioInfo'), {'TScenarioLoadInfo': 1})
         self.assertEqual(new.expected_classes('ScenarioInfo'),
                          {'TScenarioDefinition': 1, 'TClusterLoadTransaction': 2})
+        self.assertEqual(new.expected_classes('ScenarioLoader'),
+                         {'TClusterMountAdditionalDatapack': 1, 'TClusterLoadTransaction': 4})
+        self.assertEqual(hotfix.expected_classes('ScenarioLoader'),
+                         {'TClusterMountAdditionalDatapack': 1, 'TClusterLoadTransaction': 3})
         with self.assertRaisesRegex(ValueError, 'Unknown logical scenario resource'):
             old.resource_path('Unknown')
         with self.assertRaisesRegex(ValueError, 'Unknown 210942 scenario companion'):
@@ -57,7 +64,7 @@ class ScenarioLayoutTests(unittest.TestCase):
         if not os.environ.get('WARNO_GAME_ROOT') or not root.is_dir():
             self.skipTest('Set WARNO_GAME_ROOT to test installed Definition archives')
         data_root = root / 'Data/PC'
-        for revision in ('201602', '210942', '211352'):
+        for revision in ('201602', '210942', '211352', '212400'):
             archive = data_root / revision / 'Scenarios' / f'{SCENARIO}_Definition.dat'
             if not archive.is_file():
                 self.skipTest(f'Missing installed {revision} Definition')
@@ -82,9 +89,9 @@ class ScenarioLayoutTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             copied_root = Path(folder)
             (copied_root / 'Maps/PC').mkdir(parents=True)
-            copied = copied_root / 'Data/PC/211352/Scenarios' / f'{SCENARIO}_Definition.dat'
+            copied = copied_root / 'Data/PC/212400/Scenarios' / f'{SCENARIO}_Definition.dat'
             copied.parent.mkdir(parents=True)
-            copied.write_bytes((data_root / '211352/Scenarios' /
+            copied.write_bytes((data_root / '212400/Scenarios' /
                                 f'{SCENARIO}_Definition.dat').read_bytes())
             self.assertEqual(len(GameResources(copied_root).scenario(SCENARIO, 'Definition')), 15)
         with tempfile.TemporaryDirectory() as folder:
@@ -104,14 +111,14 @@ class ScenarioLayoutTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             copied = Path(folder)
             (copied / 'Maps/PC').mkdir(parents=True)
-            for revision in ('201602', '210942', '211352'):
+            for revision in ('201602', '210942', '211352', '212400'):
                 source = installed / revision / 'Scenarios' / f'{SCENARIO}_Definition.dat'
                 target = copied / 'Data/PC' / revision / 'Scenarios' / source.name
                 target.parent.mkdir(parents=True)
                 target.write_bytes(source.read_bytes())
             game = GameResources(copied)
             selected = game.scenario(SCENARIO, 'Definition')
-            self.assertEqual(bruderkrieg_definition_layout(selected, game.data_root), '211352')
+            self.assertEqual(bruderkrieg_definition_layout(selected, game.data_root), '212400')
 
             unknown = copied / 'Data/PC/999999/Scenarios' / f'{SCENARIO}_Definition.dat'
             unknown.parent.mkdir(parents=True)

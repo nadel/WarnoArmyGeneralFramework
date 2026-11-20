@@ -68,7 +68,7 @@ class GeneratedNDFLayoutTests(unittest.TestCase):
         clusters = ('GFX/Deck', 'GFX/Depiction', 'GFX/Division',
                     'GFX/Pawn', 'UI/BattleOrder', 'UI/Components')
         for revision, suffix in (('201602', '.ndfbin'), ('210942', '.txn'),
-                                 ('211352', '.txn')):
+                                 ('211352', '.txn'), ('212400', '.txn')):
             config = ('[Properties]\nModGenVersion = ' + revision + '\n[Config]\n' +
                       ''.join(name + '=' + '0' * 32 + '\n' for name in clusters)).encode()
             self.assertEqual(validate_modgen_layout(config, suffix), revision)
