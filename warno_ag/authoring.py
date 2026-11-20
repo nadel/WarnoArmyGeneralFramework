@@ -17,6 +17,7 @@ from pathlib import Path
 import yaml
 
 from .localisation import campaign_text, compile_localisation
+from .pawn import MAX_PAWN_ACTION_POINTS, pawn_action_points, validate_strategy
 from .storage import sha256
 from .strategic_grid import StrategicGrid
 from .strategic_map_contract import StrategicMapContract, validate_campaign_grid
@@ -105,6 +106,18 @@ def _label_token(campaign_id, item_id):
     return "AG" + digest[:8].upper()
 
 
+def _validate_initial_state(state, where):
+    if not isinstance(state, dict) or not state:
+        raise ValueError(f'{where} must declare at least one value')
+    _exact(state, set(), where, optional={'fatigue', 'action_points'})
+    if 'fatigue' in state and (type(state['fatigue']) is not int or not 0 <= state['fatigue'] <= 8):
+        raise ValueError(f'{where}.fatigue must be 0..8')
+    if 'action_points' in state:
+        points = state['action_points']
+        if type(points) is not int or not 0 <= points <= MAX_PAWN_ACTION_POINTS:
+            raise ValueError(f'{where}.action_points must be 0..{MAX_PAWN_ACTION_POINTS}')
+
+
 def _load_battalions(root):
     folder = root / "battalions"
     paths = sorted(folder.glob("*.yaml")) if folder.is_dir() else []
@@ -162,14 +175,7 @@ def _load_battalions(root):
                                     formation['emblem']) is None):
                 raise ValueError(f'{where}.formation.emblem must name a division emblem')
         if 'initial_state' in definition:
-            state = definition['initial_state']
-            _exact(state, set(), f'{where}.definition.initial_state', optional={'fatigue', 'action_points'})
-            if not state:
-                raise ValueError('initial_state must declare at least one value')
-            if 'fatigue' in state and (type(state['fatigue']) is not int or not 0 <= state['fatigue'] <= 8):
-                raise ValueError(f'{where}.definition.initial_state.fatigue must be 0..8')
-            if 'action_points' in state and (type(state['action_points']) is not int or not 0 <= state['action_points'] <= 12):
-                raise ValueError(f'{where}.definition.initial_state.action_points must be 0..12')
+            _validate_initial_state(definition['initial_state'], f'{where}.definition.initial_state')
     return rows
 
 
@@ -184,7 +190,6 @@ def _compile_oob(row, campaign_id, catalog, pack_signatures):
     result.update(mode='authored', role='authored_campaign')
     result['organization'] = {'superior': None, 'texture': 'UIBackgroundTexture_regiment'}
     definition = row["definition"]
-    from .pawn import validate_strategy
     validate_strategy(definition["strategic"])
     result["strategic"] = copy.deepcopy(definition["strategic"])
     identity = "AGF_" + hashlib.sha256(f"{campaign_id}:{row['id']}".encode()).hexdigest()[:16]
@@ -236,15 +241,13 @@ def _compile_oob(row, campaign_id, catalog, pack_signatures):
                                       name_token=regiment_token, superior=command_export)
         result['formation'] = {'division_id': formation['division_id'],
                                'regiment_id': formation['regiment_id']}
-    result["state"] = {"fatigue": 0, "action_points": {"initial": 12, "recovery": 12},
+    strategy = result['strategic']
+    initial_state = definition.get('initial_state', {})
+    points = pawn_action_points(strategy['type'], strategy.get('support', {}).get('kind'),
+                                initial_state.get('action_points'))
+    result["state"] = {"fatigue": initial_state.get('fatigue', 0),
+                       "action_points": {"initial": points, "recovery": points},
                        "frozen_turns": 0, "casualties": {"count": 0, "random_range": 0, "type": 1}}
-    if 'initial_state' in definition:
-        result['state']['fatigue'] = definition['initial_state'].get('fatigue', 0)
-        if 'action_points' in definition['initial_state']:
-            ap = definition['initial_state']['action_points']
-            result['state']['action_points'] = {'initial':ap, 'recovery':ap}
-    if result['strategic']['type'] == 'airplane':
-        result['state']['action_points'] = {'initial': 4, 'recovery': 4}
     companies = definition["companies"]
     if not isinstance(companies, list) or not companies:
         raise ValueError("Authored battalion must have companies")
@@ -606,11 +609,15 @@ def compile_campaign(source, profile_path, destination=None):
                 match = next((i for i, item in enumerate(choices) if not item.get("supports_frozen")), 0)
             slot_value = choices.pop(match)
         side_counts[side] += 1
+        battalion = battalion_by_id[row["battalion"]]
+        normal_points = (battalion["oob"]["state"]["action_points"]["initial"]
+                         if "oob" in battalion else state["action_points"])
         resolved_deployments.append({
             **copy.deepcopy(row), "position": _point(row["position"], f"{where}.position", bounds),
             "state": state, "initial_losses": copy.deepcopy(losses),
-            "unit_export": battalion_by_id[row["battalion"]]["unit_export"],
+            "unit_export": battalion["unit_export"],
             "adapter_slot": copy.deepcopy(slot_value),
+            **({"normal_action_points": normal_points} if normal_points != state["action_points"] else {}),
         })
     for side, count in side_counts.items():
         if (not dynamic and not 3 <= count <= profile["capacity"]["initial_per_side"]):

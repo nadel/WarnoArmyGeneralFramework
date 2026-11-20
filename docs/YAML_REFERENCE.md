@@ -158,7 +158,7 @@ initial_state: {fatigue: 0, action_points: 12}
 
 Formation requires division_id, division_text and regiment_id; emblem is optional. Matching division IDs within a side share formation metadata; keep name/emblem consistent. Custom tokens are declared in emblems.yaml; stock tokens must exist in installed WARNO.
 
-Initial state contains at least one of fatigue 0–8 and action_points 0–12. Ground defaults are fatigue 0 and 12 AP/12 recovery; aircraft receive 4/4. Ground definition AP changes recovery as well as normal capacity: do not use zero for a temporary lock. Use deployment.frozen_turns. Artillery can use 5 and static AA 4.
+Initial state contains at least one of `fatigue` from 0 to 8 and `action_points` from 0 to 12. Fatigue defaults to 0. Artillery support defaults to 5 AP, and other ground battalions and helicopters default to 12 AP. Fixed-wing aircraft use 4 AP. The pawn definition sets both normal AP and recovery per turn. Use `deployments[].frozen_turns` for a temporary lock.
 
 ### companies / platoons / units
 

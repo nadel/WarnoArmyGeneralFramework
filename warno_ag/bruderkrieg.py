@@ -151,16 +151,17 @@ def _payloads(raw):
     }
 
 
-def patch_authored_pawn_states(raw, compiled):
-    """Apply deployment fatigue/AP values to the authored Pawn descriptors.
+def _initial_action_point_overrides(compiled):
+    return [row for row in compiled["deployments"]
+            if "normal_action_points" in row and not row["frozen_turns"]]
 
-    A strategic Pawn descriptor owns these values, so the same catalog entry
-    cannot be deployed twice with contradictory state.  The public compiler
-    reports that conflict before touching the binary.
-    """
+
+def patch_authored_pawn_states(raw, compiled):
+    """Apply deployment fatigue and normal AP to the authored Pawn descriptors."""
     requested = {}
     for row in compiled["deployments"]:
-        state = (row["fatigue"], row["action_points"], bool(row['frozen_turns']) and
+        state = (row["fatigue"], row.get("normal_action_points", row["action_points"]),
+                 bool(row['frozen_turns']) and
                  compiled['adapter'].get('frozen_lifecycle_version', 1) >= 2)
         previous = requested.setdefault(row["unit_export"], state)
         if previous != state:
@@ -1066,6 +1067,18 @@ def authored_script_contract(raw, compiled):
                 or _property(initial_container, 'NbExecutions')['value'] != 1):
             raise ValueError('Initial air wings require a one-shot startup container')
         expected_launch.append(initial_container['id'])
+    for row in _initial_action_point_overrides(compiled):
+        if len(launch_ids) <= len(expected_launch):
+            raise ValueError('Initial deployment AP action is missing')
+        action = objects[launch_ids[len(expected_launch)]]
+        if (action['class'] != 'TGDDescriptorChangePawnActionPoint'
+                or _property(action, 'ActionPointNumber')['value'] != row['action_points']):
+            raise ValueError('Initial deployment AP action differs from the configured starting AP')
+        group_id = _property(action, 'UnitsGroup')['object_id']
+        if (objects[group_id]['class'] != 'TGDTagUnitGroup'
+                or graph['exports'].get(group_id, '').rsplit('/', 1)[-1] != row['adapter_slot']['name']):
+            raise ValueError('Initial deployment AP action targets the wrong battalion')
+        expected_launch.append(action['id'])
     frozen_rows = [row for row in compiled["deployments"] if row["frozen_turns"]]
     frozen_version = compiled['adapter'].get('frozen_lifecycle_version', 1)
     launch_frozen_clear_ids = []
@@ -1733,6 +1746,13 @@ def compile_authored_script(raw, compiled):
         if len(found) != 1 or objects[found[0]]["class"] != "TGDTagUnitGroup":
             raise ValueError(f"Missing Bruderkrieg unit tag: {spawn_name}")
         return found[0]
+
+    def change_pawn_action_points(spawn_name, points):
+        class_name = 'TGDDescriptorChangePawnActionPoint'
+        return add(class_name, [
+            prop(class_name, 'ActionPointNumber', floating(points)),
+            prop(class_name, 'UnitsGroup', ref(unit_tag(spawn_name), 'TGDTagUnitGroup')),
+        ]), class_name
 
     def patch_tag_guid(object_id, guid):
         set_tag_guid(objects[object_id], guid)
@@ -2439,13 +2459,7 @@ def compile_authored_script(raw, compiled):
             ])
             return action, class_name
         if 'action_points' in effect:
-            class_name = 'TGDDescriptorChangePawnActionPoint'
-            group = unit_tag(effect['deployment_slot']['name'])
-            action = add(class_name, [
-                prop(class_name, 'ActionPointNumber', floating(effect['action_points'])),
-                prop(class_name, 'UnitsGroup', ref(group, 'TGDTagUnitGroup')),
-            ])
-            return action, class_name
+            return change_pawn_action_points(effect['deployment_slot']['name'], effect['action_points'])
         if 'casualties' in effect:
             class_name = 'TGDDescriptorAddCasualtiesToPawn'
             group = unit_tag(effect['deployment_slot']['name'])
@@ -3162,9 +3176,6 @@ def compile_authored_script(raw, compiled):
     content["items"] = [ref(item, class_name) for item, class_name in content_items]
     content["length"] = len(content["items"])
 
-    # The launch contains only authored group setup, the one proven AP clear
-    # (when configured), and the shared strategic kernel.  No stock aircraft,
-    # intro, casualty experiment or event root remains reachable here.
     aircraft_launch = []
     if aircraft_startup:
         container = add('TGDDescriptorSimultaneous', [
@@ -3172,8 +3183,10 @@ def compile_authored_script(raw, compiled):
             prop('TGDDescriptorSimultaneous', 'NbExecutions', uint(1)),
         ])
         aircraft_launch.append(ref(container, 'TGDDescriptorSimultaneous'))
-    launch["items"] = [ref(source_id(291), "TGDDescriptorSequential"), *aircraft_launch, *frozen_launch, *loss_launch,
-                       ref(source_id(301), "TGDDescriptorSimultaneous")]
+    starting_ap = [ref(*change_pawn_action_points(row['adapter_slot']['name'], row['action_points']))
+                   for row in _initial_action_point_overrides(compiled)]
+    launch["items"] = [ref(source_id(291), "TGDDescriptorSequential"), *aircraft_launch,
+                       *starting_ap, *frozen_launch, *loss_launch, ref(source_id(301), "TGDDescriptorSimultaneous")]
     launch["length"] = len(launch["items"])
 
     base = {"classes": graph["classes"], "properties": graph["properties"],
@@ -3299,10 +3312,11 @@ def pawn_state_contract(raw, compiled):
             "initial_action_points": _property(ap, "InitialActionPoint")["value"],
             "recovery_action_points": _property(ap, "ActionPointRecoveryPerTurn")["value"],
         }
+        normal_points = row.get("normal_action_points", row["action_points"])
         if (actual["fatigue"] != row["fatigue"]
                 or actual["initial_action_points"] != (0 if row['frozen_turns'] and
-                    2 <= compiled['adapter'].get('frozen_lifecycle_version', 1) < 4 else row["action_points"])
-                or actual["recovery_action_points"] != row["action_points"]):
+                    2 <= compiled['adapter'].get('frozen_lifecycle_version', 1) < 4 else normal_points)
+                or actual["recovery_action_points"] != normal_points):
             raise ValueError(f"Authored Pawn state mismatch: {row['id']}")
         result[row["id"]] = actual
     return result

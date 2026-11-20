@@ -310,26 +310,37 @@ class PawnProjectTests(PawnFixture):
         self.assertEqual(display_name(pasted['definition']), '1st Squadron')
 
     def test_editor_apply_saves_artillery_and_air_defence_support_without_display(self):
-        for index, kind, role, radius in ((0, 'artillery', 'ground_support', '10'),
-                                           (1, 'air_defence', 'auxiliary_support', '6')):
+        self.project.node((0,))['definition']['initial_state'] = {'fatigue': 2, 'action_points': 9}
+        for index, kind, role, radius, points in ((0, 'artillery', 'ground_support', '10', 'Auto (5)'),
+                                                   (1, 'air_defence', 'auxiliary_support', '6', '8')):
             app = PawnEditor.__new__(PawnEditor)
             app.project, app.path, app.form_dirty = self.project, (index,), True
             values = {
                 'name': self.project.node((index,))['definition']['name'],
                 'organization': 'Brigade', 'country': 'US', 'emblem': '',
                 'type': 'mechanized', 'battle_role': role, 'icon': '', 'aircraft_role': '',
-                'support_kind': kind, 'support_radius_ap': radius, 'visual': '',
+                'support_kind': kind, 'support_radius_ap': radius, 'action_points': points, 'visual': '',
             }
             app.fields = {key: Mock(get=Mock(return_value=value)) for key, value in values.items()}
             app.visual_choices = {}
             app.tree, app.load_form, app.status, app.error = Mock(), Mock(), Mock(), Mock()
             self.assertTrue(app.apply())
             app.error.assert_not_called()
+        deployments = self.project.documents['deployments.yaml']['deployments']
+        deployments[0]['action_points'] = 9
+        self.project.copy((0,))
+        copied = self.project.paste((), 'nato', 'army')
         self.project.save()
         reopened = PawnProject(self.campaign, self.catalog)
         for index, kind, radius in ((0, 'artillery', 10), (1, 'air_defence', 6)):
             self.assertEqual(reopened.node((index,))['definition']['strategic']['support'],
                              {'kind': kind, 'radius_ap': radius})
+        self.assertEqual(reopened.node((0,))['definition']['initial_state'], {'fatigue': 2})
+        self.assertEqual(reopened.node((1,))['definition']['initial_state'], {'action_points': 8})
+        points_by_pawn = {row['battalion']: row.get('action_points')
+                          for row in reopened.documents['deployments.yaml']['deployments']}
+        self.assertEqual(points_by_pawn['blue'], 9)
+        self.assertEqual(points_by_pawn[copied['id']], 5)
 
     def test_emblem_tokens_are_optional_and_loaded_without_rewriting_the_recipe(self):
         self.assertEqual(self.project.emblem_tokens, ())
@@ -1117,9 +1128,12 @@ class PawnEditorDesktopTests(PawnFixture):
         for index, kind, role, radius in ((0, 'artillery', 'ground_support', '10'),
                                            (1, 'air_defence', 'auxiliary_support', '6')):
             self.select((index,))
+            self.assertEqual(self.app.fields['action_points'].get(), 'Auto (12)')
             self.app.fields['battle_role'].set(role)
             self.app.fields['support_kind'].set(kind)
             self.app.fields['support_radius_ap'].set(radius)
+            self.assertEqual(self.app.fields['action_points'].get(),
+                             'Auto (5)' if kind == 'artillery' else 'Auto (12)')
             self.assertTrue(self.app.apply())
             self.assertEqual(self.app.project.node((index,))['definition']['strategic']['support'],
                              {'kind': kind, 'radius_ap': int(radius)})
@@ -1219,6 +1233,8 @@ class PawnEditorDesktopTests(PawnFixture):
         self.assertIn(str(self.app.wing_tab), self.app.notebook.tabs())
         self.select((3,))
         self.assertEqual(self.app.strategic_frame.winfo_manager(), 'grid')
+        self.assertEqual(self.app.fields['action_points'].get(), '4')
+        self.assertTrue(self.app.action_points_combo.instate(('disabled',)))
 
     def test_battalion_summary_and_automatic_map_model_follow_roster(self):
         self.select((0, 0, 0))

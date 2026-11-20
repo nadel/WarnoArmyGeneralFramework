@@ -12,7 +12,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 import yaml
 
 from .pawn_project import COUNTRIES, PawnProject, UnitCatalog, display_name, set_name
-from .pawn import STRATEGIC_ICONS
+from .pawn import MAX_PAWN_ACTION_POINTS, STRATEGIC_ICONS, pawn_action_points
 
 
 def support_from_fields(kind: str, radius_text: str) -> dict | None:
@@ -115,7 +115,7 @@ class PawnEditor:
         self.nations = {side: {} for side in COUNTRIES}
         self.fields = {key: tk.StringVar() for key in (
             'name', 'organization', 'country', 'type', 'battle_role', 'icon', 'aircraft_role', 'visual', 'emblem',
-            'support_kind', 'support_radius_ap',
+            'support_kind', 'support_radius_ap', 'action_points',
             'airfield', 'availability', 'turn', 'event', 'choice', 'withdraw_turn', 'losses',
             'count', 'experience', 'transport')}
         self.hq = tk.BooleanVar()
@@ -125,6 +125,8 @@ class PawnEditor:
             if key not in ('count', 'experience', 'transport'):
                 variable.trace_add('write', self._form_changed)
         self.fields['visual'].trace_add('write', self._visual_changed)
+        for key in ('type', 'support_kind'):
+            self.fields[key].trace_add('write', self._action_points_default_changed)
         self.hq.trace_add('write', self._form_changed)
         for variable in (self.search, self.category):
             variable.trace_add('write', lambda *_: self.refresh_catalog())
@@ -211,6 +213,8 @@ class PawnEditor:
         self.support_radius_entry = self._field(strategic, 9, 'Support radius (AP)', 'support_radius_ap')
         ttk.Label(strategic, text='Strategic coverage radius; tactical weapon range comes from the units.',
                   wraplength=400).grid(row=10, column=0, columnspan=2, sticky='w', padx=3, pady=(2, 4))
+        self.action_points_combo = self._field(strategic, 11, 'Action points', 'action_points', ())
+        self.action_points_combo.configure(state='disabled')
         for row, (label, key, choices) in enumerate((
                 ('Airfield', 'airfield', ()), ('Availability', 'availability', ('turn', 'event')),
                 ('Arrival turn', 'turn', None), ('Event ID', 'event', None), ('Choice (zero based)', 'choice', None),
@@ -327,6 +331,23 @@ class PawnEditor:
             identifier = id(self.project.node(self.path))
             self.auto_map_models.discard(identifier)
             self.manual_map_models.add(identifier)
+
+    def _action_points_default_changed(self, *_):
+        if not self.loading and self.path is not None and len(self.path) == 1:
+            self._refresh_action_points()
+
+    def _refresh_action_points(self):
+        selection = self.fields['action_points']
+        if self.project.mode(self.project.node(self.path)) == 'air':
+            self.action_points_combo.configure(values=(), state='disabled')
+            selection.set(str(pawn_action_points('airplane')))
+            return
+        points = pawn_action_points(self.fields['type'].get(), self.fields['support_kind'].get())
+        automatic = f'Auto ({points})'
+        overrides = tuple(str(value) for value in range(MAX_PAWN_ACTION_POINTS + 1))
+        self.action_points_combo.configure(values=(automatic, *overrides), state='readonly')
+        if not selection.get() or selection.get().startswith('Auto ('):
+            selection.set(automatic)
 
     def _update_tabs(self):
         if self.path is not None and len(self.path) == 1:
@@ -675,6 +696,7 @@ class PawnEditor:
             self.emblem_combo.configure(values=('', *self.project.emblem_tokens), state='disabled')
             self.support_combo.configure(state='disabled')
             self.support_radius_entry.configure(state='disabled')
+            self.action_points_combo.configure(state='disabled')
             if self.path is None:
                 if self.selected_paths:
                     names = {1: 'battalions', 2: 'companies', 3: 'platoons'}
@@ -701,9 +723,13 @@ class PawnEditor:
                 strategy = row['strategic']
                 for key in ('type', 'battle_role', 'icon', 'aircraft_role'):
                     self.fields[key].set(strategy.get(key, ''))
-                support = strategy.get('support', {})
+                support = strategy.get('support') or {}
                 self.fields['support_kind'].set(support.get('kind', ''))
                 self.fields['support_radius_ap'].set(str(support['radius_ap']) if support else '')
+                points = row.get('initial_state', {}).get('action_points')
+                if points is not None:
+                    self.fields['action_points'].set(str(points))
+                self._refresh_action_points()
                 visual = strategy.get('visual')
                 self.fields['visual'].set(self.project.catalog.label(visual['unit']) if isinstance(visual, dict) else visual or '')
                 fields = [f for f in self.project.aviation['airfields'] if f['side'] == node['side']]
@@ -807,6 +833,16 @@ class PawnEditor:
                     wing = self.wing_from_form(updated)
                 else:
                     strategy.pop('aircraft_role', None)
+                    state = row.get('initial_state', {})
+                    selected_points = self.fields['action_points'].get()
+                    if selected_points.startswith('Auto ('):
+                        state.pop('action_points', None)
+                    else:
+                        state['action_points'] = int(selected_points)
+                    if state:
+                        row['initial_state'] = state
+                    else:
+                        row.pop('initial_state', None)
                     wing = None
             original.clear()
             original.update(updated)

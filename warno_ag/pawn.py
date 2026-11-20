@@ -20,6 +20,17 @@ ROLES = {'fighter': 'Fighter', 'ground_support': 'GroundSupport',
 AIR_ICONS = {'fighter': 'AA_air', 'bomber': 'Support_air', 'sead': 'SEAD_air'}
 STRATEGIC_ICONS = {'Infantry', 'apc', 'ifv', 'Armor', 'Armor_heavy', 'HQ',
                    'reco', 'AA', 'AT', 'hel', 'howitzer', 'mlrs', 'assault'}
+MAX_PAWN_ACTION_POINTS = 12
+
+
+def pawn_action_points(pawn_type, support_kind=None, override=None):
+    if pawn_type == 'airplane':
+        return 4
+    if override is not None:
+        return override
+    if pawn_type == 'mechanized' and support_kind == 'artillery':
+        return 5
+    return MAX_PAWN_ACTION_POINTS
 
 
 def unit_visual(visual):

@@ -10,7 +10,8 @@ from pathlib import Path
 
 import yaml
 
-from .authoring import _read_yaml
+from .authoring import _read_yaml, _validate_initial_state
+from .pawn import pawn_action_points
 from .storage import safe_child
 
 
@@ -633,6 +634,8 @@ class PawnProject:
             if country is not None and country not in COUNTRIES[side] and not (country == 'RDA' and side == 'pact'):
                 raise ValueError('Battalion country must belong to its coalition.')
             strategy = definition.get('strategic', {})
+            if 'initial_state' in definition:
+                _validate_initial_state(definition['initial_state'], battalion['id'] + '.initial_state')
             if 'map_model_auto' in definition and type(definition['map_model_auto']) is not bool:
                 raise ValueError('map_model_auto must be true or false.')
             kind, role = strategy.get('type'), strategy.get('battle_role')
@@ -775,12 +778,16 @@ class PawnProject:
         for battalion in self.battalions:
             if self.mode(battalion) == 'air' or battalion['id'] in deployed:
                 continue
-            state = battalion['definition'].get('initial_state', {})
+            definition = battalion['definition']
+            state = definition.get('initial_state', {})
+            strategy = definition['strategic']
+            points = pawn_action_points(strategy['type'], (strategy.get('support') or {}).get('kind'),
+                                        state.get('action_points'))
             deployments.append({
                 'id': unique_id('dep_' + battalion['id'], deployments),
                 'battalion': battalion['id'], 'side': battalion['side'],
                 'position': [-1, -1], 'fatigue': state.get('fatigue', 0),
-                'action_points': state.get('action_points', 12), 'frozen_turns': 0})
+                'action_points': points, 'frozen_turns': 0})
             deployed.add(battalion['id'])
 
     def save(self):

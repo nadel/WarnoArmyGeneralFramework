@@ -36,7 +36,7 @@ The lock uses owner turns: 2 locks the first two, with release at owner turn 3. 
 | `deployments[].action_points` | Current AP at its initial on-map placement |
 | `deployments[].frozen_turns` | Temporary movement/action lock with native countdown and release |
 
-For a support formation with a normal 5 AP, use definition AP 5. Giving a deployment 5 current AP while leaving definition at 12 is only an initial state change. Later recovery follows the definition. Aircraft use the native 4/4 initial/recovery policy independently of an AP override in this definition block.
+Artillery support defaults to 5 AP. Other ground formations and helicopters default to 12 AP. For example, a ground battalion with 12 normal AP and 5 deployment AP starts with 5 and recovers 12 per turn. Fixed-wing aircraft use 4 AP.
 
 Deployment fatigue overrides the starting state of initially placed ground formations. For reserves and aircraft arrival, edit their unique battalion definition's `initial_state.fatigue` instead.
 
@@ -89,7 +89,7 @@ Use a declared, unique ground battalion with matching side and positive normal A
 | Deployment `frozen_turns` | Nonnegative integer; 0 means unlocked |
 | Definition `initial_state` | Optional nonempty mapping with `fatigue` and/or `action_points` |
 | Definition fatigue | Integer 0–8; normal default 0 |
-| Definition AP | Integer 0–12; ground normal default 12, aircraft generated as 4 |
+| Definition AP | Integer 0–12. Defaults to 5 for artillery support, 12 for other ground formations and helicopters, and a fixed 4 for airplanes. |
 | Deployment losses `max_percent` | Integer 0–99; requires an explicit authored roster |
 | Deployment losses `budget` | Nonnegative native integer |
 | Deployment losses `random_range` | Nonnegative integer ≤budget; budget+spread ≤2³¹−1 |

@@ -88,7 +88,7 @@ deployments:
   - 746201.9801980199
   - 1057660.198019802
   fatigue: 0
-  action_points: 12
+  action_points: 5
   frozen_turns: 0
 - id: dep_bn_1st_air_defense
   battalion: bn_1st_air_defense
@@ -106,7 +106,7 @@ deployments:
   - 850021.3861386139
   - 538563.1683168317
   fatigue: 0
-  action_points: 12
+  action_points: 5
   frozen_turns: 0
 - id: dep_bn_2nd_motor_rifle_battalion
   battalion: bn_2nd_motor_rifle_battalion
