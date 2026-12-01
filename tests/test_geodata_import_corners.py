@@ -223,6 +223,39 @@ class NorthwestGridTests(unittest.TestCase):
             self.assertEqual(main(), 0)
         self.assertEqual(importer.call_args.args[0], (39, 43, 39 + .001 / 60, 43 + .001 / 60))
 
+    def test_geodata_clis_forward_explicit_road_detail_and_reject_invalid_values(self):
+        syria_nw = "N 36°16.968', E 34°44.294'"
+        for argv, expected_detail in (
+                (['warno_ag', 'geodata-import', '39', '42', '41', '43',
+                  'artifacts/custom', '--cache', 'artifacts/custom-cache',
+                  '--road-detail', 'major'], 'major'),
+                (['warno_ag', 'geodata-import-corners', 'my-region', SE, NW,
+                  '--road-detail', 'arterial'], 'arterial'),
+                (['warno_ag', 'geodata-import-nw-corner', 'syria-4x', syria_nw,
+                  '--scale', '4', '--road-detail', 'all'], 'all'),
+        ):
+            with self.subTest(argv=argv), \
+                 patch('sys.argv', argv), \
+                 patch('warno_ag.geodata_import.import_geographic_map', return_value={}) as importer, \
+                 contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(), 0)
+            self.assertEqual(importer.call_args.kwargs['road_detail'], expected_detail)
+
+        for bad_argv in (
+                ['warno_ag', 'geodata-import', '39', '42', '41', '43',
+                 'artifacts/custom', '--cache', 'artifacts/custom-cache', '--road-detail', 'local'],
+                ['warno_ag', 'geodata-import-corners', 'my-region', SE, NW, '--road-detail', 'minor'],
+                ['warno_ag', 'geodata-import-nw-corner', 'syria-4x', syria_nw, '--road-detail', 'none'],
+        ):
+            with self.subTest(bad_argv=bad_argv), \
+                 patch('sys.argv', bad_argv), \
+                 patch('warno_ag.geodata_import.import_geographic_map') as importer, \
+                 contextlib.redirect_stderr(io.StringIO()), \
+                 self.assertRaises(SystemExit) as raised:
+                main()
+            self.assertEqual(raised.exception.code, 2)
+            importer.assert_not_called()
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -27,6 +27,7 @@ TILE_SIZE = 256
 MIN_ZOOM = 8
 MAX_ZOOM = 13
 MAX_RENDER_PIXELS = 48_000_000
+ROAD_DETAIL_MODES = ('auto', 'major', 'arterial', 'all')
 
 
 def _sha256(path):
@@ -76,19 +77,33 @@ def _primary_key_column(database, table):
     return None
 
 
-def _rows(database, table, bounds):
+def _rows(database, table, bounds, *, fclasses=None):
     if not _table_exists(database, table):
+        return
+    if fclasses is not None and not fclasses:
         return
     rtree = f'rtree_{table}_geom'
     pk = _primary_key_column(database, table) if _table_exists(database, rtree) else None
+    clauses = []
+    params = []
+    if pk is not None:
+        clauses.append('r.maxx >= ? AND r.minx <= ? AND r.maxy >= ? AND r.miny <= ?')
+        params.extend((bounds[0], bounds[2], bounds[1], bounds[3]))
+    if fclasses is not None:
+        ordered = tuple(sorted(fclasses))
+        placeholders = ', '.join('?' for _ in ordered)
+        column = 't.fclass' if pk is not None else 'fclass'
+        clauses.append(f'{column} IN ({placeholders})')
+        params.extend(ordered)
+    where_sql = f"WHERE {' AND '.join(clauses)} " if clauses else ''
     if pk is not None:
         query = (f'SELECT t.geom, t.fclass, t.name FROM "{table}" AS t '
                  f'JOIN "{rtree}" AS r ON t."{pk}" = r.id '
-                 'WHERE r.maxx >= ? AND r.minx <= ? AND r.maxy >= ? AND r.miny <= ? '
+                 f'{where_sql}'
                  f'ORDER BY t."{pk}"')
-        cursor = database.execute(query, (bounds[0], bounds[2], bounds[1], bounds[3]))
     else:
-        cursor = database.execute('SELECT geom, fclass, name FROM "' + table + '" ORDER BY rowid')
+        query = f'SELECT geom, fclass, name FROM "{table}" {where_sql}ORDER BY rowid'
+    cursor = database.execute(query, params)
     for blob, kind, name in cursor:
         geometry = _gpkg_geometry(blob, bounds)
         if geometry is not None and not geometry.is_empty:
@@ -165,14 +180,101 @@ def _style_polygon(kind):
     return None
 
 
-def _road_style(kind):
-    if kind in {'motorway', 'trunk'}: return 7, (227, 143, 71), (124, 94, 69)
-    if kind in {'primary', 'primary_link'}: return 6, (235, 177, 91), (139, 113, 82)
-    if kind in {'secondary', 'secondary_link'}: return 5, (240, 203, 125), (147, 128, 95)
-    if kind in {'tertiary', 'tertiary_link'}: return 4, (248, 229, 170), (152, 144, 116)
-    if kind in {'residential', 'unclassified', 'living_street'}: return 3, (242, 238, 216), (158, 157, 144)
-    if kind in {'service', 'track'}: return 2, (215, 205, 174), (164, 158, 143)
-    return 1, (194, 186, 164), (194, 186, 164)
+_ROAD_TIERS = (
+    (
+        None,
+        (194, 186, 164),
+        (194, 186, 164),
+        {10: (1, 1), 11: (1, 1), 12: (1, 3)},
+    ),
+    (
+        ('service', 'track', 'track_grade1', 'track_grade2', 'track_grade3',
+         'track_grade4', 'track_grade5'),
+        (215, 205, 174),
+        (164, 158, 143),
+        {10: (1, 2), 11: (1, 2), 12: (2, 4)},
+    ),
+    (
+        ('residential', 'unclassified', 'living_street'),
+        (242, 238, 216),
+        (158, 157, 144),
+        {10: (1, 2), 11: (2, 3), 12: (3, 5)},
+    ),
+    (
+        ('tertiary', 'tertiary_link'),
+        (248, 229, 170),
+        (152, 144, 116),
+        {10: (1, 2), 11: (2, 4), 12: (4, 6)},
+    ),
+    (
+        ('secondary', 'secondary_link'),
+        (240, 203, 125),
+        (147, 128, 95),
+        {10: (2, 4), 11: (3, 5), 12: (5, 7)},
+    ),
+    (
+        ('primary', 'primary_link'),
+        (235, 177, 91),
+        (139, 113, 82),
+        {10: (2, 4), 11: (4, 6), 12: (6, 8)},
+    ),
+    (
+        ('motorway', 'motorway_link', 'trunk', 'trunk_link'),
+        (227, 143, 71),
+        (124, 94, 69),
+        {10: (3, 5), 11: (5, 7), 12: (7, 9)},
+    ),
+)
+
+_ROAD_TIER_BY_FCLASS = {
+    kind: index
+    for index, (kinds, _, _, _) in enumerate(_ROAD_TIERS)
+    if kinds is not None
+    for kind in kinds
+}
+
+_ROAD_CLASSES_BY_DETAIL = {
+    'major': tuple(
+        kind
+        for index in (4, 5, 6)
+        for kind in _ROAD_TIERS[index][0]
+    ),
+    'arterial': tuple(
+        kind
+        for index in (3, 4, 5, 6)
+        for kind in _ROAD_TIERS[index][0]
+    ),
+    'local': tuple(
+        kind
+        for index in (1, 2, 3, 4, 5, 6)
+        for kind in _ROAD_TIERS[index][0]
+    ),
+    'all': None,
+}
+
+
+def validate_road_detail(road_detail):
+    """Validate a requested OSM road detail mode."""
+    if type(road_detail) is not str or road_detail not in ROAD_DETAIL_MODES:
+        raise ValueError(f"Road detail must be one of: {', '.join(ROAD_DETAIL_MODES)}")
+    return road_detail
+
+
+def _resolve_road_detail(road_detail, zoom):
+    if road_detail != 'auto':
+        return road_detail
+    if zoom <= 10:
+        return 'major'
+    if zoom == 11:
+        return 'arterial'
+    return 'local'
+
+
+def _road_style_for_tier(tier, zoom):
+    _, inside, border, widths = _ROAD_TIERS[tier]
+    zoom_bucket = 10 if zoom <= 10 else 11 if zoom == 11 else 12
+    width_px, border_width = widths[zoom_bucket]
+    return width_px, inside, border, border_width
 
 
 def _world_copy(source, src_transform, src_shape, bounds, destination_size):
@@ -230,8 +332,10 @@ def _geopackage_paths(geopackage):
 
 
 def render_osm_tiles(geopackage, geotiff, bounds_wgs84, destination, *, zoom=None,
-                     surface_size=4096, render_labels=False, grid_dimensions=(101, 101)):
+                     surface_size=4096, render_labels=False, grid_dimensions=(101, 101),
+                     road_detail='auto'):
     """Render an OSM web-tile mosaic and an aligned authored map surface."""
+    road_detail = validate_road_detail(road_detail)
     geopackages = _geopackage_paths(geopackage)
     geotiff, destination = Path(geotiff).resolve(), Path(destination).resolve()
     if destination.exists():
@@ -248,6 +352,7 @@ def render_osm_tiles(geopackage, geotiff, bounds_wgs84, destination, *, zoom=Non
     resolved_bounds = (west, south, east, north)
     if zoom is None:
         zoom = select_osm_zoom(resolved_bounds)
+    resolved_road_detail = _resolve_road_detail(road_detail, zoom)
     left_tile, top_tile, right_tile, bottom_tile, width, height = _tile_grid(
         west, south, east, north, zoom)
     if width * height > MAX_RENDER_PIXELS:
@@ -304,15 +409,24 @@ def render_osm_tiles(geopackage, geotiff, bounds_wgs84, destination, *, zoom=Non
                 _draw_line(draw, geometry, project, (100, 102, 101), 2)
                 counts['railways'] = counts.get('railways', 0) + 1
         road_count = 0
+        roads_by_tier = {}
+        allowed_roads = _ROAD_CLASSES_BY_DETAIL[resolved_road_detail]
         for database in databases:
-            for geometry, kind, _ in _rows(database, 'gis_osm_roads_free', resolved_bounds):
-                width_px, _, border = _road_style(kind)
-                _draw_line(draw, geometry, project, border, width_px + 2)
+            for geometry, kind, _ in _rows(database, 'gis_osm_roads_free', resolved_bounds, fclasses=allowed_roads):
+                tier = _ROAD_TIER_BY_FCLASS.get(kind, 0)
                 road_count += 1
-        for database in databases:
-            for geometry, kind, _ in _rows(database, 'gis_osm_roads_free', resolved_bounds):
-                width_px, inside, _ = _road_style(kind)
-                _draw_line(draw, geometry, project, inside, width_px)
+                for part in _parts(geometry):
+                    if part.geom_type == 'LineString':
+                        points = [project(x, y) for x, y in part.coords]
+                        if len(points) >= 2:
+                            roads_by_tier.setdefault(tier, []).append(points)
+        for tier in sorted(roads_by_tier):
+            width_px, inside, border, border_width = _road_style_for_tier(tier, zoom)
+            lines = roads_by_tier[tier]
+            for points in lines:
+                draw.line(points, fill=border, width=border_width, joint='curve')
+            for points in lines:
+                draw.line(points, fill=inside, width=width_px, joint='curve')
         counts['roads'] = road_count
         counts['city_labels'] = 0
         if render_labels:
@@ -386,6 +500,7 @@ def render_osm_tiles(geopackage, geotiff, bounds_wgs84, destination, *, zoom=Non
                   'raster_origin': 'northwest',
                   'grid_dimensions': {'width': grid_width, 'height': grid_height},
                   'labels_rendered': render_labels,
+                  'road_detail': {'requested': road_detail, 'resolved': resolved_road_detail},
                   'source_attribution': 'Map data © OpenStreetMap contributors (ODbL)',
                   'feature_counts': counts, 'terrain_cells': counts_by_terrain,
                   'runtime_verified': False}

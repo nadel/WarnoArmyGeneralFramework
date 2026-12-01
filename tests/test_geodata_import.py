@@ -218,6 +218,17 @@ class GeodataImportTests(unittest.TestCase):
             dem_dl.assert_not_called()
             osm_dl.assert_not_called()
 
+    def test_import_geographic_map_rejects_invalid_road_detail_before_downloads(self):
+        for bad_detail in ('', 'minor', 'local', None, 1, True):
+            with self.subTest(road_detail=bad_detail), \
+                 patch('warno_ag.geodata_import.download_copernicus_dem') as dem_dl, \
+                 patch('warno_ag.geodata_import.download_osm_geopackage') as osm_dl, \
+                 self.assertRaises(ValueError):
+                import_geographic_map((32, 44, 34, 45), self.root / 'out', self.root / 'cache',
+                                      road_detail=bad_detail)
+            dem_dl.assert_not_called()
+            osm_dl.assert_not_called()
+
     def test_import_geographic_map_records_scale_and_passes_multi_extracts(self):
         bounds = bounds_from_nw_corner("N 36°16.968', E 34°44.294'", scale=4)
         seen_osm_input = []
@@ -255,7 +266,7 @@ class GeodataImportTests(unittest.TestCase):
             return report
 
         def fake_render(gpkg_input, _dem, _bounds, destination, **options):
-            seen_osm_input.append((gpkg_input, options['zoom']))
+            seen_osm_input.append((gpkg_input, options['zoom'], options['road_detail']))
             destination.mkdir()
             (destination / 'surface.png').write_bytes(b's')
             (destination / 'strategic-grid-cells.json').write_text('[]', encoding='utf-8')
@@ -272,12 +283,14 @@ class GeodataImportTests(unittest.TestCase):
              patch('warno_ag.geodata_import.crop_geotiff', fake_crop), \
              patch('warno_ag.geodata_import.inspect_geotiff', fake_inspect), \
              patch('warno_ag.geodata_import.render_osm_tiles', fake_render):
-            report = import_geographic_map(bounds, self.root / 'syria4x', self.root / 'cache', scale=4)
+            report = import_geographic_map(bounds, self.root / 'syria4x', self.root / 'cache',
+                                           scale=4, road_detail='major')
         self.assertEqual(report['scale'], 4)
         self.assertEqual(report['cell_size_m'], 6000)
         self.assertEqual(report['render']['sources'], ['../osm/asia_syria.gpkg', '../osm/asia_lebanon.gpkg'])
         self.assertEqual(len(seen_osm_input[0][0]), 2)
         self.assertIsNone(seen_osm_input[0][1])
+        self.assertEqual(seen_osm_input[0][2], 'major')
 
     def test_cache_is_reused_only_when_receipt_matches_bytes_and_url(self):
         session = _Session()

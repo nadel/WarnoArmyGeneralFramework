@@ -13,7 +13,7 @@ import tempfile
 from .geodata_download import (DEFAULT_MAX_SPAN_DEGREES, _bounds,
                                download_copernicus_dem, download_osm_geopackage)
 from .geotiff import crop_geotiff, inspect_geotiff
-from .osm_tiles import EARTH_RADIUS, MAX_ZOOM, MIN_ZOOM, render_osm_tiles
+from .osm_tiles import EARTH_RADIUS, MAX_ZOOM, MIN_ZOOM, render_osm_tiles, validate_road_detail
 from .strategic_map_contract import MAX_MAP_SCALE, MIN_MAP_SCALE, validate_map_scale
 
 
@@ -92,9 +92,10 @@ def _grid_coordinates(bounds, dimensions):
 
 def import_geographic_map(bounds_wgs84, destination, cache, *, resolution=2048,
                           surface_size=4096, elevation_ceiling_m=1600, zoom=None,
-                          scale=None, progress=None):
+                          scale=None, road_detail='auto', progress=None):
     if scale is not None:
         scale = validate_map_scale(scale)
+    road_detail = validate_road_detail(road_detail)
     if zoom is not None and (type(zoom) is not int or not MIN_ZOOM <= zoom <= MAX_ZOOM):
         raise ValueError(f'OSM zoom must be an integer from {MIN_ZOOM} to {MAX_ZOOM}')
     bounds = _bounds(bounds_wgs84, max_span=3 * scale if scale is not None else DEFAULT_MAX_SPAN_DEGREES)
@@ -146,7 +147,8 @@ def import_geographic_map(bounds_wgs84, destination, cache, *, resolution=2048,
         rendered = render_osm_tiles(osm_input, dem_dir / 'dem-source.tif',
                                     bounds, stage / 'surface', zoom=zoom,
                                     surface_size=surface_size, render_labels=False,
-                                    grid_dimensions=GRID_DIMENSIONS)
+                                    grid_dimensions=GRID_DIMENSIONS,
+                                    road_detail=road_detail)
         relative_osm = ['../osm/' + path.name for path in osm_files]
         render_fields = {'source': relative_osm[0], 'dem': '../dem/dem-source.tif'}
         if len(relative_osm) > 1 or 'sources' in rendered:

@@ -149,6 +149,7 @@ def main():
     geodata.add_argument('--surface-size', type=int, default=4096)
     geodata.add_argument('--elevation-ceiling-m', type=float, default=1600)
     geodata.add_argument('--zoom', type=int, default=12)
+    geodata.add_argument('--road-detail', choices=('auto', 'major', 'arterial', 'all'), default='auto')
     for command, help_text in (
             ('geodata-import-corners',
              'Import a 101 x 101 grid from two pasted degrees/decimal-minutes corners'),
@@ -167,6 +168,9 @@ def main():
         geodata_corners.add_argument(
             '--zoom', type=_parse_cli_zoom, default=None,
             help='Optional OSM render zoom 8..13; defaults to auto selection')
+        geodata_corners.add_argument(
+            '--road-detail', choices=('auto', 'major', 'arterial', 'all'), default='auto',
+            help='Road class detail filter: auto, major, arterial, or all')
         geodata_corners.set_defaults(cache='artifacts/geodata-cache', resolution=2048,
                                     surface_size=4096, elevation_ceiling_m=1200)
     pack_options = sub.add_parser('editor-pack-options', help='Inspect verified game transport choices for a tactical unit')
@@ -429,6 +433,8 @@ def main():
             zoom=args.zoom, progress=cli_progress)
         if args.command == 'geodata-import-nw-corner':
             import_kwargs['scale'] = args.scale
+        if args.road_detail != 'auto':
+            import_kwargs['road_detail'] = args.road_detail
         try:
             report = import_geographic_map(bounds, destination, args.cache, **import_kwargs)
         except ValueError as error:

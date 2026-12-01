@@ -252,6 +252,198 @@ class GeographicOrientationTests(unittest.TestCase):
                 for actual, expected in zip(built_geo['bounds_wgs84'], bounds):
                     self.assertAlmostEqual(actual, expected, places=9)
 
+    def test_zoom_aware_road_detail_filters_styles_links_and_preserves_grid(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            bounds = [33.0, 44.0, 33.4, 44.4]
+            dem = root / 'dem.tif'
+            heights = np.full((64, 64), 500.0, dtype='float32')
+            with rasterio.open(dem, 'w', driver='GTiff', width=64, height=64,
+                               count=1, dtype='float32', crs='EPSG:4326',
+                               transform=from_bounds(*bounds, 64, 64)) as target:
+                target.write(heights, 1)
+
+            empty_gpkg = root / 'empty.gpkg'
+            self._write_gpkg(empty_gpkg, landuse=[(box(33.0, 44.0, 33.4, 44.4), 'forest')])
+
+            roads_spec = [
+                ('motorway', 44.36),
+                ('motorway_link', 44.32),
+                ('trunk', 44.28),
+                ('trunk_link', 44.24),
+                ('primary', 44.20),
+                ('secondary', 44.16),
+                ('tertiary', 44.12),
+                ('tertiary_link', 44.10),
+                ('residential', 44.08),
+                ('service', 44.06),
+                ('track_grade2', 44.04),
+                ('footway', 44.02),
+                ('steps', 44.01),
+            ]
+            roads_gpkg = root / 'roads.gpkg'
+            self._write_gpkg(
+                roads_gpkg,
+                landuse=[(box(33.0, 44.0, 33.4, 44.4), 'forest')],
+                roads=[(LineString([(33.05, lat), (33.35, lat)]), kind) for kind, lat in roads_spec],
+            )
+
+            def centerline_y(lat):
+                return round((44.4 - lat) / 0.4 * 512)
+
+            def render_case(name, gpkg_path, zoom, road_detail='auto'):
+                return render_osm_tiles(
+                    gpkg_path, dem, bounds, root / name,
+                    zoom=zoom, surface_size=512, render_labels=False,
+                    road_detail=road_detail,
+                )
+
+            base_10 = render_case('base_10', empty_gpkg, 10)
+            z10_auto = render_case('z10_auto', roads_gpkg, 10)
+            self.assertEqual(z10_auto['road_detail'], {'requested': 'auto', 'resolved': 'major'})
+            self.assertEqual(z10_auto['feature_counts']['roads'], 6)
+
+            base_11 = render_case('base_11', empty_gpkg, 11)
+            z11_auto = render_case('z11_auto', roads_gpkg, 11)
+            self.assertEqual(z11_auto['road_detail'], {'requested': 'auto', 'resolved': 'arterial'})
+            self.assertEqual(z11_auto['feature_counts']['roads'], 8)
+
+            base_12 = render_case('base_12', empty_gpkg, 12)
+            z12_auto = render_case('z12_auto', roads_gpkg, 12)
+            self.assertEqual(z12_auto['road_detail'], {'requested': 'auto', 'resolved': 'local'})
+            self.assertEqual(z12_auto['feature_counts']['roads'], 11)
+
+            z12_major = render_case('z12_major', roads_gpkg, 12, road_detail='major')
+            self.assertEqual(z12_major['road_detail'], {'requested': 'major', 'resolved': 'major'})
+            self.assertEqual(z12_major['feature_counts']['roads'], 6)
+
+            z10_arterial = render_case('z10_arterial', roads_gpkg, 10, road_detail='arterial')
+            self.assertEqual(z10_arterial['road_detail'], {'requested': 'arterial', 'resolved': 'arterial'})
+            self.assertEqual(z10_arterial['feature_counts']['roads'], 8)
+
+            z10_all = render_case('z10_all', roads_gpkg, 10, road_detail='all')
+            self.assertEqual(z10_all['road_detail'], {'requested': 'all', 'resolved': 'all'})
+            self.assertEqual(z10_all['feature_counts']['roads'], len(roads_spec))
+
+            self.assertEqual(
+                (root / 'base_10/strategic-grid-cells.json').read_text(encoding='utf-8'),
+                (root / 'z10_auto/strategic-grid-cells.json').read_text(encoding='utf-8'),
+            )
+            self.assertEqual(
+                (root / 'z10_auto/strategic-grid-cells.json').read_text(encoding='utf-8'),
+                (root / 'z10_all/strategic-grid-cells.json').read_text(encoding='utf-8'),
+            )
+
+            expected_visible = {
+                ('z10_auto', 'base_10'): {'motorway', 'motorway_link', 'trunk', 'trunk_link', 'primary', 'secondary'},
+                ('z11_auto', 'base_11'): {'motorway', 'motorway_link', 'trunk', 'trunk_link', 'primary', 'secondary',
+                                          'tertiary', 'tertiary_link'},
+                ('z12_auto', 'base_12'): {'motorway', 'motorway_link', 'trunk', 'trunk_link', 'primary', 'secondary',
+                                          'tertiary', 'tertiary_link', 'residential', 'service', 'track_grade2'},
+                ('z10_all', 'base_10'): {kind for kind, _ in roads_spec},
+            }
+            for (case_name, base_name), visible_kinds in expected_visible.items():
+                with Image.open(root / case_name / 'surface.png') as rendered_img, \
+                     Image.open(root / base_name / 'surface.png') as base_img:
+                    for kind, lat in roads_spec:
+                        y = centerline_y(lat)
+                        row_rendered = [rendered_img.getpixel((x, dy))
+                                        for dy in range(max(0, y - 1), min(512, y + 2))
+                                        for x in range(120, 390, 30)]
+                        row_base = [base_img.getpixel((x, dy))
+                                    for dy in range(max(0, y - 1), min(512, y + 2))
+                                    for x in range(120, 390, 30)]
+                        with self.subTest(case=case_name, kind=kind):
+                            if kind in visible_kinds:
+                                self.assertNotEqual(row_rendered, row_base)
+                            else:
+                                self.assertEqual(row_rendered, row_base)
+
+            with Image.open(root / 'z10_auto/surface.png') as z10_img:
+                for link_lat in (44.32, 44.24):
+                    pixel = z10_img.getpixel((256, centerline_y(link_lat)))
+                    self.assertGreater(pixel[0], pixel[1])
+                    self.assertGreater(pixel[1], pixel[2])
+
+            for bad_detail in ('', 'minor', 'local', None, 123):
+                with self.subTest(bad_detail=bad_detail), self.assertRaises(ValueError):
+                    render_osm_tiles(roads_gpkg, dem, bounds, root / 'invalid',
+                                     zoom=10, surface_size=512, road_detail=bad_detail)
+
+            rtree_gpkg = root / 'rtree_roads.gpkg'
+            with sqlite3.connect(rtree_gpkg) as db:
+                db.execute(
+                    'CREATE TABLE gis_osm_roads_free '
+                    '(fid INTEGER PRIMARY KEY, geom BLOB, fclass TEXT, name TEXT)'
+                )
+                db.execute(
+                    'CREATE TABLE rtree_gis_osm_roads_free_geom '
+                    '(id INTEGER PRIMARY KEY, minx REAL, maxx REAL, miny REAL, maxy REAL)'
+                )
+                header = b'GP' + bytes([0, 1]) + struct.pack('<i', 4326)
+                for row_id, (kind, lat) in enumerate(roads_spec, start=1):
+                    line = LineString([(33.05, lat), (33.35, lat)])
+                    min_x, min_y, max_x, max_y = line.bounds
+                    db.execute(
+                        'INSERT INTO gis_osm_roads_free VALUES (?, ?, ?, ?)',
+                        (row_id, header + line.wkb, kind, ''),
+                    )
+                    db.execute(
+                        'INSERT INTO rtree_gis_osm_roads_free_geom VALUES (?, ?, ?, ?, ?)',
+                        (row_id, min_x, max_x, min_y, max_y),
+                    )
+            rtree_z10 = render_case('rtree_z10', rtree_gpkg, 10)
+            self.assertEqual(rtree_z10['feature_counts']['roads'], 6)
+
+            widths_by_zoom = {}
+            for zoom_level in (10, 11, 12):
+                mosaic_name = f'width_z{zoom_level}'
+                render_case(mosaic_name, roads_gpkg, zoom_level, road_detail='major')
+                with Image.open(root / mosaic_name / 'tile-mosaic.png') as mosaic:
+                    mid_x = mosaic.width // 2
+                    orange_rows = [
+                        y for y in range(mosaic.height // 3)
+                        if (lambda px: px[0] - px[2] > 60)(mosaic.getpixel((mid_x, y)))
+                    ]
+                    widths_by_zoom[zoom_level] = len(orange_rows)
+            self.assertLess(widths_by_zoom[10], widths_by_zoom[11])
+            self.assertLess(widths_by_zoom[11], widths_by_zoom[12])
+
+    def test_road_draw_order_renders_major_highways_over_minor_roads(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            bounds = [33.0, 44.0, 33.4, 44.4]
+            dem = root / 'dem.tif'
+            heights = np.full((64, 64), 100.0, dtype='float32')
+            with rasterio.open(dem, 'w', driver='GTiff', width=64, height=64,
+                               count=1, dtype='float32', crs='EPSG:4326',
+                               transform=from_bounds(*bounds, 64, 64)) as target:
+                target.write(heights, 1)
+
+            extract_major = root / 'major.gpkg'
+            extract_minor = root / 'minor.gpkg'
+            self._write_gpkg(extract_major, roads=[
+                (LineString([(33.05, 44.2), (33.35, 44.2)]), 'motorway'),
+            ])
+            self._write_gpkg(extract_minor, roads=[
+                (LineString([(33.2, 44.05), (33.2, 44.35)]), 'residential'),
+                (LineString([(33.15, 44.05), (33.15, 44.35)]), 'primary'),
+            ])
+
+            ab = render_osm_tiles([extract_major, extract_minor], dem, bounds, root / 'ab',
+                                  zoom=12, surface_size=512, render_labels=False)
+            ba = render_osm_tiles([extract_minor, extract_major], dem, bounds, root / 'ba',
+                                  zoom=12, surface_size=512, render_labels=False)
+            self.assertEqual(ab['feature_counts']['roads'], 3)
+            self.assertEqual(ba['feature_counts']['roads'], 3)
+            with Image.open(root / 'ab/surface.png') as img_ab, \
+                 Image.open(root / 'ba/surface.png') as img_ba:
+                self.assertEqual(img_ab.tobytes(), img_ba.tobytes())
+                motorway_over_residential = img_ab.getpixel((256, 256))
+                motorway_over_primary = img_ab.getpixel((192, 256))
+                self.assertGreater(motorway_over_residential[0] - motorway_over_residential[2], 80)
+                self.assertGreater(motorway_over_primary[0] - motorway_over_primary[2], 80)
+
 
 if __name__ == '__main__':
     unittest.main()
