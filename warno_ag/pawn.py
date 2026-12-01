@@ -6,6 +6,8 @@ import re
 import struct
 import uuid
 
+from .strategic_map_contract import validate_map_scale
+
 
 VISUALS = {
     'west_german_infantry': ('mechanized', 'pion_RFA_TKSud_Jag711', 'apc'),
@@ -31,6 +33,15 @@ def pawn_action_points(pawn_type, support_kind=None, override=None):
     if pawn_type == 'mechanized' and support_kind == 'artillery':
         return 5
     return MAX_PAWN_ACTION_POINTS
+
+
+def scale_support_radius(radius_ap, map_scale=1):
+    scale = validate_map_scale(map_scale)
+    if type(radius_ap) not in (int, float) or not math.isfinite(radius_ap) or not 0 < radius_ap <= 1000:
+        raise ValueError('Invalid strategic support kind or radius_ap (0 < radius <= 1000)')
+    if scale == 1:
+        return radius_ap
+    return float(radius_ap) / scale
 
 
 def unit_visual(visual):
@@ -203,9 +214,15 @@ def authored_pawn(row, namespace):
     return block, guid
 
 
+def _property(obj, name):
+    found = [prop['value'] for prop in obj['properties'] if prop['property_name'] == name]
+    if len(found) != 1:
+        raise ValueError(f'Missing or ambiguous {obj["class"]}.{name}')
+    return found[0]
+
+
 def ghost_mimetic_contract(raw, compiled):
     from .cndf import decode
-    from .current_campaign import _property
 
     _, graph = decode(raw)
     objects = graph['objects']
@@ -263,7 +280,6 @@ def ghost_mimetic_contract(raw, compiled):
 
 def pawn_strategy_contract(raw, compiled, *, layout):
     from .cndf import decode
-    from .current_campaign import _property
 
     if layout not in ('.ndfbin', '.txn'):
         raise ValueError('Unknown compiled Pawn layout')

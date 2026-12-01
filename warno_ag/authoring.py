@@ -17,10 +17,10 @@ from pathlib import Path
 import yaml
 
 from .localisation import campaign_text, compile_localisation
-from .pawn import MAX_PAWN_ACTION_POINTS, pawn_action_points, validate_strategy
+from .pawn import MAX_PAWN_ACTION_POINTS, pawn_action_points, scale_support_radius, validate_strategy
 from .storage import sha256
 from .strategic_grid import StrategicGrid
-from .strategic_map_contract import StrategicMapContract, validate_campaign_grid
+from .strategic_map_contract import StrategicMapContract, validate_campaign_grid, validate_map_scale
 
 
 SCHEMA = 1
@@ -179,7 +179,22 @@ def _load_battalions(root):
     return rows
 
 
-def _compile_oob(row, campaign_id, catalog, pack_signatures):
+def _world_map_scale(root):
+    world_path = root / "world.yaml"
+    if not world_path.is_file():
+        return 1
+    world = _read_yaml(world_path)
+    georeference = world.get("georeference")
+    if georeference is None:
+        return 1
+    if not isinstance(georeference, dict):
+        raise ValueError("world.yaml georeference must be a mapping")
+    if "scale" not in georeference:
+        return 1
+    return validate_map_scale(georeference["scale"])
+
+
+def _compile_oob(row, campaign_id, catalog, pack_signatures, map_scale=1):
     """Use a schema shell, replacing all company/platoon content and names."""
     from .modgen import _ui_text
     if 'country' not in catalog or 'side' not in catalog:
@@ -192,6 +207,10 @@ def _compile_oob(row, campaign_id, catalog, pack_signatures):
     definition = row["definition"]
     validate_strategy(definition["strategic"])
     result["strategic"] = copy.deepcopy(definition["strategic"])
+    if "support" in result["strategic"]:
+        support = result["strategic"]["support"]
+        support["radius_ap"] = scale_support_radius(support["radius_ap"], map_scale)
+        validate_strategy(result["strategic"])
     identity = "AGF_" + hashlib.sha256(f"{campaign_id}:{row['id']}".encode()).hexdigest()[:16]
     def token(*parts):
         return "AG" + hashlib.sha256(":".join((identity, *parts)).encode()).hexdigest()[:8].upper()
@@ -418,6 +437,7 @@ def compile_campaign(source, profile_path, destination=None):
     profile = _load_profile(profile_path)
     if 'strategic_map' in profile:
         validate_campaign_grid(profile['strategic_map'], map_doc.get('strategic_grid'))
+    map_scale = _world_map_scale(root)
     if 'markers' in map_doc:
         if not isinstance(map_doc['markers'], list):
             raise ValueError('Map markers must be a list')
@@ -496,7 +516,7 @@ def compile_campaign(source, profile_path, destination=None):
         if 'country' in row['definition']:
             row['oob'] = _compile_oob(row, campaign['id'], {
                 'country': row['definition']['country'], 'side': row['side'],
-            }, pack_signatures)
+            }, pack_signatures, map_scale=map_scale)
             row['unit_export'] = row['oob']['unit_export']
             continue
         catalog_id = row["definition"]["catalog"]
@@ -507,7 +527,7 @@ def compile_campaign(source, profile_path, destination=None):
             raise ValueError(f"Technical scenario rejects stock-derived battalion: {catalog_id}")
         row["unit_export"] = catalog["unit_export"]
         if "companies" in row["definition"]:
-            row["oob"] = _compile_oob(row, campaign["id"], catalog, pack_signatures)
+            row["oob"] = _compile_oob(row, campaign["id"], catalog, pack_signatures, map_scale=map_scale)
             row["unit_export"] = row["oob"]["unit_export"]
     campaign_id = _identifier(campaign["id"], "campaign.id")
     if campaign["template"] != profile["id"]:
@@ -1167,6 +1187,7 @@ def compile_campaign(source, profile_path, destination=None):
             **({'registration': 'dynamic'} if dynamic else {}),
             **({'strategic_map': StrategicMapContract.from_config(profile['strategic_map']).as_dict()}
                if 'strategic_map' in profile else {}),
+            "map_scale": map_scale,
             "profile_id": profile["id"], "template": copy.deepcopy(profile["template"]),
             "script": copy.deepcopy(profile["script"]), "profile_sha256": sha256(Path(profile_path).read_bytes()),
         },
@@ -1180,6 +1201,7 @@ def compile_campaign(source, profile_path, destination=None):
     encoded = json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
     report = {
         "campaign": campaign_id, "template": profile["id"], "compiled_sha256": sha256(encoded),
+        "map_scale": map_scale,
         "initial_battalions": side_counts, "flags": len(resolved_flags),
         "influence_sources": len(resolved_influence), "labels": len(resolved_labels),
         "reinforcements": len(resolved_reinforcements), "events": len(resolved_events),

@@ -211,7 +211,8 @@ class PawnEditor:
         self.support_combo = self._field(strategic, 8, 'Support kind', 'support_kind',
                                          ('', 'artillery', 'air_defence'))
         self.support_radius_entry = self._field(strategic, 9, 'Support radius (AP)', 'support_radius_ap')
-        ttk.Label(strategic, text='Strategic coverage radius; tactical weapon range comes from the units.',
+        ttk.Label(strategic,
+                  text='Strategic coverage radius in 1x AP cells (auto-scaled on compile for scaled maps); tactical weapon range comes from the units.',
                   wraplength=400).grid(row=10, column=0, columnspan=2, sticky='w', padx=3, pady=(2, 4))
         self.action_points_combo = self._field(strategic, 11, 'Action points', 'action_points', ())
         self.action_points_combo.configure(state='disabled')
