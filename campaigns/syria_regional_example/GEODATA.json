@@ -615,7 +615,7 @@
       "gis_osm_natural_a_free": 295,
       "gis_osm_water_a_free": 9644,
       "railways": 4393,
-      "roads": 1085598,
+      "roads": 67276,
       "waterways": 45479
     },
     "format": "agf-osm-raster-tiles/v1",
@@ -624,7 +624,12 @@
       "width": 101
     },
     "labels_rendered": false,
+    "mountain_forest_cells": 375,
     "raster_origin": "northwest",
+    "road_detail": {
+      "requested": "auto",
+      "resolved": "major"
+    },
     "runtime_verified": false,
     "source": "../osm/syria.gpkg",
     "source_attribution": "Map data © OpenStreetMap contributors (ODbL)",
@@ -652,9 +657,9 @@
       4096
     ],
     "terrain_cells": {
-      "StrategicForest": 31,
-      "StrategicPlain": 7977,
-      "StrategicSemiUrban": 890,
+      "StrategicForest": 454,
+      "StrategicPlain": 7701,
+      "StrategicSemiUrban": 743,
       "StrategicUrban": 251,
       "StrategicWater": 1052
     },
@@ -671,7 +676,7 @@
   "scale": 4,
   "source_rasters": {
     "artwork/heightmap.png": "75bc6d2b62b05fb1b7db8e11c130452c2cb3c4383bb51717d6df966e1e902fcf",
-    "artwork/surface.png": "f70b5781e40bcdcd2e4a4c4c277e65c09befce6387e3e04cf55982fc81176d5e"
+    "artwork/surface.png": "055a6494c4408203c4c7138be9c93894af8f696f41b2be1c3ffffb74ed75f040"
   },
   "surface": "artwork/surface.png",
   "tile_server_bulk_downloaded": false,

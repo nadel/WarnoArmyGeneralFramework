@@ -179,7 +179,7 @@ strategic_grid:
   - id: r0c20
     row: 0
     column: 20
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r0c21
     row: 0
     column: 21
@@ -1391,11 +1391,11 @@ strategic_grid:
   - id: r3c20
     row: 3
     column: 20
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r3c21
     row: 3
     column: 21
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r3c22
     row: 3
     column: 22
@@ -1415,7 +1415,7 @@ strategic_grid:
   - id: r3c26
     row: 3
     column: 26
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r3c27
     row: 3
     column: 27
@@ -1799,7 +1799,7 @@ strategic_grid:
   - id: r4c21
     row: 4
     column: 21
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r4c22
     row: 4
     column: 22
@@ -1807,11 +1807,11 @@ strategic_grid:
   - id: r4c23
     row: 4
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r4c24
     row: 4
     column: 24
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r4c25
     row: 4
     column: 25
@@ -1819,7 +1819,7 @@ strategic_grid:
   - id: r4c26
     row: 4
     column: 26
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r4c27
     row: 4
     column: 27
@@ -2195,7 +2195,7 @@ strategic_grid:
   - id: r5c19
     row: 5
     column: 19
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r5c20
     row: 5
     column: 20
@@ -2203,19 +2203,19 @@ strategic_grid:
   - id: r5c21
     row: 5
     column: 21
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r5c22
     row: 5
     column: 22
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r5c23
     row: 5
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r5c24
     row: 5
     column: 24
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r5c25
     row: 5
     column: 25
@@ -2595,11 +2595,11 @@ strategic_grid:
   - id: r6c18
     row: 6
     column: 18
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r6c19
     row: 6
     column: 19
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r6c20
     row: 6
     column: 20
@@ -2611,11 +2611,11 @@ strategic_grid:
   - id: r6c22
     row: 6
     column: 22
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r6c23
     row: 6
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r6c24
     row: 6
     column: 24
@@ -3007,11 +3007,11 @@ strategic_grid:
   - id: r7c20
     row: 7
     column: 20
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r7c21
     row: 7
     column: 21
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r7c22
     row: 7
     column: 22
@@ -3019,7 +3019,7 @@ strategic_grid:
   - id: r7c23
     row: 7
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r7c24
     row: 7
     column: 24
@@ -3403,11 +3403,11 @@ strategic_grid:
   - id: r8c18
     row: 8
     column: 18
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r8c19
     row: 8
     column: 19
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r8c20
     row: 8
     column: 20
@@ -3415,7 +3415,7 @@ strategic_grid:
   - id: r8c21
     row: 8
     column: 21
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r8c22
     row: 8
     column: 22
@@ -3423,7 +3423,7 @@ strategic_grid:
   - id: r8c23
     row: 8
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r8c24
     row: 8
     column: 24
@@ -3811,15 +3811,15 @@ strategic_grid:
   - id: r9c19
     row: 9
     column: 19
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r9c20
     row: 9
     column: 20
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r9c21
     row: 9
     column: 21
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r9c22
     row: 9
     column: 22
@@ -3827,7 +3827,7 @@ strategic_grid:
   - id: r9c23
     row: 9
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r9c24
     row: 9
     column: 24
@@ -4219,11 +4219,11 @@ strategic_grid:
   - id: r10c20
     row: 10
     column: 20
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r10c21
     row: 10
     column: 21
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r10c22
     row: 10
     column: 22
@@ -4231,7 +4231,7 @@ strategic_grid:
   - id: r10c23
     row: 10
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r10c24
     row: 10
     column: 24
@@ -4623,11 +4623,11 @@ strategic_grid:
   - id: r11c20
     row: 11
     column: 20
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r11c21
     row: 11
     column: 21
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r11c22
     row: 11
     column: 22
@@ -4635,7 +4635,7 @@ strategic_grid:
   - id: r11c23
     row: 11
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r11c24
     row: 11
     column: 24
@@ -5031,15 +5031,15 @@ strategic_grid:
   - id: r12c21
     row: 12
     column: 21
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r12c22
     row: 12
     column: 22
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r12c23
     row: 12
     column: 23
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r12c24
     row: 12
     column: 24
@@ -5431,19 +5431,19 @@ strategic_grid:
   - id: r13c20
     row: 13
     column: 20
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r13c21
     row: 13
     column: 21
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r13c22
     row: 13
     column: 22
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r13c23
     row: 13
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r13c24
     row: 13
     column: 24
@@ -5835,15 +5835,15 @@ strategic_grid:
   - id: r14c20
     row: 14
     column: 20
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r14c21
     row: 14
     column: 21
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r14c22
     row: 14
     column: 22
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r14c23
     row: 14
     column: 23
@@ -6243,11 +6243,11 @@ strategic_grid:
   - id: r15c21
     row: 15
     column: 21
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r15c22
     row: 15
     column: 22
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r15c23
     row: 15
     column: 23
@@ -6647,11 +6647,11 @@ strategic_grid:
   - id: r16c21
     row: 16
     column: 21
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r16c22
     row: 16
     column: 22
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r16c23
     row: 16
     column: 23
@@ -7051,15 +7051,15 @@ strategic_grid:
   - id: r17c21
     row: 17
     column: 21
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r17c22
     row: 17
     column: 22
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r17c23
     row: 17
     column: 23
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r17c24
     row: 17
     column: 24
@@ -7451,19 +7451,19 @@ strategic_grid:
   - id: r18c20
     row: 18
     column: 20
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r18c21
     row: 18
     column: 21
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r18c22
     row: 18
     column: 22
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r18c23
     row: 18
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r18c24
     row: 18
     column: 24
@@ -7855,23 +7855,23 @@ strategic_grid:
   - id: r19c20
     row: 19
     column: 20
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r19c21
     row: 19
     column: 21
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r19c22
     row: 19
     column: 22
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r19c23
     row: 19
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r19c24
     row: 19
     column: 24
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r19c25
     row: 19
     column: 25
@@ -8259,23 +8259,23 @@ strategic_grid:
   - id: r20c20
     row: 20
     column: 20
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r20c21
     row: 20
     column: 21
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r20c22
     row: 20
     column: 22
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r20c23
     row: 20
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r20c24
     row: 20
     column: 24
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r20c25
     row: 20
     column: 25
@@ -8659,27 +8659,27 @@ strategic_grid:
   - id: r21c19
     row: 21
     column: 19
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r21c20
     row: 21
     column: 20
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r21c21
     row: 21
     column: 21
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r21c22
     row: 21
     column: 22
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r21c23
     row: 21
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r21c24
     row: 21
     column: 24
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r21c25
     row: 21
     column: 25
@@ -9063,27 +9063,27 @@ strategic_grid:
   - id: r22c19
     row: 22
     column: 19
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r22c20
     row: 22
     column: 20
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r22c21
     row: 22
     column: 21
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r22c22
     row: 22
     column: 22
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r22c23
     row: 22
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r22c24
     row: 22
     column: 24
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r22c25
     row: 22
     column: 25
@@ -9471,23 +9471,23 @@ strategic_grid:
   - id: r23c20
     row: 23
     column: 20
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r23c21
     row: 23
     column: 21
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r23c22
     row: 23
     column: 22
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r23c23
     row: 23
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r23c24
     row: 23
     column: 24
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r23c25
     row: 23
     column: 25
@@ -9871,19 +9871,19 @@ strategic_grid:
   - id: r24c19
     row: 24
     column: 19
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r24c20
     row: 24
     column: 20
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r24c21
     row: 24
     column: 21
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r24c22
     row: 24
     column: 22
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r24c23
     row: 24
     column: 23
@@ -9891,7 +9891,7 @@ strategic_grid:
   - id: r24c24
     row: 24
     column: 24
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r24c25
     row: 24
     column: 25
@@ -10275,7 +10275,7 @@ strategic_grid:
   - id: r25c19
     row: 25
     column: 19
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r25c20
     row: 25
     column: 20
@@ -10287,15 +10287,15 @@ strategic_grid:
   - id: r25c22
     row: 25
     column: 22
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r25c23
     row: 25
     column: 23
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r25c24
     row: 25
     column: 24
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r25c25
     row: 25
     column: 25
@@ -10427,11 +10427,11 @@ strategic_grid:
   - id: r25c57
     row: 25
     column: 57
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r25c58
     row: 25
     column: 58
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r25c59
     row: 25
     column: 59
@@ -10691,19 +10691,19 @@ strategic_grid:
   - id: r26c22
     row: 26
     column: 22
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r26c23
     row: 26
     column: 23
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r26c24
     row: 26
     column: 24
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r26c25
     row: 26
     column: 25
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r26c26
     row: 26
     column: 26
@@ -11107,7 +11107,7 @@ strategic_grid:
   - id: r27c25
     row: 27
     column: 25
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r27c26
     row: 27
     column: 26
@@ -11503,7 +11503,7 @@ strategic_grid:
   - id: r28c23
     row: 28
     column: 23
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r28c24
     row: 28
     column: 24
@@ -12719,7 +12719,7 @@ strategic_grid:
   - id: r31c24
     row: 31
     column: 24
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r31c25
     row: 31
     column: 25
@@ -13119,11 +13119,11 @@ strategic_grid:
   - id: r32c23
     row: 32
     column: 23
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r32c24
     row: 32
     column: 24
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r32c25
     row: 32
     column: 25
@@ -13523,15 +13523,15 @@ strategic_grid:
   - id: r33c23
     row: 33
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r33c24
     row: 33
     column: 24
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r33c25
     row: 33
     column: 25
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r33c26
     row: 33
     column: 26
@@ -13911,27 +13911,27 @@ strategic_grid:
   - id: r34c19
     row: 34
     column: 19
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r34c20
     row: 34
     column: 20
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r34c21
     row: 34
     column: 21
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r34c22
     row: 34
     column: 22
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r34c23
     row: 34
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r34c24
     row: 34
     column: 24
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r34c25
     row: 34
     column: 25
@@ -13951,7 +13951,7 @@ strategic_grid:
   - id: r34c29
     row: 34
     column: 29
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r34c30
     row: 34
     column: 30
@@ -14311,23 +14311,23 @@ strategic_grid:
   - id: r35c18
     row: 35
     column: 18
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r35c19
     row: 35
     column: 19
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r35c20
     row: 35
     column: 20
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r35c21
     row: 35
     column: 21
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r35c22
     row: 35
     column: 22
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r35c23
     row: 35
     column: 23
@@ -14335,7 +14335,7 @@ strategic_grid:
   - id: r35c24
     row: 35
     column: 24
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r35c25
     row: 35
     column: 25
@@ -14355,11 +14355,11 @@ strategic_grid:
   - id: r35c29
     row: 35
     column: 29
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r35c30
     row: 35
     column: 30
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r35c31
     row: 35
     column: 31
@@ -14711,35 +14711,35 @@ strategic_grid:
   - id: r36c17
     row: 36
     column: 17
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r36c18
     row: 36
     column: 18
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r36c19
     row: 36
     column: 19
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r36c20
     row: 36
     column: 20
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r36c21
     row: 36
     column: 21
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r36c22
     row: 36
     column: 22
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r36c23
     row: 36
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r36c24
     row: 36
     column: 24
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r36c25
     row: 36
     column: 25
@@ -14751,15 +14751,15 @@ strategic_grid:
   - id: r36c27
     row: 36
     column: 27
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r36c28
     row: 36
     column: 28
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r36c29
     row: 36
     column: 29
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r36c30
     row: 36
     column: 30
@@ -15107,19 +15107,19 @@ strategic_grid:
   - id: r37c15
     row: 37
     column: 15
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r37c16
     row: 37
     column: 16
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r37c17
     row: 37
     column: 17
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r37c18
     row: 37
     column: 18
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r37c19
     row: 37
     column: 19
@@ -15127,19 +15127,19 @@ strategic_grid:
   - id: r37c20
     row: 37
     column: 20
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r37c21
     row: 37
     column: 21
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r37c22
     row: 37
     column: 22
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r37c23
     row: 37
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r37c24
     row: 37
     column: 24
@@ -15151,11 +15151,11 @@ strategic_grid:
   - id: r37c26
     row: 37
     column: 26
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r37c27
     row: 37
     column: 27
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r37c28
     row: 37
     column: 28
@@ -15163,7 +15163,7 @@ strategic_grid:
   - id: r37c29
     row: 37
     column: 29
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r37c30
     row: 37
     column: 30
@@ -15511,39 +15511,39 @@ strategic_grid:
   - id: r38c15
     row: 38
     column: 15
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r38c16
     row: 38
     column: 16
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r38c17
     row: 38
     column: 17
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r38c18
     row: 38
     column: 18
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r38c19
     row: 38
     column: 19
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r38c20
     row: 38
     column: 20
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r38c21
     row: 38
     column: 21
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r38c22
     row: 38
     column: 22
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r38c23
     row: 38
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r38c24
     row: 38
     column: 24
@@ -15555,7 +15555,7 @@ strategic_grid:
   - id: r38c26
     row: 38
     column: 26
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r38c27
     row: 38
     column: 27
@@ -15563,11 +15563,11 @@ strategic_grid:
   - id: r38c28
     row: 38
     column: 28
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r38c29
     row: 38
     column: 29
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r38c30
     row: 38
     column: 30
@@ -15631,7 +15631,7 @@ strategic_grid:
   - id: r38c45
     row: 38
     column: 45
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r38c46
     row: 38
     column: 46
@@ -15919,27 +15919,27 @@ strategic_grid:
   - id: r39c16
     row: 39
     column: 16
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r39c17
     row: 39
     column: 17
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r39c18
     row: 39
     column: 18
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r39c19
     row: 39
     column: 19
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r39c20
     row: 39
     column: 20
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r39c21
     row: 39
     column: 21
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r39c22
     row: 39
     column: 22
@@ -15955,19 +15955,19 @@ strategic_grid:
   - id: r39c25
     row: 39
     column: 25
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r39c26
     row: 39
     column: 26
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r39c27
     row: 39
     column: 27
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r39c28
     row: 39
     column: 28
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r39c29
     row: 39
     column: 29
@@ -15991,7 +15991,7 @@ strategic_grid:
   - id: r39c34
     row: 39
     column: 34
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r39c35
     row: 39
     column: 35
@@ -16023,7 +16023,7 @@ strategic_grid:
   - id: r39c42
     row: 39
     column: 42
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r39c43
     row: 39
     column: 43
@@ -16323,7 +16323,7 @@ strategic_grid:
   - id: r40c16
     row: 40
     column: 16
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r40c17
     row: 40
     column: 17
@@ -16331,11 +16331,11 @@ strategic_grid:
   - id: r40c18
     row: 40
     column: 18
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r40c19
     row: 40
     column: 19
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r40c20
     row: 40
     column: 20
@@ -16355,11 +16355,11 @@ strategic_grid:
   - id: r40c24
     row: 40
     column: 24
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r40c25
     row: 40
     column: 25
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r40c26
     row: 40
     column: 26
@@ -16367,11 +16367,11 @@ strategic_grid:
   - id: r40c27
     row: 40
     column: 27
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r40c28
     row: 40
     column: 28
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r40c29
     row: 40
     column: 29
@@ -16391,11 +16391,11 @@ strategic_grid:
   - id: r40c33
     row: 40
     column: 33
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r40c34
     row: 40
     column: 34
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r40c35
     row: 40
     column: 35
@@ -16727,19 +16727,19 @@ strategic_grid:
   - id: r41c16
     row: 41
     column: 16
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r41c17
     row: 41
     column: 17
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r41c18
     row: 41
     column: 18
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r41c19
     row: 41
     column: 19
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r41c20
     row: 41
     column: 20
@@ -16759,7 +16759,7 @@ strategic_grid:
   - id: r41c24
     row: 41
     column: 24
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r41c25
     row: 41
     column: 25
@@ -16771,7 +16771,7 @@ strategic_grid:
   - id: r41c27
     row: 41
     column: 27
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r41c28
     row: 41
     column: 28
@@ -16791,11 +16791,11 @@ strategic_grid:
   - id: r41c32
     row: 41
     column: 32
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r41c33
     row: 41
     column: 33
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r41c34
     row: 41
     column: 34
@@ -16807,7 +16807,7 @@ strategic_grid:
   - id: r41c36
     row: 41
     column: 36
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r41c37
     row: 41
     column: 37
@@ -17135,11 +17135,11 @@ strategic_grid:
   - id: r42c17
     row: 42
     column: 17
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r42c18
     row: 42
     column: 18
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r42c19
     row: 42
     column: 19
@@ -17159,11 +17159,11 @@ strategic_grid:
   - id: r42c23
     row: 42
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r42c24
     row: 42
     column: 24
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r42c25
     row: 42
     column: 25
@@ -17171,11 +17171,11 @@ strategic_grid:
   - id: r42c26
     row: 42
     column: 26
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r42c27
     row: 42
     column: 27
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r42c28
     row: 42
     column: 28
@@ -17535,19 +17535,19 @@ strategic_grid:
   - id: r43c16
     row: 43
     column: 16
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r43c17
     row: 43
     column: 17
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r43c18
     row: 43
     column: 18
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r43c19
     row: 43
     column: 19
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r43c20
     row: 43
     column: 20
@@ -17563,7 +17563,7 @@ strategic_grid:
   - id: r43c23
     row: 43
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r43c24
     row: 43
     column: 24
@@ -17571,11 +17571,11 @@ strategic_grid:
   - id: r43c25
     row: 43
     column: 25
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r43c26
     row: 43
     column: 26
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r43c27
     row: 43
     column: 27
@@ -17595,7 +17595,7 @@ strategic_grid:
   - id: r43c31
     row: 43
     column: 31
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r43c32
     row: 43
     column: 32
@@ -17939,15 +17939,15 @@ strategic_grid:
   - id: r44c16
     row: 44
     column: 16
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r44c17
     row: 44
     column: 17
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r44c18
     row: 44
     column: 18
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r44c19
     row: 44
     column: 19
@@ -17963,15 +17963,15 @@ strategic_grid:
   - id: r44c22
     row: 44
     column: 22
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r44c23
     row: 44
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r44c24
     row: 44
     column: 24
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r44c25
     row: 44
     column: 25
@@ -17995,7 +17995,7 @@ strategic_grid:
   - id: r44c30
     row: 44
     column: 30
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r44c31
     row: 44
     column: 31
@@ -18343,7 +18343,7 @@ strategic_grid:
   - id: r45c16
     row: 45
     column: 16
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r45c17
     row: 45
     column: 17
@@ -18363,15 +18363,15 @@ strategic_grid:
   - id: r45c21
     row: 45
     column: 21
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r45c22
     row: 45
     column: 22
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r45c23
     row: 45
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r45c24
     row: 45
     column: 24
@@ -18395,7 +18395,7 @@ strategic_grid:
   - id: r45c29
     row: 45
     column: 29
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r45c30
     row: 45
     column: 30
@@ -18423,7 +18423,7 @@ strategic_grid:
   - id: r45c36
     row: 45
     column: 36
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r45c37
     row: 45
     column: 37
@@ -18743,7 +18743,7 @@ strategic_grid:
   - id: r46c15
     row: 46
     column: 15
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r46c16
     row: 46
     column: 16
@@ -18759,23 +18759,23 @@ strategic_grid:
   - id: r46c19
     row: 46
     column: 19
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r46c20
     row: 46
     column: 20
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r46c21
     row: 46
     column: 21
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r46c22
     row: 46
     column: 22
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r46c23
     row: 46
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r46c24
     row: 46
     column: 24
@@ -18819,7 +18819,7 @@ strategic_grid:
   - id: r46c34
     row: 46
     column: 34
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r46c35
     row: 46
     column: 35
@@ -19163,11 +19163,11 @@ strategic_grid:
   - id: r47c19
     row: 47
     column: 19
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r47c20
     row: 47
     column: 20
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r47c21
     row: 47
     column: 21
@@ -19175,11 +19175,11 @@ strategic_grid:
   - id: r47c22
     row: 47
     column: 22
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r47c23
     row: 47
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r47c24
     row: 47
     column: 24
@@ -19187,7 +19187,7 @@ strategic_grid:
   - id: r47c25
     row: 47
     column: 25
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r47c26
     row: 47
     column: 26
@@ -19219,7 +19219,7 @@ strategic_grid:
   - id: r47c33
     row: 47
     column: 33
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r47c34
     row: 47
     column: 34
@@ -19547,7 +19547,7 @@ strategic_grid:
   - id: r48c14
     row: 48
     column: 14
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r48c15
     row: 48
     column: 15
@@ -19563,7 +19563,7 @@ strategic_grid:
   - id: r48c18
     row: 48
     column: 18
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r48c19
     row: 48
     column: 19
@@ -19575,15 +19575,15 @@ strategic_grid:
   - id: r48c21
     row: 48
     column: 21
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r48c22
     row: 48
     column: 22
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r48c23
     row: 48
     column: 23
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r48c24
     row: 48
     column: 24
@@ -19599,7 +19599,7 @@ strategic_grid:
   - id: r48c27
     row: 48
     column: 27
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r48c28
     row: 48
     column: 28
@@ -19615,7 +19615,7 @@ strategic_grid:
   - id: r48c31
     row: 48
     column: 31
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r48c32
     row: 48
     column: 32
@@ -19943,7 +19943,7 @@ strategic_grid:
   - id: r49c12
     row: 49
     column: 12
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r49c13
     row: 49
     column: 13
@@ -19951,7 +19951,7 @@ strategic_grid:
   - id: r49c14
     row: 49
     column: 14
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r49c15
     row: 49
     column: 15
@@ -19967,15 +19967,15 @@ strategic_grid:
   - id: r49c18
     row: 49
     column: 18
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r49c19
     row: 49
     column: 19
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r49c20
     row: 49
     column: 20
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r49c21
     row: 49
     column: 21
@@ -19983,7 +19983,7 @@ strategic_grid:
   - id: r49c22
     row: 49
     column: 22
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r49c23
     row: 49
     column: 23
@@ -19995,7 +19995,7 @@ strategic_grid:
   - id: r49c25
     row: 49
     column: 25
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r49c26
     row: 49
     column: 26
@@ -20343,19 +20343,19 @@ strategic_grid:
   - id: r50c11
     row: 50
     column: 11
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r50c12
     row: 50
     column: 12
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r50c13
     row: 50
     column: 13
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r50c14
     row: 50
     column: 14
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r50c15
     row: 50
     column: 15
@@ -20367,7 +20367,7 @@ strategic_grid:
   - id: r50c17
     row: 50
     column: 17
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r50c18
     row: 50
     column: 18
@@ -20379,7 +20379,7 @@ strategic_grid:
   - id: r50c20
     row: 50
     column: 20
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r50c21
     row: 50
     column: 21
@@ -20747,15 +20747,15 @@ strategic_grid:
   - id: r51c11
     row: 51
     column: 11
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r51c12
     row: 51
     column: 12
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r51c13
     row: 51
     column: 13
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r51c14
     row: 51
     column: 14
@@ -20763,7 +20763,7 @@ strategic_grid:
   - id: r51c15
     row: 51
     column: 15
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r51c16
     row: 51
     column: 16
@@ -20775,7 +20775,7 @@ strategic_grid:
   - id: r51c18
     row: 51
     column: 18
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r51c19
     row: 51
     column: 19
@@ -21156,35 +21156,35 @@ strategic_grid:
   - id: r52c12
     row: 52
     column: 12
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r52c13
     row: 52
     column: 13
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r52c14
     row: 52
     column: 14
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r52c15
     row: 52
     column: 15
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r52c16
     row: 52
     column: 16
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r52c17
     row: 52
     column: 17
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r52c18
     row: 52
     column: 18
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r52c19
     row: 52
     column: 19
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r52c20
     row: 52
     column: 20
@@ -21562,31 +21562,31 @@ strategic_grid:
   - id: r53c12
     row: 53
     column: 12
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r53c13
     row: 53
     column: 13
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r53c14
     row: 53
     column: 14
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r53c15
     row: 53
     column: 15
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r53c16
     row: 53
     column: 16
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r53c17
     row: 53
     column: 17
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r53c18
     row: 53
     column: 18
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r53c19
     row: 53
     column: 19
@@ -21976,19 +21976,19 @@ strategic_grid:
   - id: r54c14
     row: 54
     column: 14
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r54c15
     row: 54
     column: 15
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r54c16
     row: 54
     column: 16
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r54c17
     row: 54
     column: 17
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r54c18
     row: 54
     column: 18
@@ -22371,7 +22371,7 @@ strategic_grid:
   - id: r55c11
     row: 55
     column: 11
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r55c12
     row: 55
     column: 12
@@ -22383,7 +22383,7 @@ strategic_grid:
   - id: r55c14
     row: 55
     column: 14
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r55c15
     row: 55
     column: 15
@@ -22391,7 +22391,7 @@ strategic_grid:
   - id: r55c16
     row: 55
     column: 16
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r55c17
     row: 55
     column: 17
@@ -23193,7 +23193,7 @@ strategic_grid:
   - id: r57c12
     row: 57
     column: 12
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r57c13
     row: 57
     column: 13
@@ -23583,11 +23583,11 @@ strategic_grid:
   - id: r58c7
     row: 58
     column: 7
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r58c8
     row: 58
     column: 8
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r58c9
     row: 58
     column: 9
@@ -23988,11 +23988,11 @@ strategic_grid:
   - id: r59c6
     row: 59
     column: 6
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r59c7
     row: 59
     column: 7
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r59c8
     row: 59
     column: 8
@@ -24008,11 +24008,11 @@ strategic_grid:
   - id: r59c11
     row: 59
     column: 11
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r59c12
     row: 59
     column: 12
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r59c13
     row: 59
     column: 13
@@ -24399,11 +24399,11 @@ strategic_grid:
   - id: r60c7
     row: 60
     column: 7
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r60c8
     row: 60
     column: 8
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r60c9
     row: 60
     column: 9
@@ -24419,7 +24419,7 @@ strategic_grid:
   - id: r60c12
     row: 60
     column: 12
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r60c13
     row: 60
     column: 13
@@ -24808,15 +24808,15 @@ strategic_grid:
   - id: r61c7
     row: 61
     column: 7
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r61c8
     row: 61
     column: 8
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r61c9
     row: 61
     column: 9
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r61c10
     row: 61
     column: 10
@@ -24824,7 +24824,7 @@ strategic_grid:
   - id: r61c11
     row: 61
     column: 11
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r61c12
     row: 61
     column: 12
@@ -25215,7 +25215,7 @@ strategic_grid:
   - id: r62c7
     row: 62
     column: 7
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r62c8
     row: 62
     column: 8
@@ -25227,11 +25227,11 @@ strategic_grid:
   - id: r62c10
     row: 62
     column: 10
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r62c11
     row: 62
     column: 11
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r62c12
     row: 62
     column: 12
@@ -25620,11 +25620,11 @@ strategic_grid:
   - id: r63c7
     row: 63
     column: 7
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r63c8
     row: 63
     column: 8
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r63c9
     row: 63
     column: 9
@@ -26418,7 +26418,7 @@ strategic_grid:
   - id: r65c4
     row: 65
     column: 4
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r65c5
     row: 65
     column: 5
@@ -26426,11 +26426,11 @@ strategic_grid:
   - id: r65c6
     row: 65
     column: 6
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r65c7
     row: 65
     column: 7
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r65c8
     row: 65
     column: 8
@@ -26458,15 +26458,15 @@ strategic_grid:
   - id: r65c14
     row: 65
     column: 14
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r65c15
     row: 65
     column: 15
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r65c16
     row: 65
     column: 16
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r65c17
     row: 65
     column: 17
@@ -26818,11 +26818,11 @@ strategic_grid:
   - id: r66c3
     row: 66
     column: 3
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r66c4
     row: 66
     column: 4
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r66c5
     row: 66
     column: 5
@@ -26842,7 +26842,7 @@ strategic_grid:
   - id: r66c9
     row: 66
     column: 9
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r66c10
     row: 66
     column: 10
@@ -26866,7 +26866,7 @@ strategic_grid:
   - id: r66c15
     row: 66
     column: 15
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r66c16
     row: 66
     column: 16
@@ -27230,7 +27230,7 @@ strategic_grid:
   - id: r67c5
     row: 67
     column: 5
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r67c6
     row: 67
     column: 6
@@ -27266,7 +27266,7 @@ strategic_grid:
   - id: r67c14
     row: 67
     column: 14
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r67c15
     row: 67
     column: 15
@@ -27626,7 +27626,7 @@ strategic_grid:
   - id: r68c3
     row: 68
     column: 3
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r68c4
     row: 68
     column: 4
@@ -28034,7 +28034,7 @@ strategic_grid:
   - id: r69c4
     row: 69
     column: 4
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r69c5
     row: 69
     column: 5
@@ -28442,11 +28442,11 @@ strategic_grid:
   - id: r70c5
     row: 70
     column: 5
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r70c6
     row: 70
     column: 6
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r70c7
     row: 70
     column: 7
@@ -28462,7 +28462,7 @@ strategic_grid:
   - id: r70c10
     row: 70
     column: 10
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r70c11
     row: 70
     column: 11
@@ -28482,7 +28482,7 @@ strategic_grid:
   - id: r70c15
     row: 70
     column: 15
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r70c16
     row: 70
     column: 16
@@ -28866,7 +28866,7 @@ strategic_grid:
   - id: r71c10
     row: 71
     column: 10
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r71c11
     row: 71
     column: 11
@@ -28886,7 +28886,7 @@ strategic_grid:
   - id: r71c15
     row: 71
     column: 15
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r71c16
     row: 71
     column: 16
@@ -29270,7 +29270,7 @@ strategic_grid:
   - id: r72c10
     row: 72
     column: 10
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r72c11
     row: 72
     column: 11
@@ -29286,11 +29286,11 @@ strategic_grid:
   - id: r72c14
     row: 72
     column: 14
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r72c15
     row: 72
     column: 15
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r72c16
     row: 72
     column: 16
@@ -29658,11 +29658,11 @@ strategic_grid:
   - id: r73c6
     row: 73
     column: 6
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r73c7
     row: 73
     column: 7
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r73c8
     row: 73
     column: 8
@@ -29674,7 +29674,7 @@ strategic_grid:
   - id: r73c10
     row: 73
     column: 10
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r73c11
     row: 73
     column: 11
@@ -29690,11 +29690,11 @@ strategic_grid:
   - id: r73c14
     row: 73
     column: 14
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r73c15
     row: 73
     column: 15
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r73c16
     row: 73
     column: 16
@@ -29702,7 +29702,7 @@ strategic_grid:
   - id: r73c17
     row: 73
     column: 17
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r73c18
     row: 73
     column: 18
@@ -30066,19 +30066,19 @@ strategic_grid:
   - id: r74c7
     row: 74
     column: 7
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r74c8
     row: 74
     column: 8
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r74c9
     row: 74
     column: 9
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r74c10
     row: 74
     column: 10
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r74c11
     row: 74
     column: 11
@@ -30094,15 +30094,15 @@ strategic_grid:
   - id: r74c14
     row: 74
     column: 14
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r74c15
     row: 74
     column: 15
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r74c16
     row: 74
     column: 16
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r74c17
     row: 74
     column: 17
@@ -30478,7 +30478,7 @@ strategic_grid:
   - id: r75c9
     row: 75
     column: 9
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r75c10
     row: 75
     column: 10
@@ -30498,27 +30498,27 @@ strategic_grid:
   - id: r75c14
     row: 75
     column: 14
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r75c15
     row: 75
     column: 15
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r75c16
     row: 75
     column: 16
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r75c17
     row: 75
     column: 17
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r75c18
     row: 75
     column: 18
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r75c19
     row: 75
     column: 19
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r75c20
     row: 75
     column: 20
@@ -30882,11 +30882,11 @@ strategic_grid:
   - id: r76c9
     row: 76
     column: 9
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r76c10
     row: 76
     column: 10
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r76c11
     row: 76
     column: 11
@@ -30902,7 +30902,7 @@ strategic_grid:
   - id: r76c14
     row: 76
     column: 14
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r76c15
     row: 76
     column: 15
@@ -30910,7 +30910,7 @@ strategic_grid:
   - id: r76c16
     row: 76
     column: 16
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r76c17
     row: 76
     column: 17
@@ -30918,7 +30918,7 @@ strategic_grid:
   - id: r76c18
     row: 76
     column: 18
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r76c19
     row: 76
     column: 19
@@ -31290,7 +31290,7 @@ strategic_grid:
   - id: r77c10
     row: 77
     column: 10
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r77c11
     row: 77
     column: 11
@@ -31306,7 +31306,7 @@ strategic_grid:
   - id: r77c14
     row: 77
     column: 14
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r77c15
     row: 77
     column: 15
@@ -31314,7 +31314,7 @@ strategic_grid:
   - id: r77c16
     row: 77
     column: 16
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r77c17
     row: 77
     column: 17
@@ -31322,11 +31322,11 @@ strategic_grid:
   - id: r77c18
     row: 77
     column: 18
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r77c19
     row: 77
     column: 19
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r77c20
     row: 77
     column: 20
@@ -31674,15 +31674,15 @@ strategic_grid:
   - id: r78c5
     row: 78
     column: 5
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r78c6
     row: 78
     column: 6
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r78c7
     row: 78
     column: 7
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r78c8
     row: 78
     column: 8
@@ -31710,7 +31710,7 @@ strategic_grid:
   - id: r78c14
     row: 78
     column: 14
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r78c15
     row: 78
     column: 15
@@ -32082,11 +32082,11 @@ strategic_grid:
   - id: r79c6
     row: 79
     column: 6
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r79c7
     row: 79
     column: 7
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r79c8
     row: 79
     column: 8
@@ -32094,7 +32094,7 @@ strategic_grid:
   - id: r79c9
     row: 79
     column: 9
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r79c10
     row: 79
     column: 10
@@ -32114,11 +32114,11 @@ strategic_grid:
   - id: r79c14
     row: 79
     column: 14
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r79c15
     row: 79
     column: 15
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r79c16
     row: 79
     column: 16
@@ -32474,7 +32474,7 @@ strategic_grid:
   - id: r80c3
     row: 80
     column: 3
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r80c4
     row: 80
     column: 4
@@ -32486,7 +32486,7 @@ strategic_grid:
   - id: r80c6
     row: 80
     column: 6
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r80c7
     row: 80
     column: 7
@@ -32498,7 +32498,7 @@ strategic_grid:
   - id: r80c9
     row: 80
     column: 9
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r80c10
     row: 80
     column: 10
@@ -32518,11 +32518,11 @@ strategic_grid:
   - id: r80c14
     row: 80
     column: 14
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r80c15
     row: 80
     column: 15
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r80c16
     row: 80
     column: 16
@@ -32878,7 +32878,7 @@ strategic_grid:
   - id: r81c3
     row: 81
     column: 3
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r81c4
     row: 81
     column: 4
@@ -32902,7 +32902,7 @@ strategic_grid:
   - id: r81c9
     row: 81
     column: 9
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r81c10
     row: 81
     column: 10
@@ -32926,11 +32926,11 @@ strategic_grid:
   - id: r81c15
     row: 81
     column: 15
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r81c16
     row: 81
     column: 16
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r81c17
     row: 81
     column: 17
@@ -33290,7 +33290,7 @@ strategic_grid:
   - id: r82c5
     row: 82
     column: 5
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r82c6
     row: 82
     column: 6
@@ -33306,7 +33306,7 @@ strategic_grid:
   - id: r82c9
     row: 82
     column: 9
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r82c10
     row: 82
     column: 10
@@ -33330,7 +33330,7 @@ strategic_grid:
   - id: r82c15
     row: 82
     column: 15
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r82c16
     row: 82
     column: 16
@@ -33686,15 +33686,15 @@ strategic_grid:
   - id: r83c3
     row: 83
     column: 3
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r83c4
     row: 83
     column: 4
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r83c5
     row: 83
     column: 5
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r83c6
     row: 83
     column: 6
@@ -33734,7 +33734,7 @@ strategic_grid:
   - id: r83c15
     row: 83
     column: 15
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r83c16
     row: 83
     column: 16
@@ -34094,11 +34094,11 @@ strategic_grid:
   - id: r84c4
     row: 84
     column: 4
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r84c5
     row: 84
     column: 5
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r84c6
     row: 84
     column: 6
@@ -34134,7 +34134,7 @@ strategic_grid:
   - id: r84c14
     row: 84
     column: 14
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r84c15
     row: 84
     column: 15
@@ -34538,7 +34538,7 @@ strategic_grid:
   - id: r85c14
     row: 85
     column: 14
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r85c15
     row: 85
     column: 15
@@ -34938,11 +34938,11 @@ strategic_grid:
   - id: r86c13
     row: 86
     column: 13
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r86c14
     row: 86
     column: 14
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r86c15
     row: 86
     column: 15
@@ -35318,7 +35318,7 @@ strategic_grid:
   - id: r87c7
     row: 87
     column: 7
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r87c8
     row: 87
     column: 8
@@ -35342,7 +35342,7 @@ strategic_grid:
   - id: r87c13
     row: 87
     column: 13
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r87c14
     row: 87
     column: 14
@@ -35350,7 +35350,7 @@ strategic_grid:
   - id: r87c15
     row: 87
     column: 15
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r87c16
     row: 87
     column: 16
@@ -35746,15 +35746,15 @@ strategic_grid:
   - id: r88c13
     row: 88
     column: 13
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r88c14
     row: 88
     column: 14
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r88c15
     row: 88
     column: 15
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r88c16
     row: 88
     column: 16
@@ -36154,15 +36154,15 @@ strategic_grid:
   - id: r89c14
     row: 89
     column: 14
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r89c15
     row: 89
     column: 15
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r89c16
     row: 89
     column: 16
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r89c17
     row: 89
     column: 17
@@ -36554,11 +36554,11 @@ strategic_grid:
   - id: r90c13
     row: 90
     column: 13
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r90c14
     row: 90
     column: 14
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r90c15
     row: 90
     column: 15
@@ -36566,15 +36566,15 @@ strategic_grid:
   - id: r90c16
     row: 90
     column: 16
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r90c17
     row: 90
     column: 17
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r90c18
     row: 90
     column: 18
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r90c19
     row: 90
     column: 19
@@ -36906,11 +36906,11 @@ strategic_grid:
   - id: r91c0
     row: 91
     column: 0
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r91c1
     row: 91
     column: 1
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r91c2
     row: 91
     column: 2
@@ -36938,7 +36938,7 @@ strategic_grid:
   - id: r91c8
     row: 91
     column: 8
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r91c9
     row: 91
     column: 9
@@ -36958,7 +36958,7 @@ strategic_grid:
   - id: r91c13
     row: 91
     column: 13
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r91c14
     row: 91
     column: 14
@@ -36974,7 +36974,7 @@ strategic_grid:
   - id: r91c17
     row: 91
     column: 17
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r91c18
     row: 91
     column: 18
@@ -37310,7 +37310,7 @@ strategic_grid:
   - id: r92c0
     row: 92
     column: 0
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r92c1
     row: 92
     column: 1
@@ -37362,11 +37362,11 @@ strategic_grid:
   - id: r92c13
     row: 92
     column: 13
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r92c14
     row: 92
     column: 14
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r92c15
     row: 92
     column: 15
@@ -37378,7 +37378,7 @@ strategic_grid:
   - id: r92c17
     row: 92
     column: 17
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r92c18
     row: 92
     column: 18
@@ -37766,11 +37766,11 @@ strategic_grid:
   - id: r93c13
     row: 93
     column: 13
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r93c14
     row: 93
     column: 14
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r93c15
     row: 93
     column: 15
@@ -38170,11 +38170,11 @@ strategic_grid:
   - id: r94c13
     row: 94
     column: 13
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r94c14
     row: 94
     column: 14
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r94c15
     row: 94
     column: 15
@@ -38574,7 +38574,7 @@ strategic_grid:
   - id: r95c13
     row: 95
     column: 13
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r95c14
     row: 95
     column: 14
@@ -38974,11 +38974,11 @@ strategic_grid:
   - id: r96c12
     row: 96
     column: 12
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r96c13
     row: 96
     column: 13
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r96c14
     row: 96
     column: 14
@@ -39378,11 +39378,11 @@ strategic_grid:
   - id: r97c12
     row: 97
     column: 12
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r97c13
     row: 97
     column: 13
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r97c14
     row: 97
     column: 14
@@ -39762,7 +39762,7 @@ strategic_grid:
   - id: r98c7
     row: 98
     column: 7
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r98c8
     row: 98
     column: 8
@@ -39782,23 +39782,23 @@ strategic_grid:
   - id: r98c12
     row: 98
     column: 12
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r98c13
     row: 98
     column: 13
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r98c14
     row: 98
     column: 14
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r98c15
     row: 98
     column: 15
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r98c16
     row: 98
     column: 16
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r98c17
     row: 98
     column: 17
@@ -40158,7 +40158,7 @@ strategic_grid:
   - id: r99c5
     row: 99
     column: 5
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r99c6
     row: 99
     column: 6
@@ -40186,27 +40186,27 @@ strategic_grid:
   - id: r99c12
     row: 99
     column: 12
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r99c13
     row: 99
     column: 13
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r99c14
     row: 99
     column: 14
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r99c15
     row: 99
     column: 15
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r99c16
     row: 99
     column: 16
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r99c17
     row: 99
     column: 17
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r99c18
     row: 99
     column: 18
@@ -40586,15 +40586,15 @@ strategic_grid:
   - id: r100c11
     row: 100
     column: 11
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r100c12
     row: 100
     column: 12
-    terrain: StrategicPlain
+    terrain: StrategicForest
   - id: r100c13
     row: 100
     column: 13
-    terrain: StrategicSemiUrban
+    terrain: StrategicForest
   - id: r100c14
     row: 100
     column: 14

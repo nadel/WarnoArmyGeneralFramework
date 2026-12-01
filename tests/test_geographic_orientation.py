@@ -17,7 +17,9 @@ import yaml
 
 from warno_ag.geodata_import import bounds_from_nw_corner, import_geographic_map
 from warno_ag.geotiff import crop_geotiff
-from warno_ag.osm_tiles import MAX_RENDER_PIXELS, _tile_grid, render_osm_tiles, select_osm_zoom
+from warno_ag.osm_tiles import (MAX_RENDER_PIXELS, MOUNTAIN_PLAIN_SLOPE_DEG,
+                                MOUNTAIN_SEMIURBAN_SLOPE_DEG, _tile_grid,
+                                render_osm_tiles, select_osm_zoom)
 from warno_ag.terrain_project import TerrainProject
 from warno_ag.world_authoring import compile_world
 
@@ -443,6 +445,99 @@ class GeographicOrientationTests(unittest.TestCase):
                 motorway_over_primary = img_ab.getpixel((192, 256))
                 self.assertGreater(motorway_over_residential[0] - motorway_over_residential[2], 80)
                 self.assertGreater(motorway_over_primary[0] - motorway_over_primary[2], 80)
+
+    def test_slope_classification_promotes_rugged_mountains_without_affecting_flat_plateaus(self):
+        self.assertEqual(MOUNTAIN_PLAIN_SLOPE_DEG, 8.0)
+        self.assertEqual(MOUNTAIN_SEMIURBAN_SLOPE_DEG, 10.0)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            bounds = [35.0, 33.0, 35.4, 33.4]
+            grid_dims = (4, 4)
+            cell_px = 64
+            size_px = 4 * cell_px
+            lon_span_m = 0.1 * (math.pi / 180.0) * 6378137.0 * math.cos(math.radians(33.2))
+            lat_span_m = 0.1 * (math.pi / 180.0) * 6378137.0
+            dx_m = lon_span_m / cell_px
+            dy_m = lat_span_m / cell_px
+
+            def apply_ridge_x(array, row, col, target_deg, base=100.0):
+                step_m = math.tan(math.radians(target_deg)) * dx_m
+                profile = base + step_m * (cell_px // 2 - np.abs(np.arange(cell_px) - cell_px // 2))
+                array[row * cell_px:(row + 1) * cell_px, col * cell_px:(col + 1) * cell_px] = profile[None, :]
+
+            plateau_dem = root / 'plateau.tif'
+            with rasterio.open(plateau_dem, 'w', driver='GTiff', width=size_px, height=size_px,
+                               count=1, dtype='float32', crs='EPSG:4326',
+                               transform=from_bounds(*bounds, size_px, size_px)) as dst:
+                dst.write(np.full((size_px, size_px), 900.0, dtype='float32'), 1)
+
+            empty_gpkg = root / 'empty.gpkg'
+            self._write_gpkg(empty_gpkg)
+            plateau_report = render_osm_tiles(
+                empty_gpkg, plateau_dem, bounds, root / 'plateau_out',
+                zoom=10, surface_size=512, render_labels=False, grid_dimensions=grid_dims,
+            )
+            self.assertEqual(plateau_report['mountain_forest_cells'], 0)
+            self.assertEqual(plateau_report['terrain_cells'], {'StrategicPlain': 16})
+
+            heights = np.full((size_px, size_px), 100.0, dtype='float32')
+            apply_ridge_x(heights, 0, 1, 9.2)
+            apply_ridge_x(heights, 0, 2, 12.5)
+            apply_ridge_x(heights, 1, 0, 9.2)
+            apply_ridge_x(heights, 1, 1, 12.5)
+            apply_ridge_x(heights, 1, 2, 12.5)
+            apply_ridge_x(heights, 2, 0, 12.5)
+
+            r0, r1 = 2 * cell_px, 3 * cell_px
+            c0, c1 = 1 * cell_px, 2 * cell_px
+            heights[r0:r0 + 44, c0:c1] = 0.0
+            step_water_m = math.tan(math.radians(45.0)) * dy_m
+            water_ridge = 1.0 + step_water_m * (9 - np.abs(np.arange(20) - 9))
+            heights[r0 + 44:r1, c0:c1] = water_ridge[:, None]
+
+            slope_dem = root / 'slope.tif'
+            with rasterio.open(slope_dem, 'w', driver='GTiff', width=size_px, height=size_px,
+                               count=1, dtype='float32', crs='EPSG:4326',
+                               transform=from_bounds(*bounds, size_px, size_px)) as dst:
+                dst.write(heights, 1)
+
+            def cell_box(row, col, frac=1.0):
+                west, south, east, north = bounds
+                cw = (east - west) / 4
+                ch = (north - south) / 4
+                cx0 = west + col * cw
+                cy1 = north - row * ch
+                margin_w = cw * (1.0 - frac) / 2.0
+                margin_h = ch * (1.0 - frac) / 2.0
+                return box(cx0 + margin_w, cy1 - ch + margin_h, cx0 + cw - margin_w, cy1 - margin_h)
+
+            landuse = [
+                (cell_box(1, 0, 0.5), 'residential'),
+                (cell_box(1, 1, 0.5), 'residential'),
+                (cell_box(1, 2), 'residential'),
+                (cell_box(2, 0), 'forest'),
+            ]
+            buildings = [
+                (cell_box(1, 2, 0.7), 'building'),
+            ]
+            feature_gpkg = root / 'features.gpkg'
+            self._write_gpkg(feature_gpkg, landuse=landuse, buildings=buildings)
+
+            report = render_osm_tiles(
+                feature_gpkg, slope_dem, bounds, root / 'slope_out',
+                zoom=10, surface_size=512, render_labels=False, grid_dimensions=grid_dims,
+            )
+            cells = {(c['row'], c['column']): c['terrain'] for c in
+                     json.loads((root / 'slope_out/strategic-grid-cells.json').read_text(encoding='utf-8'))}
+            self.assertEqual(cells[(0, 0)], 'StrategicPlain')
+            self.assertEqual(cells[(0, 1)], 'StrategicForest')
+            self.assertEqual(cells[(0, 2)], 'StrategicForest')
+            self.assertEqual(cells[(1, 0)], 'StrategicSemiUrban')
+            self.assertEqual(cells[(1, 1)], 'StrategicForest')
+            self.assertEqual(cells[(1, 2)], 'StrategicUrban')
+            self.assertEqual(cells[(2, 0)], 'StrategicForest')
+            self.assertEqual(cells[(2, 1)], 'StrategicWater')
+            self.assertEqual(report['mountain_forest_cells'], 3)
 
 
 if __name__ == '__main__':

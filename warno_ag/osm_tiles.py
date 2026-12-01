@@ -28,6 +28,8 @@ MIN_ZOOM = 8
 MAX_ZOOM = 13
 MAX_RENDER_PIXELS = 48_000_000
 ROAD_DETAIL_MODES = ('auto', 'major', 'arterial', 'all')
+MOUNTAIN_PLAIN_SLOPE_DEG = 8.0
+MOUNTAIN_SEMIURBAN_SLOPE_DEG = 10.0
 
 
 def _sha256(path):
@@ -144,6 +146,21 @@ def _web_dem(source, transform, shape):
     np.nan_to_num(data, copy=False, nan=0, posinf=0, neginf=0)
     np.maximum(data, 0, out=data)
     return data
+
+
+def _dem_slope_degrees(dem, top_tile, zoom):
+    metres_per_pixel = 2 * WEB_EDGE / (TILE_SIZE * (1 << zoom))
+    north_m = WEB_EDGE - top_tile * TILE_SIZE * metres_per_pixel
+    rows = np.arange(dem.shape[0], dtype='float64')
+    y_m = north_m - (rows + 0.5) * metres_per_pixel
+    lat_rad = 2.0 * np.arctan(np.exp(y_m / EARTH_RADIUS)) - math.pi / 2.0
+    ground_m_per_px = metres_per_pixel * np.cos(lat_rad)
+    gy, gx = np.gradient(dem)
+    slope_deg = np.degrees(
+        np.arctan(np.hypot(gx / ground_m_per_px[:, None], gy / ground_m_per_px[:, None]))
+    ).astype('float32')
+    slope_deg[dem <= 0.7] = 0.0
+    return slope_deg
 
 
 def _render_base(dem):
@@ -466,10 +483,12 @@ def render_osm_tiles(geopackage, geotiff, bounds_wgs84, destination, *, zoom=Non
                                            resolved_bounds, surface_size))
         image.save(staged / 'surface.png')
         target_transform = from_bounds(west, south, east, north, grid_width, grid_height)
+        slope_deg = _dem_slope_degrees(dem, top_tile, zoom)
         masks = {}
         for key, pixels in [('water', (dem <= 0.7).astype('float32')),
                             ('forest', np.asarray(forest).astype('float32') / 255),
-                            ('urban', np.asarray(urban).astype('float32') / 255)]:
+                            ('urban', np.asarray(urban).astype('float32') / 255),
+                            ('slope', slope_deg)]:
             cells = np.zeros((grid_height, grid_width), dtype='float32')
             reproject(pixels, cells, src_transform=transform, src_crs='EPSG:3857',
                       dst_transform=target_transform, dst_crs='EPSG:4326',
@@ -477,13 +496,25 @@ def render_osm_tiles(geopackage, geotiff, bounds_wgs84, destination, *, zoom=Non
             masks[key] = cells
         terrain = []
         counts_by_terrain = {}
+        mountain_forest_cells = 0
         for row in range(grid_height):
             for column in range(grid_width):
-                kind = ('StrategicWater' if masks['water'][row, column] >= 0.60
-                        else 'StrategicUrban' if masks['urban'][row, column] >= 0.36
-                        else 'StrategicSemiUrban' if masks['urban'][row, column] >= 0.11
-                        else 'StrategicForest' if masks['forest'][row, column] >= 0.42
-                        else 'StrategicPlain')
+                if masks['water'][row, column] >= 0.60:
+                    kind = 'StrategicWater'
+                elif masks['urban'][row, column] >= 0.36:
+                    kind = 'StrategicUrban'
+                elif masks['forest'][row, column] >= 0.42:
+                    kind = 'StrategicForest'
+                elif masks['slope'][row, column] >= MOUNTAIN_SEMIURBAN_SLOPE_DEG:
+                    kind = 'StrategicForest'
+                    mountain_forest_cells += 1
+                elif masks['urban'][row, column] >= 0.11:
+                    kind = 'StrategicSemiUrban'
+                elif masks['slope'][row, column] >= MOUNTAIN_PLAIN_SLOPE_DEG:
+                    kind = 'StrategicForest'
+                    mountain_forest_cells += 1
+                else:
+                    kind = 'StrategicPlain'
                 terrain.append({'row': row, 'column': column, 'terrain': kind})
                 counts_by_terrain[kind] = counts_by_terrain.get(kind, 0) + 1
         (staged / 'strategic-grid-cells.json').write_text(json.dumps(terrain) + '\n', encoding='utf-8')
@@ -503,6 +534,7 @@ def render_osm_tiles(geopackage, geotiff, bounds_wgs84, destination, *, zoom=Non
                   'road_detail': {'requested': road_detail, 'resolved': resolved_road_detail},
                   'source_attribution': 'Map data © OpenStreetMap contributors (ODbL)',
                   'feature_counts': counts, 'terrain_cells': counts_by_terrain,
+                  'mountain_forest_cells': mountain_forest_cells,
                   'runtime_verified': False}
         (staged / 'osm-tiles.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n',
                                               encoding='utf-8')

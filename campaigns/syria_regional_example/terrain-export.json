@@ -1,18 +1,10 @@
 {
-  "backup_directory": ".terrain-export-backups/4ed1fcc33a264a60a396aed92493a175",
-  "bake_inputs_sha256": "0cc2015227788a4d76cffffb09f3e7d1a55562a5334c53ee14e6092d6d3286c4",
+  "backup_directory": ".terrain-export-backups/7890b00de5a047fa96ba31b03ca733e5",
+  "bake_inputs_sha256": "25b52b7461b17b5d0430155a3911be170aa870fbd8c1fb7a4703f8e38bb6791f",
   "campaign_id": "syria_regional_example",
-  "changed_files": [
-    "world.yaml",
-    "map.yaml",
-    "profile.yaml",
-    "artwork/heightmap.png",
-    "artwork/surface.png",
-    "GEODATA.json",
-    "localization.yaml"
-  ],
+  "changed_files": [],
   "format": "agf-campaign-terrain-export/v1",
-  "geographic_bounds_changed": true,
+  "geographic_bounds_changed": false,
   "georeference": {
     "bounds_wgs84": [
       34.73823333333333,
@@ -26,229 +18,20 @@
     "scale": 4,
     "source_sha256": "f338ff68f21a72e45420914f74f24d06748d149e0807578dd351d8f713900915"
   },
-  "map_name": "AGF_syria_regional_example_0cc201522778",
-  "placement_review": [
-    {
-      "id": null,
-      "kind": "influence_sources",
-      "position": [
-        291992.0792079208,
-        746201.9801980199
-      ],
-      "reasons": [
-        "Geographic bounds or orientation changed"
-      ]
-    },
-    {
-      "id": null,
-      "kind": "influence_sources",
-      "position": [
-        266037.2277227723,
-        785134.2574257426
-      ],
-      "reasons": [
-        "Geographic bounds or orientation changed"
-      ]
-    },
-    {
-      "id": "flag_r57c22",
-      "kind": "flags",
-      "position": [
-        291992.0792079208,
-        746201.9801980199
-      ],
-      "reasons": [
-        "Geographic bounds or orientation changed"
-      ]
-    },
-    {
-      "id": "flag_r60c20",
-      "kind": "flags",
-      "position": [
-        266037.2277227723,
-        785134.2574257426
-      ],
-      "reasons": [
-        "Geographic bounds or orientation changed"
-      ]
-    },
-    {
-      "id": "label_r55c20",
-      "kind": "labels",
-      "position": [
-        266037.2277227723,
-        720247.1287128713
-      ],
-      "reasons": [
-        "Geographic bounds or orientation changed"
-      ]
-    },
-    {
-      "id": "label_r58c23",
-      "kind": "labels",
-      "position": [
-        304969.5049504951,
-        759179.4059405942
-      ],
-      "reasons": [
-        "Geographic bounds or orientation changed"
-      ]
-    },
-    {
-      "id": "label_r59c22",
-      "kind": "labels",
-      "position": [
-        291992.0792079208,
-        772156.8316831683
-      ],
-      "reasons": [
-        "Geographic bounds or orientation changed"
-      ]
-    },
-    {
-      "id": "label_r60c21",
-      "kind": "labels",
-      "position": [
-        279014.65346534655,
-        785134.2574257426
-      ],
-      "reasons": [
-        "Geographic bounds or orientation changed"
-      ]
-    },
-    {
-      "id": "ghabagheb_north_guard",
-      "kind": "waypoints",
-      "position": [
-        291992.0792079208,
-        733224.5544554456
-      ],
-      "reasons": [
-        "Geographic bounds or orientation changed"
-      ]
-    },
-    {
-      "id": "kafr_shams_road",
-      "kind": "waypoints",
-      "position": [
-        279014.65346534655,
-        759179.4059405942
-      ],
-      "reasons": [
-        "Geographic bounds or orientation changed"
-      ]
-    },
-    {
-      "id": "jabab_junction",
-      "kind": "waypoints",
-      "position": [
-        304969.5049504951,
-        759179.4059405942
-      ],
-      "reasons": [
-        "Geographic bounds or orientation changed"
-      ]
-    },
-    {
-      "id": "as_sanamayn_crossroads",
-      "kind": "waypoints",
-      "position": [
-        291992.0792079208,
-        772156.8316831683
-      ],
-      "reasons": [
-        "Geographic bounds or orientation changed"
-      ]
-    },
-    {
-      "id": "ankhul_defense",
-      "kind": "waypoints",
-      "position": [
-        279014.65346534655,
-        785134.2574257426
-      ],
-      "reasons": [
-        "Geographic bounds or orientation changed"
-      ]
-    },
-    {
-      "id": "dep_bn_1st_mechanized_battalion",
-      "kind": "deployments",
-      "position": [
-        291992.0792079208,
-        733224.5544554456
-      ],
-      "reasons": [
-        "Geographic bounds or orientation changed"
-      ]
-    },
-    {
-      "id": "dep_bn_1st_armor_battalion",
-      "kind": "deployments",
-      "position": [
-        304969.5049504951,
-        746201.9801980199
-      ],
-      "reasons": [
-        "Geographic bounds or orientation changed"
-      ]
-    },
-    {
-      "id": "dep_bn_8th_armored_cavalry",
-      "kind": "deployments",
-      "position": [
-        279014.65346534655,
-        746201.9801980199
-      ],
-      "reasons": [
-        "Geographic bounds or orientation changed"
-      ]
-    },
-    {
-      "id": "dep_bn_1st_motor_rifle_battalion",
-      "kind": "deployments",
-      "position": [
-        291992.0792079208,
-        772156.8316831683
-      ],
-      "reasons": [
-        "Geographic bounds or orientation changed"
-      ]
-    },
-    {
-      "id": "dep_bn_2nd_motor_rifle_battalion",
-      "kind": "deployments",
-      "position": [
-        304969.5049504951,
-        772156.8316831683
-      ],
-      "reasons": [
-        "Geographic bounds or orientation changed"
-      ]
-    },
-    {
-      "id": "dep_bn_3rd_motor_rifle_battalion",
-      "kind": "deployments",
-      "position": [
-        279014.65346534655,
-        785134.2574257426
-      ],
-      "reasons": [
-        "Geographic bounds or orientation changed"
-      ]
-    }
-  ],
+  "map_name": "AGF_syria_regional_example_25b52b7461b1",
+  "placement_review": [],
   "previous_georeference": {
     "bounds_wgs84": [
-      35.321666666666665,
-      32.58571901122559,
-      36.94933910953671,
-      33.946666666666665
+      34.73823333333333,
+      30.8390093782357,
+      41.27105398312698,
+      36.2828
     ],
     "crs": "EPSG:4326",
     "elevation_ceiling_m": 1200.0,
     "raster_origin": "northwest",
-    "source_sha256": "025f5c1bf578a6ce12b072e0f602be4fefc042499c9a637f1a004efe5f345b23"
+    "scale": 4,
+    "source_sha256": "f338ff68f21a72e45420914f74f24d06748d149e0807578dd351d8f713900915"
   },
   "previous_world_bounds": [
     0,
@@ -256,7 +39,7 @@
     1310720,
     1310720
   ],
-  "scenery_objects": 5208,
+  "scenery_objects": 8574,
   "world_bounds": [
     0,
     0,
