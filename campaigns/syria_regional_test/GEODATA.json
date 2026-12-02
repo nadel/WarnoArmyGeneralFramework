@@ -1,0 +1,696 @@
+{
+  "attribution": [
+    "Contains modified Copernicus DEM data (2021)",
+    "Map data © OpenStreetMap contributors (ODbL)"
+  ],
+  "bounds_wgs84": [
+    34.73823333333333,
+    30.8390093782357,
+    41.27105398312698,
+    36.2828
+  ],
+  "cell_size_m": 6000,
+  "dem": {
+    "attribution": "Contains modified Copernicus DEM data (2021)",
+    "format": "agf-copernicus-dem-download/v1",
+    "license_url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
+    "mosaic_bounds_wgs84": [
+      34.01962306185603,
+      30.24019240984163,
+      41.989664254604286,
+      36.88161696839408
+    ],
+    "mosaic_sha256": "f338ff68f21a72e45420914f74f24d06748d149e0807578dd351d8f713900915",
+    "mosaic_size": [
+      8192,
+      8192
+    ],
+    "requested_bounds_wgs84": [
+      34.73823333333333,
+      30.8390093782357,
+      41.27105398312698,
+      36.2828
+    ],
+    "runtime_verified": false,
+    "source_tiles": [
+      {
+        "bytes": 42796580,
+        "id": "Copernicus_DSM_COG_10_N30_00_E034_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N30_00_E034_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E034_00_DEM/Copernicus_DSM_COG_10_N30_00_E034_00_DEM.tif",
+        "sha256": "92c8df881fcd5072ebf31174c51c3db355fc86e28423e1872ac0908a0f2b2117",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E034_00_DEM/Copernicus_DSM_COG_10_N30_00_E034_00_DEM.tif"
+      },
+      {
+        "bytes": 42876088,
+        "id": "Copernicus_DSM_COG_10_N30_00_E035_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N30_00_E035_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E035_00_DEM/Copernicus_DSM_COG_10_N30_00_E035_00_DEM.tif",
+        "sha256": "424f6f068d8ae943c08789b19df7cb15db96e7a76649602ba3facc2c746a92da",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E035_00_DEM/Copernicus_DSM_COG_10_N30_00_E035_00_DEM.tif"
+      },
+      {
+        "bytes": 36882122,
+        "id": "Copernicus_DSM_COG_10_N30_00_E036_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N30_00_E036_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E036_00_DEM/Copernicus_DSM_COG_10_N30_00_E036_00_DEM.tif",
+        "sha256": "362ca50f29058dd51dec5791519b193856715f3bcd67f6e38362a1ab26dd4634",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E036_00_DEM/Copernicus_DSM_COG_10_N30_00_E036_00_DEM.tif"
+      },
+      {
+        "bytes": 37497206,
+        "id": "Copernicus_DSM_COG_10_N30_00_E037_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N30_00_E037_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E037_00_DEM/Copernicus_DSM_COG_10_N30_00_E037_00_DEM.tif",
+        "sha256": "83a642bc7ae1e9c42015d3f43f77bf87281bc40e30e696aac06540f966579810",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E037_00_DEM/Copernicus_DSM_COG_10_N30_00_E037_00_DEM.tif"
+      },
+      {
+        "bytes": 36660066,
+        "id": "Copernicus_DSM_COG_10_N30_00_E038_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N30_00_E038_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E038_00_DEM/Copernicus_DSM_COG_10_N30_00_E038_00_DEM.tif",
+        "sha256": "93df609846139e71bd36943f96350aa9b1166a27e4f179d6d39e161f7f470f3e",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E038_00_DEM/Copernicus_DSM_COG_10_N30_00_E038_00_DEM.tif"
+      },
+      {
+        "bytes": 36936727,
+        "id": "Copernicus_DSM_COG_10_N30_00_E039_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N30_00_E039_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E039_00_DEM/Copernicus_DSM_COG_10_N30_00_E039_00_DEM.tif",
+        "sha256": "f482cb63d78af5a8dc037112e0e4302c6cc0c9e640fdc2ce9443655196288618",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E039_00_DEM/Copernicus_DSM_COG_10_N30_00_E039_00_DEM.tif"
+      },
+      {
+        "bytes": 37783222,
+        "id": "Copernicus_DSM_COG_10_N30_00_E040_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N30_00_E040_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E040_00_DEM/Copernicus_DSM_COG_10_N30_00_E040_00_DEM.tif",
+        "sha256": "4989d54abaf9baf822ddb97b5cd445ee518db38a9c894f750c55e36815c7912b",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E040_00_DEM/Copernicus_DSM_COG_10_N30_00_E040_00_DEM.tif"
+      },
+      {
+        "bytes": 37751502,
+        "id": "Copernicus_DSM_COG_10_N30_00_E041_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N30_00_E041_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E041_00_DEM/Copernicus_DSM_COG_10_N30_00_E041_00_DEM.tif",
+        "sha256": "6f36a893edc5b016f3f00cbad149050072b78583c9c012bb6b26f7175f4704b8",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E041_00_DEM/Copernicus_DSM_COG_10_N30_00_E041_00_DEM.tif"
+      },
+      {
+        "bytes": 28960707,
+        "id": "Copernicus_DSM_COG_10_N31_00_E034_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N31_00_E034_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E034_00_DEM/Copernicus_DSM_COG_10_N31_00_E034_00_DEM.tif",
+        "sha256": "d157903d3c8adb88598def6c1e40f938ecf7a366a598aa000fe45de250ea756a",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E034_00_DEM/Copernicus_DSM_COG_10_N31_00_E034_00_DEM.tif"
+      },
+      {
+        "bytes": 41402019,
+        "id": "Copernicus_DSM_COG_10_N31_00_E035_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N31_00_E035_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E035_00_DEM/Copernicus_DSM_COG_10_N31_00_E035_00_DEM.tif",
+        "sha256": "29baca4a170117c090c2ab1f2a4ade53ed1dd085cdbbfaa005631049462221cf",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E035_00_DEM/Copernicus_DSM_COG_10_N31_00_E035_00_DEM.tif"
+      },
+      {
+        "bytes": 38403426,
+        "id": "Copernicus_DSM_COG_10_N31_00_E036_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N31_00_E036_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E036_00_DEM/Copernicus_DSM_COG_10_N31_00_E036_00_DEM.tif",
+        "sha256": "386e965721238ba00a299b6d6c055686c803d522f877ff4276c3ee9322024435",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E036_00_DEM/Copernicus_DSM_COG_10_N31_00_E036_00_DEM.tif"
+      },
+      {
+        "bytes": 38114205,
+        "id": "Copernicus_DSM_COG_10_N31_00_E037_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N31_00_E037_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E037_00_DEM/Copernicus_DSM_COG_10_N31_00_E037_00_DEM.tif",
+        "sha256": "77939915f5859fa9b96c06b0cc9998acf9c6995008cd7788cc1269b0c43cfc13",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E037_00_DEM/Copernicus_DSM_COG_10_N31_00_E037_00_DEM.tif"
+      },
+      {
+        "bytes": 37175846,
+        "id": "Copernicus_DSM_COG_10_N31_00_E038_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N31_00_E038_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E038_00_DEM/Copernicus_DSM_COG_10_N31_00_E038_00_DEM.tif",
+        "sha256": "b6d97185efbb3a075177593417ca903a0588dc5798b4d8231e0d3fcf2ef34e29",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E038_00_DEM/Copernicus_DSM_COG_10_N31_00_E038_00_DEM.tif"
+      },
+      {
+        "bytes": 35880766,
+        "id": "Copernicus_DSM_COG_10_N31_00_E039_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N31_00_E039_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E039_00_DEM/Copernicus_DSM_COG_10_N31_00_E039_00_DEM.tif",
+        "sha256": "0c8b2351c0fde4c0e129161df2ca7a3eb5f274d2157686572f943ef685b98058",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E039_00_DEM/Copernicus_DSM_COG_10_N31_00_E039_00_DEM.tif"
+      },
+      {
+        "bytes": 37445027,
+        "id": "Copernicus_DSM_COG_10_N31_00_E040_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N31_00_E040_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E040_00_DEM/Copernicus_DSM_COG_10_N31_00_E040_00_DEM.tif",
+        "sha256": "08930397d541e7c66dc8ca6dfe383934f44d0c1cbc3a22b6c5c6ac7c7d62709b",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E040_00_DEM/Copernicus_DSM_COG_10_N31_00_E040_00_DEM.tif"
+      },
+      {
+        "bytes": 38505316,
+        "id": "Copernicus_DSM_COG_10_N31_00_E041_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N31_00_E041_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E041_00_DEM/Copernicus_DSM_COG_10_N31_00_E041_00_DEM.tif",
+        "sha256": "4580b36aa9ac12c8ec08e17b5eddfa9f04a9c915a27b69a12a8973e76944a710",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E041_00_DEM/Copernicus_DSM_COG_10_N31_00_E041_00_DEM.tif"
+      },
+      {
+        "bytes": 6011978,
+        "id": "Copernicus_DSM_COG_10_N32_00_E034_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N32_00_E034_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E034_00_DEM/Copernicus_DSM_COG_10_N32_00_E034_00_DEM.tif",
+        "sha256": "da4d0a275b1a8336339ef406f5bed556d512025d7caeda4a1203c92af7c55616",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E034_00_DEM/Copernicus_DSM_COG_10_N32_00_E034_00_DEM.tif"
+      },
+      {
+        "bytes": 44324196,
+        "id": "Copernicus_DSM_COG_10_N32_00_E035_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N32_00_E035_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E035_00_DEM/Copernicus_DSM_COG_10_N32_00_E035_00_DEM.tif",
+        "sha256": "5b088dc8b6d9fab50873ea6daf7459141b4ee2e52cdd23b73297adf6bf602d22",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E035_00_DEM/Copernicus_DSM_COG_10_N32_00_E035_00_DEM.tif"
+      },
+      {
+        "bytes": 38293559,
+        "id": "Copernicus_DSM_COG_10_N32_00_E036_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N32_00_E036_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E036_00_DEM/Copernicus_DSM_COG_10_N32_00_E036_00_DEM.tif",
+        "sha256": "b7d7292fa9bf4ea56c763101b7fc02420e1b8616e8229c8ba22e2a231482d8d0",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E036_00_DEM/Copernicus_DSM_COG_10_N32_00_E036_00_DEM.tif"
+      },
+      {
+        "bytes": 37464094,
+        "id": "Copernicus_DSM_COG_10_N32_00_E037_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N32_00_E037_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E037_00_DEM/Copernicus_DSM_COG_10_N32_00_E037_00_DEM.tif",
+        "sha256": "3d95fa4ad7c111cd023a0fd3a9058abc56360ef4041f25a6899bd90923f001f1",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E037_00_DEM/Copernicus_DSM_COG_10_N32_00_E037_00_DEM.tif"
+      },
+      {
+        "bytes": 35958849,
+        "id": "Copernicus_DSM_COG_10_N32_00_E038_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N32_00_E038_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E038_00_DEM/Copernicus_DSM_COG_10_N32_00_E038_00_DEM.tif",
+        "sha256": "a96878817c48721c0726c79aee85ed4ddb9cbf221708caa18fe51fc8290e8ce8",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E038_00_DEM/Copernicus_DSM_COG_10_N32_00_E038_00_DEM.tif"
+      },
+      {
+        "bytes": 36090651,
+        "id": "Copernicus_DSM_COG_10_N32_00_E039_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N32_00_E039_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E039_00_DEM/Copernicus_DSM_COG_10_N32_00_E039_00_DEM.tif",
+        "sha256": "bd4e5235c5f5bc36418ffe38943f1441a064959831c28f566dc9b52f07e771f3",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E039_00_DEM/Copernicus_DSM_COG_10_N32_00_E039_00_DEM.tif"
+      },
+      {
+        "bytes": 38480597,
+        "id": "Copernicus_DSM_COG_10_N32_00_E040_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N32_00_E040_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E040_00_DEM/Copernicus_DSM_COG_10_N32_00_E040_00_DEM.tif",
+        "sha256": "10fcf516c95267f0add28770a15aab14d926d9e9dafe47141baa20e4c032b81a",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E040_00_DEM/Copernicus_DSM_COG_10_N32_00_E040_00_DEM.tif"
+      },
+      {
+        "bytes": 39434223,
+        "id": "Copernicus_DSM_COG_10_N32_00_E041_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N32_00_E041_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E041_00_DEM/Copernicus_DSM_COG_10_N32_00_E041_00_DEM.tif",
+        "sha256": "d69fa02f6117cc00cba9f50fdd5472234ca137b9f122c0facccb2759d134961a",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E041_00_DEM/Copernicus_DSM_COG_10_N32_00_E041_00_DEM.tif"
+      },
+      {
+        "bytes": 29293414,
+        "id": "Copernicus_DSM_COG_10_N33_00_E035_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N33_00_E035_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E035_00_DEM/Copernicus_DSM_COG_10_N33_00_E035_00_DEM.tif",
+        "sha256": "5c354a55aa89f068d837d5cdbae342702b35c2735866ff7f16873b2fe0e85b37",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E035_00_DEM/Copernicus_DSM_COG_10_N33_00_E035_00_DEM.tif"
+      },
+      {
+        "bytes": 38971002,
+        "id": "Copernicus_DSM_COG_10_N33_00_E036_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N33_00_E036_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E036_00_DEM/Copernicus_DSM_COG_10_N33_00_E036_00_DEM.tif",
+        "sha256": "3b48f2bd7017b53c5ff3d267a24f09a4e61eb2a1fc73ea0e72dea70838e16dd8",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E036_00_DEM/Copernicus_DSM_COG_10_N33_00_E036_00_DEM.tif"
+      },
+      {
+        "bytes": 37344098,
+        "id": "Copernicus_DSM_COG_10_N33_00_E037_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N33_00_E037_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E037_00_DEM/Copernicus_DSM_COG_10_N33_00_E037_00_DEM.tif",
+        "sha256": "91ff5a7c32825ee2c9e3fbf89fcdde39182ff5723f992726108bbfbc1dd9897a",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E037_00_DEM/Copernicus_DSM_COG_10_N33_00_E037_00_DEM.tif"
+      },
+      {
+        "bytes": 36068311,
+        "id": "Copernicus_DSM_COG_10_N33_00_E038_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N33_00_E038_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E038_00_DEM/Copernicus_DSM_COG_10_N33_00_E038_00_DEM.tif",
+        "sha256": "e39cca8c6f988b8ec3cc8752dc6776b88b017f9763074cf935187c7931d9da0f",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E038_00_DEM/Copernicus_DSM_COG_10_N33_00_E038_00_DEM.tif"
+      },
+      {
+        "bytes": 36148679,
+        "id": "Copernicus_DSM_COG_10_N33_00_E039_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N33_00_E039_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E039_00_DEM/Copernicus_DSM_COG_10_N33_00_E039_00_DEM.tif",
+        "sha256": "624f43297ff207c6dbe3163759c6b313e4483d891a2533225cab03e694c6b4e2",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E039_00_DEM/Copernicus_DSM_COG_10_N33_00_E039_00_DEM.tif"
+      },
+      {
+        "bytes": 38576662,
+        "id": "Copernicus_DSM_COG_10_N33_00_E040_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N33_00_E040_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E040_00_DEM/Copernicus_DSM_COG_10_N33_00_E040_00_DEM.tif",
+        "sha256": "e992e49ebd4d31c385c3c4f3ffd939e6d2f0a5581325d77ab56cb38d6d2f2e09",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E040_00_DEM/Copernicus_DSM_COG_10_N33_00_E040_00_DEM.tif"
+      },
+      {
+        "bytes": 38104864,
+        "id": "Copernicus_DSM_COG_10_N33_00_E041_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N33_00_E041_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E041_00_DEM/Copernicus_DSM_COG_10_N33_00_E041_00_DEM.tif",
+        "sha256": "95afc045379dc2c279b1ecf16f676eecd5d2076c8419663bcaaadd0a552f83c8",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E041_00_DEM/Copernicus_DSM_COG_10_N33_00_E041_00_DEM.tif"
+      },
+      {
+        "bytes": 208541,
+        "id": "Copernicus_DSM_COG_10_N34_00_E034_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N34_00_E034_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E034_00_DEM/Copernicus_DSM_COG_10_N34_00_E034_00_DEM.tif",
+        "sha256": "3a1ad354a6bcf6a75e867be6119e0801cf216e9eeec23256349a9bab19d80a6f",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E034_00_DEM/Copernicus_DSM_COG_10_N34_00_E034_00_DEM.tif"
+      },
+      {
+        "bytes": 8742186,
+        "id": "Copernicus_DSM_COG_10_N34_00_E035_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N34_00_E035_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E035_00_DEM/Copernicus_DSM_COG_10_N34_00_E035_00_DEM.tif",
+        "sha256": "0871396dfafa85c3b103e7ba221fc0d573ad03f9036b42c78350517c77794ad0",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E035_00_DEM/Copernicus_DSM_COG_10_N34_00_E035_00_DEM.tif"
+      },
+      {
+        "bytes": 40933837,
+        "id": "Copernicus_DSM_COG_10_N34_00_E036_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N34_00_E036_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E036_00_DEM/Copernicus_DSM_COG_10_N34_00_E036_00_DEM.tif",
+        "sha256": "9dc3109187845f64d59367c216d04d2181a811f37f1ba21d6864881c52630112",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E036_00_DEM/Copernicus_DSM_COG_10_N34_00_E036_00_DEM.tif"
+      },
+      {
+        "bytes": 38980112,
+        "id": "Copernicus_DSM_COG_10_N34_00_E037_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N34_00_E037_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E037_00_DEM/Copernicus_DSM_COG_10_N34_00_E037_00_DEM.tif",
+        "sha256": "0cef61c22bbf99a8f078d9313331bd883adde0dd7dfd4f9921f5f4e482dec4ef",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E037_00_DEM/Copernicus_DSM_COG_10_N34_00_E037_00_DEM.tif"
+      },
+      {
+        "bytes": 39134154,
+        "id": "Copernicus_DSM_COG_10_N34_00_E038_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N34_00_E038_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E038_00_DEM/Copernicus_DSM_COG_10_N34_00_E038_00_DEM.tif",
+        "sha256": "7e963b0625dd49f2c5a0af6e39339f3b63a1394d49bd3924f1cc923ae7f02cbd",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E038_00_DEM/Copernicus_DSM_COG_10_N34_00_E038_00_DEM.tif"
+      },
+      {
+        "bytes": 38541994,
+        "id": "Copernicus_DSM_COG_10_N34_00_E039_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N34_00_E039_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E039_00_DEM/Copernicus_DSM_COG_10_N34_00_E039_00_DEM.tif",
+        "sha256": "d1306942d288c4fd34fbdadfa8e7b2c86dd294876b051ac8094af9ca305b0a3f",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E039_00_DEM/Copernicus_DSM_COG_10_N34_00_E039_00_DEM.tif"
+      },
+      {
+        "bytes": 39225866,
+        "id": "Copernicus_DSM_COG_10_N34_00_E040_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N34_00_E040_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E040_00_DEM/Copernicus_DSM_COG_10_N34_00_E040_00_DEM.tif",
+        "sha256": "9562b38c10b88930edd9a9084cddae34e51f5a0a94987febcb9d95a4ae8b954f",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E040_00_DEM/Copernicus_DSM_COG_10_N34_00_E040_00_DEM.tif"
+      },
+      {
+        "bytes": 40631105,
+        "id": "Copernicus_DSM_COG_10_N34_00_E041_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N34_00_E041_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E041_00_DEM/Copernicus_DSM_COG_10_N34_00_E041_00_DEM.tif",
+        "sha256": "85bd6950796c33e6f185e0ecd3f6d62c292a2f01bf622d5d982060a74adda27d",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E041_00_DEM/Copernicus_DSM_COG_10_N34_00_E041_00_DEM.tif"
+      },
+      {
+        "bytes": 2976051,
+        "id": "Copernicus_DSM_COG_10_N35_00_E034_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N35_00_E034_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N35_00_E034_00_DEM/Copernicus_DSM_COG_10_N35_00_E034_00_DEM.tif",
+        "sha256": "cac77bdd0540ceae3e043d10d2f3d627180454bd16f39bc2d063a828ced9741c",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N35_00_E034_00_DEM/Copernicus_DSM_COG_10_N35_00_E034_00_DEM.tif"
+      },
+      {
+        "bytes": 6854801,
+        "id": "Copernicus_DSM_COG_10_N35_00_E035_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N35_00_E035_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N35_00_E035_00_DEM/Copernicus_DSM_COG_10_N35_00_E035_00_DEM.tif",
+        "sha256": "2812af46304862d53c769a90819fd4db0f09d6f57c450852d57775163e4e4620",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N35_00_E035_00_DEM/Copernicus_DSM_COG_10_N35_00_E035_00_DEM.tif"
+      },
+      {
+        "bytes": 42259842,
+        "id": "Copernicus_DSM_COG_10_N35_00_E036_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N35_00_E036_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N35_00_E036_00_DEM/Copernicus_DSM_COG_10_N35_00_E036_00_DEM.tif",
+        "sha256": "d6a5a5b732a3a4917e3e5e67d67699095cc9447bfea29d72e6f53896772b748a",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N35_00_E036_00_DEM/Copernicus_DSM_COG_10_N35_00_E036_00_DEM.tif"
+      },
+      {
+        "bytes": 38929401,
+        "id": "Copernicus_DSM_COG_10_N35_00_E037_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N35_00_E037_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N35_00_E037_00_DEM/Copernicus_DSM_COG_10_N35_00_E037_00_DEM.tif",
+        "sha256": "b34b1e33eb82fde1d83201f49e2245f1fb0d2f4ecc7cecd1dd481bdb89675f70",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N35_00_E037_00_DEM/Copernicus_DSM_COG_10_N35_00_E037_00_DEM.tif"
+      },
+      {
+        "bytes": 38004381,
+        "id": "Copernicus_DSM_COG_10_N35_00_E038_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N35_00_E038_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N35_00_E038_00_DEM/Copernicus_DSM_COG_10_N35_00_E038_00_DEM.tif",
+        "sha256": "397757696a0a20425bbd5e43321f51f16ce8abb4c280672f6c46d5736f30cbba",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N35_00_E038_00_DEM/Copernicus_DSM_COG_10_N35_00_E038_00_DEM.tif"
+      },
+      {
+        "bytes": 39994461,
+        "id": "Copernicus_DSM_COG_10_N35_00_E039_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N35_00_E039_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N35_00_E039_00_DEM/Copernicus_DSM_COG_10_N35_00_E039_00_DEM.tif",
+        "sha256": "3f297aa3522f999f4c6f3064b6c38e76c51bf3c945aaec659830f5cdb01df544",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N35_00_E039_00_DEM/Copernicus_DSM_COG_10_N35_00_E039_00_DEM.tif"
+      },
+      {
+        "bytes": 39744231,
+        "id": "Copernicus_DSM_COG_10_N35_00_E040_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N35_00_E040_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N35_00_E040_00_DEM/Copernicus_DSM_COG_10_N35_00_E040_00_DEM.tif",
+        "sha256": "9664166e0c5d0512548d839ebb32d20a40730f8ef3a6b28499ea2ed838e9cf95",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N35_00_E040_00_DEM/Copernicus_DSM_COG_10_N35_00_E040_00_DEM.tif"
+      },
+      {
+        "bytes": 40299617,
+        "id": "Copernicus_DSM_COG_10_N35_00_E041_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N35_00_E041_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N35_00_E041_00_DEM/Copernicus_DSM_COG_10_N35_00_E041_00_DEM.tif",
+        "sha256": "1b029fb58061128cedbf3837cdfbf178f18f1d16c4dbf26859942423cded8b91",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N35_00_E041_00_DEM/Copernicus_DSM_COG_10_N35_00_E041_00_DEM.tif"
+      },
+      {
+        "bytes": 16189727,
+        "id": "Copernicus_DSM_COG_10_N36_00_E034_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N36_00_E034_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N36_00_E034_00_DEM/Copernicus_DSM_COG_10_N36_00_E034_00_DEM.tif",
+        "sha256": "103d72ded811bc7e32d6dc309e89ecc5dc9934887a161d9a779ba212cda011d0",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N36_00_E034_00_DEM/Copernicus_DSM_COG_10_N36_00_E034_00_DEM.tif"
+      },
+      {
+        "bytes": 18670924,
+        "id": "Copernicus_DSM_COG_10_N36_00_E035_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N36_00_E035_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N36_00_E035_00_DEM/Copernicus_DSM_COG_10_N36_00_E035_00_DEM.tif",
+        "sha256": "2ccaef2baaf1de9ecd0952e7da14bea214fb7fc49d6bfb0249a6a11f9eeefd6b",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N36_00_E035_00_DEM/Copernicus_DSM_COG_10_N36_00_E035_00_DEM.tif"
+      },
+      {
+        "bytes": 40945681,
+        "id": "Copernicus_DSM_COG_10_N36_00_E036_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N36_00_E036_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N36_00_E036_00_DEM/Copernicus_DSM_COG_10_N36_00_E036_00_DEM.tif",
+        "sha256": "aff24ddd0d20aa6006368a7ae70155b032c5c9a7bb6e997de757eeb61a28e35e",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N36_00_E036_00_DEM/Copernicus_DSM_COG_10_N36_00_E036_00_DEM.tif"
+      },
+      {
+        "bytes": 39046403,
+        "id": "Copernicus_DSM_COG_10_N36_00_E037_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N36_00_E037_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N36_00_E037_00_DEM/Copernicus_DSM_COG_10_N36_00_E037_00_DEM.tif",
+        "sha256": "6452fe92a9d3c7a332845cbe247704749084fc215585fa87e27e2db827155a23",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N36_00_E037_00_DEM/Copernicus_DSM_COG_10_N36_00_E037_00_DEM.tif"
+      },
+      {
+        "bytes": 38643183,
+        "id": "Copernicus_DSM_COG_10_N36_00_E038_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N36_00_E038_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N36_00_E038_00_DEM/Copernicus_DSM_COG_10_N36_00_E038_00_DEM.tif",
+        "sha256": "28549f773b24d8d20a12e058d3c25d8e241d190be54484272c6e6bc47f455e13",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N36_00_E038_00_DEM/Copernicus_DSM_COG_10_N36_00_E038_00_DEM.tif"
+      },
+      {
+        "bytes": 39026104,
+        "id": "Copernicus_DSM_COG_10_N36_00_E039_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N36_00_E039_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N36_00_E039_00_DEM/Copernicus_DSM_COG_10_N36_00_E039_00_DEM.tif",
+        "sha256": "8cc79a86bf492bcfc314e0d8b38cfda598bd82060a16c13e435088c21c66822a",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N36_00_E039_00_DEM/Copernicus_DSM_COG_10_N36_00_E039_00_DEM.tif"
+      },
+      {
+        "bytes": 39273265,
+        "id": "Copernicus_DSM_COG_10_N36_00_E040_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N36_00_E040_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N36_00_E040_00_DEM/Copernicus_DSM_COG_10_N36_00_E040_00_DEM.tif",
+        "sha256": "00bc75696cc9f5ee1d90ada3f3771b06fdb20d239b4d9812b6918fbda56a5354",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N36_00_E040_00_DEM/Copernicus_DSM_COG_10_N36_00_E040_00_DEM.tif"
+      },
+      {
+        "bytes": 38414622,
+        "id": "Copernicus_DSM_COG_10_N36_00_E041_00_DEM",
+        "path": "/mnt/c/DCS-Dev/WarnoArmyGeneralFramework/artifacts/geodata-cache/copernicus-glo30/Copernicus_DSM_COG_10_N36_00_E041_00_DEM.tif",
+        "resolved_url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N36_00_E041_00_DEM/Copernicus_DSM_COG_10_N36_00_E041_00_DEM.tif",
+        "sha256": "b738ee6be6114483ff03def20cc70927860fe56553f0cee8f8e9b6194c5f5ac2",
+        "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N36_00_E041_00_DEM/Copernicus_DSM_COG_10_N36_00_E041_00_DEM.tif"
+      }
+    ]
+  },
+  "dem_source_sha256": "f338ff68f21a72e45420914f74f24d06748d149e0807578dd351d8f713900915",
+  "format": "agf-geographic-map-import/v1",
+  "georeference": {
+    "bounds_wgs84": [
+      34.73823333333333,
+      30.8390093782357,
+      41.27105398312698,
+      36.2828
+    ],
+    "crs": "EPSG:4326",
+    "elevation_ceiling_m": 1200.0,
+    "raster_origin": "northwest",
+    "scale": 4,
+    "source_sha256": "f338ff68f21a72e45420914f74f24d06748d149e0807578dd351d8f713900915"
+  },
+  "heightmap": "artwork/heightmap.png",
+  "osm": {
+    "archive": {
+      "bytes": 206787070,
+      "resolved_url": "https://download.geofabrik.de/asia/syria-261116-free.gpkg.zip",
+      "sha256": "686ab00a7211a6afd4a252dc4577d35aa8b2b86db338b9b195f9b77313c49d79",
+      "url": "https://download.geofabrik.de/asia/syria-latest-free.gpkg.zip"
+    },
+    "attribution": "Map data © OpenStreetMap contributors (ODbL)",
+    "extracts": [
+      {
+        "archive": {
+          "bytes": 206787070,
+          "resolved_url": "https://download.geofabrik.de/asia/syria-261116-free.gpkg.zip",
+          "sha256": "686ab00a7211a6afd4a252dc4577d35aa8b2b86db338b9b195f9b77313c49d79",
+          "url": "https://download.geofabrik.de/asia/syria-latest-free.gpkg.zip"
+        },
+        "file": "syria.gpkg",
+        "geopackage_sha256": "517b6f5a65dd93457cde9407dab371bddb42f9b5edd1f22e5427920fe71dff91",
+        "region_id": "syria",
+        "source_url": "https://download.geofabrik.de/asia/syria/syria-latest-free.gpkg.zip"
+      },
+      {
+        "archive": {
+          "bytes": 63018498,
+          "resolved_url": "https://download.geofabrik.de/asia/jordan-261119-free.gpkg.zip",
+          "sha256": "feaf6adf40b32e6bf749d3449aed6bb210ab39ee2691a6c2daaf47a1c4edadec",
+          "url": "https://download.geofabrik.de/asia/jordan/jordan-latest-free.gpkg.zip"
+        },
+        "file": "jordan.gpkg",
+        "geopackage_sha256": "8032f6be44059e343d4d9b5d2faa53a2694eeed0062e843d9a8b86267ad2c8dc",
+        "region_id": "jordan",
+        "source_url": "https://download.geofabrik.de/asia/jordan/jordan-latest-free.gpkg.zip"
+      },
+      {
+        "archive": {
+          "bytes": 198058446,
+          "resolved_url": "https://download.geofabrik.de/asia/iraq-261119-free.gpkg.zip",
+          "sha256": "c52e6cbf931534eccf5e77aad8faee61f6b31a3aa1a249d5efbbb67452b3f161",
+          "url": "https://download.geofabrik.de/asia/iraq/iraq-latest-free.gpkg.zip"
+        },
+        "file": "iraq.gpkg",
+        "geopackage_sha256": "2e5b529ffa596353d22f379b6202ec14b2a443b0b4c91d32321941b21f400e76",
+        "region_id": "iraq",
+        "source_url": "https://download.geofabrik.de/asia/iraq/iraq-latest-free.gpkg.zip"
+      },
+      {
+        "archive": {
+          "bytes": 524396079,
+          "resolved_url": "https://download.geofabrik.de/asia/gcc-states-261119-free.gpkg.zip",
+          "sha256": "fd7371b2d6f92ed01a81b7ea57cbe8220879f2827886d280e66556f2db67427d",
+          "url": "https://download.geofabrik.de/asia/gcc-states/gcc-states-latest-free.gpkg.zip"
+        },
+        "file": "gcc-states.gpkg",
+        "geopackage_sha256": "6bcad286ac271adf9977891844d5fbe96a260e3f5e909ba9d1aaea7d6f704adb",
+        "region_id": "gcc-states",
+        "source_url": "https://download.geofabrik.de/asia/gcc-states/gcc-states-latest-free.gpkg.zip"
+      },
+      {
+        "archive": {
+          "bytes": 224207453,
+          "resolved_url": "https://download.geofabrik.de/asia/israel-and-palestine-261119-free.gpkg.zip",
+          "sha256": "f20d8ce0caf338ceff8859470da7f7f125bb1f2e00deec8f278f594dea90ee2b",
+          "url": "https://download.geofabrik.de/asia/israel-and-palestine/israel-and-palestine-latest-free.gpkg.zip"
+        },
+        "file": "israel-and-palestine.gpkg",
+        "geopackage_sha256": "e9ea95aa8f903bb65b73f4cf3081f3f8b6b0072a26cf869170e8be59b9469739",
+        "region_id": "israel-and-palestine",
+        "source_url": "https://download.geofabrik.de/asia/israel-and-palestine/israel-and-palestine-latest-free.gpkg.zip"
+      },
+      {
+        "archive": {
+          "bytes": 124528664,
+          "resolved_url": "https://download.geofabrik.de/asia/lebanon-261119-free.gpkg.zip",
+          "sha256": "c45b53189895dc8f7c7380c5f5602da20a52dc1c3ffd036f8934090dca5a977a",
+          "url": "https://download.geofabrik.de/asia/lebanon/lebanon-latest-free.gpkg.zip"
+        },
+        "file": "lebanon.gpkg",
+        "geopackage_sha256": "26cadb5c4fd5b695dbd1695d17136d8b63bbb315d1ea62db22ba8cb5d779ad66",
+        "region_id": "lebanon",
+        "source_url": "https://download.geofabrik.de/asia/lebanon/lebanon-latest-free.gpkg.zip"
+      },
+      {
+        "archive": {
+          "bytes": 1551179563,
+          "resolved_url": "https://download.geofabrik.de/europe/turkey-261119-free.gpkg.zip",
+          "sha256": "22d4aa25b614b4b47965df9025d643421041d86cb40ded9376a48c89459ff283",
+          "url": "https://download.geofabrik.de/europe/turkey/turkey-latest-free.gpkg.zip"
+        },
+        "file": "turkey.gpkg",
+        "geopackage_sha256": "1b1aba1818b9fb8ea1b5a6b9745da17754416060024a742dbe4c99375e53d470",
+        "region_id": "turkey",
+        "source_url": "https://download.geofabrik.de/europe/turkey/turkey-latest-free.gpkg.zip"
+      }
+    ],
+    "format": "agf-osm-extract-download/v1",
+    "geopackage_sha256": "517b6f5a65dd93457cde9407dab371bddb42f9b5edd1f22e5427920fe71dff91",
+    "region_id": "syria",
+    "requested_bounds_wgs84": [
+      34.73823333333333,
+      30.8390093782357,
+      41.27105398312698,
+      36.2828
+    ],
+    "runtime_verified": false,
+    "source_url": "https://download.geofabrik.de/asia/syria/syria-latest-free.gpkg.zip",
+    "tile_server_bulk_downloaded": false
+  },
+  "raster_origin": "northwest",
+  "render": {
+    "bounds_wgs84": [
+      34.73823333333333,
+      30.8390093782357,
+      41.27105398312698,
+      36.2828
+    ],
+    "dem": "../dem/dem-source.tif",
+    "dem_sha256": "f338ff68f21a72e45420914f74f24d06748d149e0807578dd351d8f713900915",
+    "feature_counts": {
+      "buildings": 3051361,
+      "city_labels": 0,
+      "gis_osm_landuse_a_free": 136245,
+      "gis_osm_natural_a_free": 295,
+      "gis_osm_water_a_free": 9644,
+      "railways": 4393,
+      "roads": 67276,
+      "waterways": 45479
+    },
+    "format": "agf-osm-raster-tiles/v1",
+    "grid_dimensions": {
+      "height": 101,
+      "width": 101
+    },
+    "labels_rendered": false,
+    "mountain_forest_cells": 375,
+    "raster_origin": "northwest",
+    "road_detail": {
+      "requested": "auto",
+      "resolved": "major"
+    },
+    "runtime_verified": false,
+    "source": "../osm/syria.gpkg",
+    "source_attribution": "Map data © OpenStreetMap contributors (ODbL)",
+    "source_sha256": "517b6f5a65dd93457cde9407dab371bddb42f9b5edd1f22e5427920fe71dff91",
+    "sources": [
+      "../osm/syria.gpkg",
+      "../osm/jordan.gpkg",
+      "../osm/iraq.gpkg",
+      "../osm/gcc-states.gpkg",
+      "../osm/israel-and-palestine.gpkg",
+      "../osm/lebanon.gpkg",
+      "../osm/turkey.gpkg"
+    ],
+    "sources_sha256": [
+      "517b6f5a65dd93457cde9407dab371bddb42f9b5edd1f22e5427920fe71dff91",
+      "8032f6be44059e343d4d9b5d2faa53a2694eeed0062e843d9a8b86267ad2c8dc",
+      "2e5b529ffa596353d22f379b6202ec14b2a443b0b4c91d32321941b21f400e76",
+      "6bcad286ac271adf9977891844d5fbe96a260e3f5e909ba9d1aaea7d6f704adb",
+      "e9ea95aa8f903bb65b73f4cf3081f3f8b6b0072a26cf869170e8be59b9469739",
+      "26cadb5c4fd5b695dbd1695d17136d8b63bbb315d1ea62db22ba8cb5d779ad66",
+      "1b1aba1818b9fb8ea1b5a6b9745da17754416060024a742dbe4c99375e53d470"
+    ],
+    "strategic_roads": {
+      "classes": [
+        "primary",
+        "primary_link",
+        "motorway",
+        "motorway_link",
+        "trunk",
+        "trunk_link"
+      ],
+      "road_cells": 2295,
+      "water_cells_skipped": 124
+    },
+    "surface_size": [
+      4096,
+      4096
+    ],
+    "terrain_cells": {
+      "StrategicForest": 454,
+      "StrategicPlain": 7701,
+      "StrategicSemiUrban": 743,
+      "StrategicUrban": 251,
+      "StrategicWater": 1052
+    },
+    "tile_count": 380,
+    "tile_range": [
+      610,
+      401,
+      630,
+      420
+    ],
+    "zoom": 10
+  },
+  "runtime_verified": false,
+  "scale": 4,
+  "source_rasters": {
+    "artwork/heightmap.png": "75bc6d2b62b05fb1b7db8e11c130452c2cb3c4383bb51717d6df966e1e902fcf",
+    "artwork/surface.png": "055a6494c4408203c4c7138be9c93894af8f696f41b2be1c3ffffb74ed75f040"
+  },
+  "surface": "artwork/surface.png",
+  "tile_server_bulk_downloaded": false,
+  "world_source": "world.yaml"
+}

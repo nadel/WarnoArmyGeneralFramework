@@ -1,0 +1,64 @@
+schema: 1
+id: syria_regional_test
+registration: dynamic
+template:
+  campaign_id: CampagneStrat_Bruderkrieg
+  definition_sha256: 5e872980e8a817346f8e66729624e6f80a6186b189b77b296515f937407c7999
+  details_sha256: 8deb7b08fcc9a58b35b2bff0f7ba52afaec1ee6dc64da13dee67837a4b218944
+bounds:
+- 0
+- 0
+- 1310720
+- 1310720
+battalion_catalog: {}
+event_images: {}
+capacity:
+  initial_per_side: 0
+  flags: 0
+  influence_sources: 0
+  labels: 0
+  runtime_positions: 0
+slots:
+  spawns:
+    nato: []
+    pact: []
+  flags: []
+  influence_sources: []
+  labels: []
+  runtime_positions: []
+script:
+  root: 282
+  launch: 290
+  startup_groups: 291
+  strategic_kernel: 301
+  turn_loop: 318
+  campaign_content: 353
+  score_victory:
+  - 384
+  - 385
+  legacy_launch_presentations:
+  - 298
+  - 299
+  - 300
+strategic_map:
+  id: syria_regional_test_grid
+  map_name: AGF_syria_regional_test
+  dimensions:
+    width: 101
+    height: 101
+  playable_bounds:
+  - 0.0
+  - 0.0
+  - 1310720.0
+  - 1310720.0
+  render_cases:
+    width: 2
+    height: 2
+  bounds:
+  - 0
+  - 0
+  - 1310720
+  - 1310720
+  default_terrain: StrategicPlain
+  tactical_policy: terrain_pool
+frozen_turn_refresh_delay: 0.125

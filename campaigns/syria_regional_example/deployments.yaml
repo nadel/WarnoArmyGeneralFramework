@@ -1,20 +1,56 @@
 schema: 1
 deployments:
-- id: dep_bn_1st_mechanized_battalion
-  battalion: bn_1st_mechanized_battalion
-  side: nato
-  position:
-  - 291992.0792079208
-  - 733224.5544554456
-  fatigue: 0
-  action_points: 12
-  frozen_turns: 0
 - id: dep_bn_1st_armor_battalion
   battalion: bn_1st_armor_battalion
   side: nato
   position:
-  - 304969.5049504951
-  - 746201.9801980199
+  - 460698.61386138614
+  - 71375.84158415842
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_northern_mechanized_bn
+  battalion: northern_mechanized_bn
+  side: nato
+  position:
+  - 486653.4653465347
+  - 175195.24752475249
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_1st_mechanized_battalion
+  battalion: bn_1st_mechanized_battalion
+  side: nato
+  position:
+  - 343901.78217821784
+  - 681314.8514851485
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_southern_armor_battalion
+  battalion: southern_armor_battalion
+  side: nato
+  position:
+  - 356879.2079207921
+  - 668337.4257425743
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_oceanian_armor_battalion
+  battalion: oceanian_armor_battalion
+  side: nato
+  position:
+  - 58398.41584158416
+  - 837043.9603960396
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_oceanian_mechanized_bn
+  battalion: oceanian_mechanized_bn
+  side: nato
+  position:
+  - 71375.84158415842
+  - 837043.9603960396
   fatigue: 0
   action_points: 12
   frozen_turns: 0
@@ -22,8 +58,17 @@ deployments:
   battalion: bn_8th_armored_cavalry
   side: nato
   position:
-  - 279014.65346534655
-  - 746201.9801980199
+  - 45420.990099009905
+  - 837043.9603960396
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_1st_artillery_2
+  battalion: bn_1st_artillery_2
+  side: nato
+  position:
+  - 71375.84158415842
+  - 850021.3861386139
   fatigue: 0
   action_points: 12
   frozen_turns: 0
@@ -31,8 +76,8 @@ deployments:
   battalion: bn_1st_motor_rifle_battalion
   side: pact
   position:
-  - 291992.0792079208
-  - 772156.8316831683
+  - 824066.5346534654
+  - 343901.78217821784
   fatigue: 0
   action_points: 12
   frozen_turns: 0
@@ -40,8 +85,8 @@ deployments:
   battalion: bn_2nd_motor_rifle_battalion
   side: pact
   position:
-  - 304969.5049504951
-  - 772156.8316831683
+  - 837043.9603960396
+  - 343901.78217821784
   fatigue: 0
   action_points: 12
   frozen_turns: 0
@@ -49,7 +94,169 @@ deployments:
   battalion: bn_3rd_motor_rifle_battalion
   side: pact
   position:
-  - 279014.65346534655
+  - 969987.913711
+  - 785601.133092
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_4th_motor_rifle_battalion
+  battalion: bn_4th_motor_rifle_battalion
+  side: pact
+  position:
+  - 979795.6435643565
+  - 785134.2574257426
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_1st_artillery
+  battalion: bn_1st_artillery
+  side: pact
+  position:
+  - 979795.6435643565
+  - 798111.6831683168
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_1st_territorial_guard
+  battalion: bn_1st_territorial_guard
+  side: nato
+  position:
+  - 668337.4257425743
+  - 84353.26732673269
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_47th_border_guard
+  battalion: bn_47th_border_guard
+  side: pact
+  position:
+  - 733224.5544554456
+  - 123285.54455445544
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_3rd_territorial_guard
+  battalion: bn_3rd_territorial_guard
+  side: nato
+  position:
+  - 603450.297029703
+  - 421766.3366336634
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_8th_border_guard
+  battalion: bn_8th_border_guard
+  side: pact
+  position:
+  - 681314.8514851485
+  - 421766.3366336634
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_9th_territorial_guard
+  battalion: bn_9th_territorial_guard
+  side: nato
+  position:
+  - 525585.7425742574
+  - 966818.2178217822
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_17th_border_guard
+  battalion: bn_17th_border_guard
+  side: pact
+  position:
+  - 642382.5742574257
+  - 927885.9405940594
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_northern_sa_6_site
+  battalion: northern_sa_6_site
+  side: pact
+  position:
+  - 862998.8118811882
+  - 343901.78217821784
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_northern_sa_6_site_2
+  battalion: northern_sa_6_site_2
+  side: pact
+  position:
+  - 875976.2376237625
+  - 343901.78217821784
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_northern_sa_11_site
+  battalion: northern_sa_11_site
+  side: pact
+  position:
+  - 888953.6633663367
+  - 343901.78217821784
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_southern_sa_6_site_1
+  battalion: southern_sa_6_site_1
+  side: pact
+  position:
+  - 966818.2178217822
+  - 772156.8316831683
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_southern_sa_6_site_2
+  battalion: southern_sa_6_site_2
+  side: pact
+  position:
+  - 979795.6435643565
+  - 772156.8316831683
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_southern_sa_11_site
+  battalion: southern_sa_11_site
+  side: pact
+  position:
+  - 966818.2178217822
+  - 798111.6831683168
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_northern_hawk_site
+  battalion: northern_hawk_site
+  side: nato
+  position:
+  - 473676.0396039604
+  - 19466.13861386139
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_southern_hawk_site
+  battalion: southern_hawk_site
+  side: nato
+  position:
+  - 304969.5049504951
+  - 668337.4257425743
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_3rd_air_defense_sa_3
+  battalion: bn_3rd_air_defense_sa_3
+  side: pact
+  position:
+  - 875976.2376237625
+  - 84353.26732673268
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_bn_2nd_air_defense_sa_2
+  battalion: bn_2nd_air_defense_sa_2
+  side: pact
+  position:
+  - 1122547.3267326732
   - 785134.2574257426
   fatigue: 0
   action_points: 12

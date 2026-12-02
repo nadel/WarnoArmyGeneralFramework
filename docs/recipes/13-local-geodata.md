@@ -95,7 +95,7 @@ Terrain classification thresholds are:
 
 Urban land-use masks use weight 220/255, building footprints 1, forest polygons 1. Water mask is derived from DEM elevation ≤0.7 m, **not** all drawn OSM water polygons. Thus a high-elevation lake may be blue on the picture without becoming a water cell, while very low land may be classified as water. Inspect and correct the result; automatic thresholds do not establish fully accurate strategic terrain.
 
-Road movement flags are not created by this renderer. Its road layer is visible art only. Set `road: true` in the appropriate logical cells separately. There is no automatic modern-to-historical geography conversion or universal 3D building/forest placement.
+The renderer sets `road: true` in every non-water strategic cell traversed by a `motorway`, `trunk`, `primary`, or one of their `_link` roads. It uses the clipped OpenStreetMap centerlines on the northwest-origin grid. The visual road detail and zoom settings control the surface image. The `strategic_roads` section of `osm-tiles.json` records the selected classes, cells flagged, and water cells skipped. You can edit the imported flags in the terrain editor.
 
 ## Use the generated whole-map cells
 
@@ -132,7 +132,7 @@ for path, data in [(map_file, map_data), (profile_file, profile)]:
 '@ | ./.venv/Scripts/python.exe -B -
 ```
 
-This applies only when `world.bounds` is the same 2×2 extent, render_cases is 2×2, and you intend the full region to be playable. The rectangle is stretched to those retained world bounds; this prototype does not preserve the corner import's 1,500 m geographic cell scale in native movement. Preserving that scale also requires matching native world/playable geometry. It does not move old entities or scene objects and does not add roads. Change matching map names before rebuilding a modified world.
+This applies only when `world.bounds` is the same 2×2 extent, render_cases is 2×2, and you intend the full region to be playable. The rectangle is stretched to those retained world bounds. Preserving the corner import's 1,500 m geographic cell scale also requires matching native world/playable geometry. Review the imported terrain and roads, old entities, and scene objects in the new geography. Change matching map names before rebuilding a modified world.
 
 For a smaller playable region or another world size, do not reuse these constants blindly. Derive cell bounds/dimensions for that region and select/resample the original classification accordingly. The native movement step stays 13000; image resolution stays independent. The public interface has no general command for every possible crop/resample of this cells JSON.
 

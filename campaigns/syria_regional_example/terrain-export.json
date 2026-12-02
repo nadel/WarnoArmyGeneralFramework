@@ -1,8 +1,14 @@
 {
-  "backup_directory": ".terrain-export-backups/7890b00de5a047fa96ba31b03ca733e5",
-  "bake_inputs_sha256": "25b52b7461b17b5d0430155a3911be170aa870fbd8c1fb7a4703f8e38bb6791f",
+  "backup_directory": ".terrain-export-backups/7a49bdea79f84f56a04c7f2c594092f0",
+  "bake_inputs_sha256": "1f9a20e47a4d0f7c379566fae826d22a5920e6cfdf21b2d38401006073ed7ddc",
   "campaign_id": "syria_regional_example",
-  "changed_files": [],
+  "changed_files": [
+    "world.yaml",
+    "map.yaml",
+    "profile.yaml",
+    "deployments.yaml",
+    "localization.yaml"
+  ],
   "format": "agf-campaign-terrain-export/v1",
   "geographic_bounds_changed": false,
   "georeference": {
@@ -18,7 +24,7 @@
     "scale": 4,
     "source_sha256": "f338ff68f21a72e45420914f74f24d06748d149e0807578dd351d8f713900915"
   },
-  "map_name": "AGF_syria_regional_example_25b52b7461b1",
+  "map_name": "AGF_syria_regional_example_1f9a20e47a4d",
   "placement_review": [],
   "previous_georeference": {
     "bounds_wgs84": [
@@ -39,7 +45,7 @@
     1310720,
     1310720
   ],
-  "scenery_objects": 8574,
+  "scenery_objects": 6825,
   "world_bounds": [
     0,
     0,

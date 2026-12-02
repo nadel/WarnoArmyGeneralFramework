@@ -1,37 +1,118 @@
 schema: 1
 orders:
+- unit: dep_bn_1st_armor_battalion
+  type: defend
+  target: flag_aleppo
+  start_turn: 1
+- unit: dep_northern_mechanized_bn
+  type: defend
+  target: flag_aleppo
+  start_turn: 1
 - unit: dep_bn_1st_mechanized_battalion
   type: defend
-  target: flag_r57c22
+  target: flag_damascus
   start_turn: 1
-- unit: dep_bn_1st_armor_battalion
-  type: attack
-  target: flag_r60c20
+- unit: dep_southern_armor_battalion
+  type: defend
+  target: flag_damascus
   start_turn: 1
-  route:
-  - jabab_junction
-  - as_sanamayn_crossroads
-  - flag_r60c20
+- unit: dep_oceanian_armor_battalion
+  type: reserve
+  target: flag_haifa
+  start_turn: 1
+- unit: dep_oceanian_mechanized_bn
+  type: reserve
+  target: flag_haifa
+  start_turn: 1
 - unit: dep_bn_8th_armored_cavalry
-  type: attack
-  target: flag_r60c20
+  type: reserve
+  target: flag_haifa
   start_turn: 1
-  route:
-  - kafr_shams_road
-  - as_sanamayn_crossroads
-  - flag_r60c20
+- unit: dep_bn_1st_artillery_2
+  type: support
+  target: flag_haifa
+  start_turn: 1
 - unit: dep_bn_1st_motor_rifle_battalion
-  type: attack
-  target: flag_r57c22
+  type: reserve
+  target: east_asia_north_staging
   start_turn: 1
 - unit: dep_bn_2nd_motor_rifle_battalion
-  type: attack
-  target: flag_r57c22
+  type: reserve
+  target: east_asia_north_staging
   start_turn: 1
-  route:
-  - jabab_junction
-  - flag_r57c22
 - unit: dep_bn_3rd_motor_rifle_battalion
+  type: reserve
+  target: east_asia_south_staging
+  start_turn: 1
+- unit: dep_bn_4th_motor_rifle_battalion
+  type: reserve
+  target: east_asia_south_staging
+  start_turn: 1
+- unit: dep_bn_1st_artillery
+  type: support
+  target: east_asia_south_staging
+  start_turn: 1
+- unit: dep_bn_1st_territorial_guard
   type: defend
-  target: flag_r60c20
+  target: eurasia_north_border_guard
+  start_turn: 1
+- unit: dep_bn_47th_border_guard
+  type: defend
+  target: east_asia_north_border_guard
+  start_turn: 1
+- unit: dep_bn_3rd_territorial_guard
+  type: defend
+  target: eurasia_central_border_guard
+  start_turn: 1
+- unit: dep_bn_8th_border_guard
+  type: defend
+  target: east_asia_central_border_guard
+  start_turn: 1
+- unit: dep_bn_9th_territorial_guard
+  type: defend
+  target: eurasia_south_border_guard
+  start_turn: 1
+- unit: dep_bn_17th_border_guard
+  type: defend
+  target: east_asia_south_border_guard
+  start_turn: 1
+- unit: dep_northern_sa_6_site
+  type: support
+  target: east_asia_north_sa6_1
+  start_turn: 1
+- unit: dep_northern_sa_6_site_2
+  type: support
+  target: east_asia_north_sa6_2
+  start_turn: 1
+- unit: dep_northern_sa_11_site
+  type: support
+  target: east_asia_north_sa11
+  start_turn: 1
+- unit: dep_southern_sa_6_site_1
+  type: support
+  target: east_asia_south_sa6_1
+  start_turn: 1
+- unit: dep_southern_sa_6_site_2
+  type: support
+  target: east_asia_south_sa6_2
+  start_turn: 1
+- unit: dep_southern_sa_11_site
+  type: support
+  target: east_asia_south_sa11
+  start_turn: 1
+- unit: dep_northern_hawk_site
+  type: support
+  target: blue_north_hawk_site
+  start_turn: 1
+- unit: dep_southern_hawk_site
+  type: support
+  target: blue_south_hawk_site
+  start_turn: 1
+- unit: dep_bn_3rd_air_defense_sa_3
+  type: support
+  target: red_rear_sa3_site
+  start_turn: 1
+- unit: dep_bn_2nd_air_defense_sa_2
+  type: support
+  target: red_rear_sa2_site
   start_turn: 1

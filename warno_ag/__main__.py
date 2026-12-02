@@ -149,7 +149,8 @@ def main():
     geodata.add_argument('--surface-size', type=int, default=4096)
     geodata.add_argument('--elevation-ceiling-m', type=float, default=1600)
     geodata.add_argument('--zoom', type=int, default=12)
-    geodata.add_argument('--road-detail', choices=('auto', 'major', 'arterial', 'all'), default='auto')
+    geodata.add_argument('--road-detail', choices=('auto', 'major', 'arterial', 'all'), default='auto',
+                         help='Road detail on the surface image')
     for command, help_text in (
             ('geodata-import-corners',
              'Import a 101 x 101 grid from two pasted degrees/decimal-minutes corners'),
@@ -170,7 +171,7 @@ def main():
             help='Optional OSM render zoom 8..13; defaults to auto selection')
         geodata_corners.add_argument(
             '--road-detail', choices=('auto', 'major', 'arterial', 'all'), default='auto',
-            help='Road class detail filter: auto, major, arterial, or all')
+            help='Road detail on the surface image')
         geodata_corners.set_defaults(cache='artifacts/geodata-cache', resolution=2048,
                                     surface_size=4096, elevation_ceiling_m=1200)
     pack_options = sub.add_parser('editor-pack-options', help='Inspect verified game transport choices for a tactical unit')

@@ -1,0 +1,640 @@
+schema: 1
+battalions:
+- id: uk_inf_01
+  side: nato
+  definition:
+    country: UK
+    name: 1st Motor Rifles
+    organization: Northern Group
+    formation:
+      division_id: eurasia_uk
+      division_text:
+        en: Eurasia British Group
+        ru: NA
+      regiment_id: eurasia_uk_north
+      emblem: Texture_Division_Emblem_UK_2nd_Infantry
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: Bedford_MJ_4t_trans_UK
+      icon: Infantry
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: rifles_cmd_uk_in_bedford_mj_4t_trans_uk
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: bedford_mj_4t_uk
+          count: 4
+    - id: company_a
+      name: A Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_at_uk_in_bedford_mj_4t_trans_uk
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_at_uk_in_bedford_mj_4t_trans_uk
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: atteam_milan_1_uk_in_rover_101fc_uk
+          count: 1
+        - type: hmgteam_mag_uk_in_rover_101fc_uk
+          count: 1
+    - id: company_b
+      name: B Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_at_uk_in_bedford_mj_4t_trans_uk
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_at_uk_in_bedford_mj_4t_trans_uk
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: atteam_milan_1_uk_in_rover_101fc_uk
+          count: 1
+        - type: hmgteam_mag_uk_in_rover_101fc_uk
+          count: 1
+- id: fr_recon_01
+  side: nato
+  definition:
+    country: FR
+    name: 1st Scout Group
+    organization: Northern Group
+    formation:
+      division_id: eurasia_fr
+      division_text:
+        en: Eurasia French Group
+        ru: NA
+      regiment_id: eurasia_fr_north
+      emblem: Texture_Division_Emblem_FR_11e_Para
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: VLRA_HMG_FR
+      icon: reco
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: rifles_cmd_fr_in_vlra_trans_fr
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: vlra_supply_fr
+          count: 4
+    - id: company_a
+      name: A Recon Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: scout_fr_in_vlra_trans_fr
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: vlra_hmg_fr
+          count: 2
+    - id: company_b
+      name: B Recon Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: scout_fr_in_vlra_trans_fr
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: vlra_hmg_fr
+          count: 2
+- id: uk_inf_02
+  side: nato
+  definition:
+    country: UK
+    name: 2nd Motor Rifles
+    organization: Central Group
+    formation:
+      division_id: eurasia_uk
+      division_text:
+        en: Eurasia British Group
+        ru: NA
+      regiment_id: eurasia_uk_center
+      emblem: Texture_Division_Emblem_UK_2nd_Infantry
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: Bedford_MJ_4t_trans_UK
+      icon: Infantry
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: rifles_cmd_uk_in_bedford_mj_4t_trans_uk
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: bedford_mj_4t_uk
+          count: 4
+    - id: company_a
+      name: A Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_at_uk_in_bedford_mj_4t_trans_uk
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_at_uk_in_bedford_mj_4t_trans_uk
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: atteam_milan_1_uk_in_rover_101fc_uk
+          count: 1
+        - type: hmgteam_mag_uk_in_rover_101fc_uk
+          count: 1
+    - id: company_b
+      name: B Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_at_uk_in_bedford_mj_4t_trans_uk
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_at_uk_in_bedford_mj_4t_trans_uk
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: atteam_milan_1_uk_in_rover_101fc_uk
+          count: 1
+        - type: hmgteam_mag_uk_in_rover_101fc_uk
+          count: 1
+- id: fr_inf_01
+  side: nato
+  definition:
+    country: FR
+    name: 1st Motor Infantry
+    organization: Central Group
+    formation:
+      division_id: eurasia_fr
+      division_text:
+        en: Eurasia French Group
+        ru: NA
+      regiment_id: eurasia_fr_center
+      emblem: Texture_Division_Emblem_FR_11e_Para
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: VLRA_trans_FR
+      icon: Infantry
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: rifles_cmd_fr_in_vlra_trans_fr
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: vlra_supply_fr
+          count: 4
+      - id: mortars
+        name: Mortars
+        hq: false
+        units:
+        - type: mortier_81mm_fr_in_vlra_trans_fr
+          count: 2
+    - id: company_a
+      name: A Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_fr_in_vlra_trans_fr
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_fr_in_vlra_trans_fr
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: atteam_milan_1_fr_in_vlra_trans_fr
+          count: 1
+        - type: vlra_hmg_fr
+          count: 1
+    - id: company_b
+      name: B Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_fr_in_vlra_trans_fr
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_fr_in_vlra_trans_fr
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: atteam_milan_1_fr_in_vlra_trans_fr
+          count: 1
+        - type: vlra_hmg_fr
+          count: 1
+- id: rfa_inf_01
+  side: nato
+  definition:
+    country: RFA
+    name: 1st Jager Battalion
+    organization: Central Group
+    formation:
+      division_id: eurasia_rfa
+      division_text:
+        en: Eurasia German Group
+        ru: NA
+      regiment_id: eurasia_rfa_center
+      emblem: Texture_Division_Emblem_RFA_TerrKdo_Sud
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: MAN_Kat_6x6_trans_RFA
+      icon: Infantry
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: jager_cmd_rfa_in_man_kat_6x6_trans_rfa
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: man_kat_6x6_rfa
+          count: 4
+    - id: company_a
+      name: A Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: jager_rfa_in_man_kat_6x6_trans_rfa
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: jager_rfa_in_man_kat_6x6_trans_rfa
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: atteam_milan_1_rfa_in_iltis_trans_rfa
+          count: 1
+        - type: hmgteam_mg3_rfa_in_iltis_trans_rfa
+          count: 1
+    - id: company_b
+      name: B Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: jager_rfa_in_man_kat_6x6_trans_rfa
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: jager_rfa_in_man_kat_6x6_trans_rfa
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: atteam_milan_1_rfa_in_iltis_trans_rfa
+          count: 1
+        - type: hmgteam_mg3_rfa_in_iltis_trans_rfa
+          count: 1
+- id: uk_recon_01
+  side: nato
+  definition:
+    country: UK
+    name: 1st Recon Squadron
+    organization: Central Group
+    formation:
+      division_id: eurasia_uk
+      division_text:
+        en: Eurasia British Group
+        ru: NA
+      regiment_id: eurasia_uk_center
+      emblem: Texture_Division_Emblem_UK_2nd_Infantry
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: Rover_101FC_UK
+      icon: reco
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: rifles_cmd_uk_in_bedford_mj_4t_trans_uk
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: bedford_mj_4t_uk
+          count: 4
+    - id: company_a
+      name: A Recon Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: scout_uk_in_rover_101fc_uk
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: atteam_milan_1_uk_in_rover_101fc_uk
+          count: 1
+    - id: company_b
+      name: B Recon Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: scout_uk_in_rover_101fc_uk
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: atteam_milan_1_uk_in_rover_101fc_uk
+          count: 1
+- id: rfa_recon_01
+  side: nato
+  definition:
+    country: RFA
+    name: 1st Recon Company
+    organization: Central Group
+    formation:
+      division_id: eurasia_rfa
+      division_text:
+        en: Eurasia German Group
+        ru: NA
+      regiment_id: eurasia_rfa_center
+      emblem: Texture_Division_Emblem_RFA_TerrKdo_Sud
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: Iltis_reco_RFA
+      icon: reco
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: jager_cmd_rfa_in_man_kat_6x6_trans_rfa
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: man_kat_6x6_rfa
+          count: 4
+    - id: company_a
+      name: A Recon Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: scout_rfa_in_iltis_trans_rfa
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: iltis_reco_rfa
+          count: 2
+    - id: company_b
+      name: B Recon Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: scout_rfa_in_iltis_trans_rfa
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: iltis_reco_rfa
+          count: 2
+- id: fr_recon_02
+  side: nato
+  definition:
+    country: FR
+    name: 2nd Scout Group
+    organization: Southern Group
+    formation:
+      division_id: eurasia_fr
+      division_text:
+        en: Eurasia French Group
+        ru: NA
+      regiment_id: eurasia_fr_south
+      emblem: Texture_Division_Emblem_FR_11e_Para
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: VLRA_HMG_FR
+      icon: reco
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: rifles_cmd_fr_in_vlra_trans_fr
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: vlra_supply_fr
+          count: 4
+    - id: company_a
+      name: A Recon Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: scout_fr_in_vlra_trans_fr
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: vlra_hmg_fr
+          count: 2
+    - id: company_b
+      name: B Recon Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: scout_fr_in_vlra_trans_fr
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: vlra_hmg_fr
+          count: 2

@@ -1,0 +1,434 @@
+schema: 1
+deployments:
+- id: dep_us_mech_01
+  battalion: us_mech_01
+  side: nato
+  position:
+  - 473676.0396039604
+  - 45420.9900990099
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_us_mech_02
+  battalion: us_mech_02
+  side: nato
+  position:
+  - 473676.0396039604
+  - 58398.41584158416
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_us_tank_01
+  battalion: us_tank_01
+  side: nato
+  position:
+  - 473676.0396039604
+  - 32443.564356435643
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_us_art_01
+  battalion: us_art_01
+  side: nato
+  position:
+  - 486653.4653465347
+  - 45420.9900990099
+  fatigue: 0
+  action_points: 5
+  frozen_turns: 0
+- id: dep_us_aa_01
+  battalion: us_aa_01
+  side: nato
+  position:
+  - 486653.4653465347
+  - 32443.564356435643
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_uk_inf_01
+  battalion: uk_inf_01
+  side: nato
+  position:
+  - 460698.61386138614
+  - 32443.564356435643
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_fr_recon_01
+  battalion: fr_recon_01
+  side: nato
+  position:
+  - 486653.4653465347
+  - 58398.41584158416
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_uk_inf_02
+  battalion: uk_inf_02
+  side: nato
+  position:
+  - 434743.7623762376
+  - 304969.50495049503
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_fr_inf_01
+  battalion: fr_inf_01
+  side: nato
+  position:
+  - 434743.7623762376
+  - 291992.0792079208
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_rfa_inf_01
+  battalion: rfa_inf_01
+  side: nato
+  position:
+  - 421766.3366336634
+  - 317946.9306930693
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_uk_recon_01
+  battalion: uk_recon_01
+  side: nato
+  position:
+  - 434743.7623762376
+  - 317946.9306930693
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_rfa_recon_01
+  battalion: rfa_recon_01
+  side: nato
+  position:
+  - 421766.3366336634
+  - 291992.0792079208
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_us_mech_03
+  battalion: us_mech_03
+  side: nato
+  position:
+  - 343901.78217821784
+  - 629405.1485148515
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_us_mech_04
+  battalion: us_mech_04
+  side: nato
+  position:
+  - 356879.2079207921
+  - 642382.5742574257
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_us_tank_02
+  battalion: us_tank_02
+  side: nato
+  position:
+  - 356879.2079207921
+  - 629405.1485148515
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_us_line_01
+  battalion: us_line_01
+  side: nato
+  position:
+  - 330924.35643564357
+  - 642382.5742574257
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_us_line_02
+  battalion: us_line_02
+  side: nato
+  position:
+  - 343901.78217821784
+  - 655360.0
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_us_aa_02
+  battalion: us_aa_02
+  side: nato
+  position:
+  - 343901.78217821784
+  - 642382.5742574257
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_fr_recon_02
+  battalion: fr_recon_02
+  side: nato
+  position:
+  - 343901.78217821784
+  - 616427.7227722772
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_us_tank_03
+  battalion: us_tank_03
+  side: nato
+  position:
+  - 421766.3366336634
+  - 162217.82178217822
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_us_mech_05
+  battalion: us_mech_05
+  side: nato
+  position:
+  - 421766.3366336634
+  - 175195.24752475249
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_us_tank_04
+  battalion: us_tank_04
+  side: nato
+  position:
+  - 369856.6336633663
+  - 421766.3366336634
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_us_mech_06
+  battalion: us_mech_06
+  side: nato
+  position:
+  - 382834.0594059406
+  - 421766.3366336634
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_us_art_02
+  battalion: us_art_02
+  side: nato
+  position:
+  - 369856.6336633663
+  - 434743.7623762376
+  fatigue: 0
+  action_points: 5
+  frozen_turns: 0
+- id: dep_sov_motor_01
+  battalion: sov_motor_01
+  side: pact
+  position:
+  - 577495.4455445545
+  - 32443.564356435643
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_motor_02
+  battalion: sov_motor_02
+  side: pact
+  position:
+  - 577495.4455445545
+  - 19466.138613861385
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_t72_01
+  battalion: sov_t72_01
+  side: pact
+  position:
+  - 564518.0198019802
+  - 32443.564356435643
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_recon_01
+  battalion: sov_recon_01
+  side: pact
+  position:
+  - 577495.4455445545
+  - 45420.9900990099
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_aa_01
+  battalion: sov_aa_01
+  side: pact
+  position:
+  - 590472.8712871287
+  - 32443.564356435643
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_t80_01
+  battalion: sov_t80_01
+  side: pact
+  position:
+  - 486653.4653465347
+  - 291992.0792079208
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_t80_02
+  battalion: sov_t80_02
+  side: pact
+  position:
+  - 486653.4653465347
+  - 304969.50495049503
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_recon_02
+  battalion: sov_recon_02
+  side: pact
+  position:
+  - 486653.4653465347
+  - 317946.9306930693
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_t72_02
+  battalion: sov_t72_02
+  side: pact
+  position:
+  - 525585.7425742574
+  - 291992.0792079208
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_t72_03
+  battalion: sov_t72_03
+  side: pact
+  position:
+  - 538563.1683168317
+  - 304969.50495049503
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_mech_01
+  battalion: sov_mech_01
+  side: pact
+  position:
+  - 538563.1683168317
+  - 291992.0792079208
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_mech_02
+  battalion: sov_mech_02
+  side: pact
+  position:
+  - 538563.1683168317
+  - 317946.9306930693
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_mech_03
+  battalion: sov_mech_03
+  side: pact
+  position:
+  - 525585.7425742574
+  - 317946.9306930693
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_art_01
+  battalion: sov_art_01
+  side: pact
+  position:
+  - 512608.31683168316
+  - 304969.50495049503
+  fatigue: 0
+  action_points: 5
+  frozen_turns: 0
+- id: dep_sov_aa_02
+  battalion: sov_aa_02
+  side: pact
+  position:
+  - 525585.7425742574
+  - 304969.50495049503
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_motor_03
+  battalion: sov_motor_03
+  side: pact
+  position:
+  - 460698.61386138614
+  - 629405.1485148515
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_motor_04
+  battalion: sov_motor_04
+  side: pact
+  position:
+  - 460698.61386138614
+  - 642382.5742574257
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_t72_04
+  battalion: sov_t72_04
+  side: pact
+  position:
+  - 447721.1881188119
+  - 629405.1485148515
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_recon_03
+  battalion: sov_recon_03
+  side: pact
+  position:
+  - 447721.1881188119
+  - 616427.7227722772
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_aa_03
+  battalion: sov_aa_03
+  side: pact
+  position:
+  - 460698.61386138614
+  - 616427.7227722772
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_t72_05
+  battalion: sov_t72_05
+  side: pact
+  position:
+  - 603450.2970297029
+  - 175195.24752475249
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_mech_04
+  battalion: sov_mech_04
+  side: pact
+  position:
+  - 603450.2970297029
+  - 188172.67326732673
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_mech_05
+  battalion: sov_mech_05
+  side: pact
+  position:
+  - 512608.31683168316
+  - 460698.61386138614
+  fatigue: 0
+  action_points: 12
+  frozen_turns: 0
+- id: dep_sov_art_02
+  battalion: sov_art_02
+  side: pact
+  position:
+  - 512608.31683168316
+  - 473676.0396039604
+  fatigue: 0
+  action_points: 5
+  frozen_turns: 0

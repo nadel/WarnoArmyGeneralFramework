@@ -1,0 +1,94 @@
+schema: 1
+battalions:
+- id: f_a_18_hornet_squadron
+  side: nato
+  definition:
+    country: US
+    name: F/A-18 Hornet Squadron
+    organization: Ramat David Air Group
+    strategic:
+      type: airplane
+      battle_role: air_support
+      aircraft_role: fighter
+      visual:
+        unit: F18_Hornet_AA_US
+    companies:
+    - id: squadron
+      name: Fighter Squadron
+      hq: true
+      platoons:
+      - id: flight
+        name: Fighter Flight
+        hq: true
+        units:
+        - type: pawn_f18_hornet_aa_us
+          count: 4
+- id: f_4e_phantom_squadron
+  side: nato
+  definition:
+    country: US
+    name: F-4E Phantom Squadron
+    organization: Ramat David Air Group
+    strategic:
+      type: airplane
+      battle_role: air_support
+      aircraft_role: fighter
+      visual:
+        unit: F4E_Phantom_II_AA_US
+    companies:
+    - id: squadron
+      name: Fighter Squadron
+      hq: true
+      platoons:
+      - id: flight
+        name: Fighter Flight
+        hq: true
+        units:
+        - type: pawn_f4e_phantom_ii_aa_us
+          count: 4
+- id: mig_29_squadron
+  side: pact
+  definition:
+    country: SOV
+    name: MiG-29 Squadron
+    organization: Deir ez-Zor Air Group
+    strategic:
+      type: airplane
+      battle_role: air_support
+      aircraft_role: fighter
+      visual:
+        unit: MiG_29_AA_SOV
+    companies:
+    - id: squadron
+      name: Fighter Squadron
+      hq: true
+      platoons:
+      - id: flight
+        name: Fighter Flight
+        hq: true
+        units:
+        - type: pawn_mig_29_aa_sov
+          count: 4
+- id: mig_21_squadron
+  side: pact
+  definition:
+    country: SOV
+    name: MiG-21 Squadron
+    organization: Deir ez-Zor Air Group
+    strategic:
+      type: airplane
+      battle_role: air_support
+      aircraft_role: fighter
+      visual:
+        unit: MiG_21SMT_AA_SOV
+    companies:
+    - id: squadron
+      name: Fighter Squadron
+      hq: true
+      platoons:
+      - id: flight
+        name: Fighter Flight
+        hq: true
+        units:
+        - type: pawn_mig_21smt_aa_sov
+          count: 4

@@ -1,0 +1,37 @@
+schema: 1
+airfields:
+- id: ramat_david
+  side: nato
+  country: US
+  position:
+  - 89470.16436
+  - 870730.220027
+  name:
+    en: Ramat David
+    ru: NA
+- id: deir_ez_zor
+  side: pact
+  country: SOV
+  position:
+  - 1091024.844391
+  - 240139.7969
+  name:
+    en: Deir ez-Zor Airbase
+    ru: NA
+wings:
+- battalion: f_a_18_hornet_squadron
+  airfield: ramat_david
+  available:
+    turn: 1
+- battalion: f_4e_phantom_squadron
+  airfield: ramat_david
+  available:
+    turn: 1
+- battalion: mig_29_squadron
+  airfield: deir_ez_zor
+  available:
+    turn: 1
+- battalion: mig_21_squadron
+  airfield: deir_ez_zor
+  available:
+    turn: 1

@@ -105,7 +105,7 @@ class PawnEditor:
         self.side = tk.StringVar(value='nato')
         self.mode = tk.StringVar(value='army')
         self.campaign_path = tk.StringVar(value=str(Path('campaigns/dcs_template').resolve()))
-        self.catalog_path = tk.StringVar(value=str(Path('artifacts/catalog-01').resolve()))
+        self.catalog_path = tk.StringVar(value=str(Path('artifacts/catalog-warno-20261112').resolve()))
         self.status = tk.StringVar(value='Choose a campaign and catalog, then Open.')
         self.search = tk.StringVar()
         self.category = tk.StringVar()

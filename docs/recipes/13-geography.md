@@ -59,7 +59,7 @@ Main outputs:
 | --- | --- |
 | `heightmap/heightmap.png` | 16-bit game-oriented height raster |
 | `surface/surface.png` | RGB map texture |
-| `surface/strategic-grid-cells.json` | Preliminary whole-rectangle terrain classification; 101×101 for all import commands |
+| `surface/strategic-grid-cells.json` | Preliminary terrain and strategic road flags across the 101×101 grid |
 | `grid_coordinates.json` | Decimal WGS84 latitude/longitude at each terrain cell's centre, indexed by row and column |
 | `osm/source.gpkg` | Downloaded vector features |
 | `dem/dem-source.tif` | Joined elevation source |
@@ -112,7 +112,7 @@ New imported images are **north-up**, with a **northwest** origin: columns incre
 | Height and buildings/trees | `world.heightmap`, `world.objects` | Rendered terrain and point scenery |
 | Movement terrain/roads | `map.strategic_grid` | Native terrain/road classification |
 
-A painted road does not speed units; a forest cell does not create trees. The importer renders/classifies data. The [terrain editor](../TERRAIN_EDITOR.md) can edit the imported grid, roads, influence, flags, labels and waypoints over the surface image and export `world.yaml`/`map.yaml` with randomized cell-based scenery. Other point placement can be authored in `world.objects`; [local renderer details](13-local-geodata.md) explain the importer itself.
+The geographic importer flags cells traversed by motorway, trunk, and primary roads, including their links. Water cells take precedence. The [terrain editor](../TERRAIN_EDITOR.md) can edit the imported grid, roads, influence, flags, labels and waypoints over the surface image and export `world.yaml`/`map.yaml` with randomized cell-based scenery. You can author other point placements in `world.objects`. See the [local renderer details](13-local-geodata.md) for the classification rules.
 
 ## Import command settings
 
@@ -125,6 +125,7 @@ A painted road does not speed units; a forest cell does not create trees. The im
 | `--surface-size` | 4096; integer 512–8192 | Square surface resolution |
 | `--elevation-ceiling-m` | 1600; finite 1–10000 m | Elevation normalization/clipping ceiling |
 | `--zoom` | 12; integer 8–13 | Local web-map-style rendering detail |
+| `--road-detail` | `auto`, `major`, `arterial`, or `all` | Road detail on the surface image |
 
 The intermediate tile mosaic cannot exceed 48,000,000 pixels. Elevation selection is limited to 1–16 public tiles, each download ≤300,000,000 bytes; the OSM archive limit is 500,000,000 bytes and its GeoPackage ≤700,000,000. The importer selects one regional OSM extract: [coverage and cache limitations](13-local-geodata.md#download-coverage-and-cache).
 

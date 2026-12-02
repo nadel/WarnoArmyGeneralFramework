@@ -7,13 +7,13 @@ title:
 summary:
   en: 'NATO: capture Jasim or hold Ghabagheb. PACT: capture Ghabagheb.'
   ru: NA
-turns: 6
+turns: 20
 date:
 - 1989
 - 9
 - 7
 - 2
-score_to_win: 24
+score_to_win: 200
 sides:
   nato:
     countries:
@@ -29,8 +29,8 @@ ai_policy:
   refresh_each_turn: true
   continuous_route: true
 victory:
-  nato_capture: flag_r60c20
-  pact_capture: flag_r57c22
+  nato_capture: flag_deir_ez_zor
+  pact_capture: flag_haifa
   time_limit: nato
   pact_capture_immediate: true
 menu:
@@ -38,32 +38,31 @@ menu:
     en: '#US #SOV #medium{SYRIA 4X} Syria Regional 4x Example'
     ru: 'NA #US #SOV'
   subtitle:
-    en: As Sanamayn and Jabab corridor
+    en: Syria regional opening deployments
     ru: NA
   description:
-    en: Six-turn regional 4x ground example in the Ghabagheb, Jabab, As Sanamayn,
-      and Jasim corridor within verified DCS Syria coverage.
+    en: East Asian and Eurasian border guards face each other across the front. Both
+      sides have combat battalions and air defense behind the border screen.
     ru: NA
   side_forces:
     nato:
-      en: 'Principal forces:
+      en: '#US Eurasian Northern and Southern Groups
 
+        #US Eurasian Border Guard
 
-        #US 1st Armor Battalion
-
-        #US 1st Mechanized Battalion
-
-        #US 8th Armored Cavalry'
-      ru: 'NA #US #US #US'
+        #US Oceanian Expeditionary Force'
+      ru: NA
     pact:
-      en: 'Principal forces:
+      en: '#SOV East Asian Northern and Southern Groups
 
-
-        #SOV 1st Motor Rifle Battalion
-
-        #SOV 2nd Motor Rifle Battalion
-
-        #SOV 3rd Motor Rifle Battalion'
-      ru: 'NA #SOV #SOV #SOV'
+        #SOV East Asian Border Guard'
+      ru: NA
   image: artwork/menu/placeholder.png
   attacker: pact
+  side_titles:
+    nato:
+      en: Eurasia and Oceania
+      ru: NA
+    pact:
+      en: East Asia
+      ru: NA

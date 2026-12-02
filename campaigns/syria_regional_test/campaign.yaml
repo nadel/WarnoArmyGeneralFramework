@@ -1,0 +1,61 @@
+schema: 1
+id: syria_regional_test
+template: syria_regional_test
+title:
+  en: Syria Regional Test
+  ru: NA
+summary:
+  en: Five ground battalions per side meet near Aleppo.
+  ru: NA
+turns: 20
+date:
+- 1989
+- 9
+- 7
+- 2
+score_to_win: 200
+sides:
+  nato:
+    countries:
+    - US
+    playable: true
+  pact:
+    countries:
+    - SOV
+    playable: true
+ai_policy:
+  attack_radius: 2120
+  cooperate: true
+  refresh_each_turn: true
+  continuous_route: true
+victory:
+  nato_capture: flag_deir_ez_zor
+  pact_capture: flag_haifa
+  time_limit: nato
+  pact_capture_immediate: true
+menu:
+  header:
+    en: '#US #SOV #medium{SYRIA 4X} Syria Regional Test'
+    ru: 'NA #US #SOV'
+  subtitle:
+    en: Aleppo
+    ru: NA
+  description:
+    en: NATO holds Aleppo while PACT approaches from the east.
+    ru: NA
+  side_forces:
+    nato:
+      en: '#US NATO ground forces'
+      ru: 'NA #US'
+    pact:
+      en: '#SOV PACT ground forces'
+      ru: 'NA #SOV'
+  image: artwork/menu/placeholder.png
+  attacker: pact
+  side_titles:
+    nato:
+      en: NATO
+      ru: NA
+    pact:
+      en: PACT
+      ru: NA

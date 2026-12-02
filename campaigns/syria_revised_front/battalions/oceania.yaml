@@ -1,0 +1,1474 @@
+schema: 1
+battalions:
+- id: us_mech_01
+  side: nato
+  definition:
+    country: US
+    name: 1st Mechanized Battalion
+    organization: Northern Group
+    formation:
+      division_id: oceania_us
+      division_text:
+        en: Oceania Expeditionary Force
+        ru: NA
+      regiment_id: oceania_us_north
+      emblem: Texture_Division_Emblem_US_194th_Armored_Brigade
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: M2_Bradley_IFV_US
+      icon: ifv
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: m2_bradley_leader_us
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: m35_supply_us
+          count: 5
+      - id: mortars
+        name: Mortars
+        hq: false
+        units:
+        - type: mortier_m29_81mm_us_in_m35_trans_us
+          count: 2
+    - id: company_a
+      name: A Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: rifles_half_dragon_us_in_m2_bradley_ifv_us
+          count: 2
+    - id: company_b
+      name: B Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: rifles_half_dragon_us_in_m2_bradley_ifv_us
+          count: 2
+    - id: company_c
+      name: C Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: rifles_half_dragon_us_in_m2_bradley_ifv_us
+          count: 2
+- id: us_mech_02
+  side: nato
+  definition:
+    country: US
+    name: 2nd Mechanized Battalion
+    organization: Northern Group
+    formation:
+      division_id: oceania_us
+      division_text:
+        en: Oceania Expeditionary Force
+        ru: NA
+      regiment_id: oceania_us_north
+      emblem: Texture_Division_Emblem_US_194th_Armored_Brigade
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: M2_Bradley_IFV_US
+      icon: ifv
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: m2_bradley_leader_us
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: m35_supply_us
+          count: 5
+      - id: mortars
+        name: Mortars
+        hq: false
+        units:
+        - type: mortier_m29_81mm_us_in_m35_trans_us
+          count: 2
+    - id: company_a
+      name: A Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: rifles_half_dragon_us_in_m2_bradley_ifv_us
+          count: 2
+    - id: company_b
+      name: B Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: rifles_half_dragon_us_in_m2_bradley_ifv_us
+          count: 2
+    - id: company_c
+      name: C Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: rifles_half_dragon_us_in_m2_bradley_ifv_us
+          count: 2
+- id: us_tank_01
+  side: nato
+  definition:
+    country: US
+    name: 1st Armor Battalion
+    organization: Northern Group
+    formation:
+      division_id: oceania_us
+      division_text:
+        en: Oceania Expeditionary Force
+        ru: NA
+      regiment_id: oceania_us_north
+      emblem: Texture_Division_Emblem_US_194th_Armored_Brigade
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: M1_Abrams_US
+      icon: Armor
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: m1_abrams_cmd_us
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: m35_supply_us
+          count: 5
+      - id: scouts
+        name: Scouts
+        hq: false
+        units:
+        - type: m151a2_scout_us
+          count: 2
+    - id: company_a
+      name: A Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: m1_abrams_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: m1_abrams_us
+          count: 3
+    - id: company_b
+      name: B Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: m1_abrams_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: m1_abrams_us
+          count: 3
+    - id: company_c
+      name: C Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: m1_abrams_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: m1_abrams_us
+          count: 3
+- id: us_art_01
+  side: nato
+  definition:
+    country: US
+    name: 1st Field Artillery
+    organization: Northern Group
+    formation:
+      division_id: oceania_us
+      division_text:
+        en: Oceania Expeditionary Force
+        ru: NA
+      regiment_id: oceania_us_north
+      emblem: Texture_Division_Emblem_US_194th_Armored_Brigade
+    strategic:
+      type: mechanized
+      battle_role: ground_support
+      visual:
+        unit: M109A2_HOWZ_US
+      icon: howitzer
+      support:
+        kind: artillery
+        radius_ap: 16
+    initial_state:
+      fatigue: 0
+      action_points: 5
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: m577_us
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: m35_supply_us
+          count: 8
+    - id: company_a
+      name: A Battery
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: m109a2_howz_us
+          count: 4
+    - id: company_b
+      name: B Battery
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: m109a2_howz_us
+          count: 4
+- id: us_aa_01
+  side: nato
+  definition:
+    country: US
+    name: 1st Air Defense
+    organization: Northern Group
+    formation:
+      division_id: oceania_us
+      division_text:
+        en: Oceania Expeditionary Force
+        ru: NA
+      regiment_id: oceania_us_north
+      emblem: Texture_Division_Emblem_US_194th_Armored_Brigade
+    strategic:
+      type: mechanized
+      battle_role: auxiliary_support
+      visual:
+        unit: M163_PIVADS_US
+      icon: AA
+      support:
+        kind: air_defence
+        radius_ap: 12
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: m577_us
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: m35_supply_us
+          count: 5
+    - id: company_a
+      name: A Air Defense
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: m163_pivads_us
+          count: 3
+        - type: m48_chaparral_mim72f_us
+          count: 2
+    - id: company_b
+      name: B Air Defense
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: m163_pivads_us
+          count: 3
+        - type: m48_chaparral_mim72f_us
+          count: 2
+- id: us_mech_03
+  side: nato
+  definition:
+    country: US
+    name: 3rd Mechanized Battalion
+    organization: Southern Group
+    formation:
+      division_id: oceania_us
+      division_text:
+        en: Oceania Expeditionary Force
+        ru: NA
+      regiment_id: oceania_us_south
+      emblem: Texture_Division_Emblem_US_194th_Armored_Brigade
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: M2_Bradley_IFV_US
+      icon: ifv
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: m2_bradley_leader_us
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: m35_supply_us
+          count: 5
+      - id: mortars
+        name: Mortars
+        hq: false
+        units:
+        - type: mortier_m29_81mm_us_in_m35_trans_us
+          count: 2
+    - id: company_a
+      name: A Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: rifles_half_dragon_us_in_m2_bradley_ifv_us
+          count: 2
+    - id: company_b
+      name: B Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: rifles_half_dragon_us_in_m2_bradley_ifv_us
+          count: 2
+    - id: company_c
+      name: C Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: rifles_half_dragon_us_in_m2_bradley_ifv_us
+          count: 2
+- id: us_mech_04
+  side: nato
+  definition:
+    country: US
+    name: 4th Mechanized Battalion
+    organization: Southern Group
+    formation:
+      division_id: oceania_us
+      division_text:
+        en: Oceania Expeditionary Force
+        ru: NA
+      regiment_id: oceania_us_south
+      emblem: Texture_Division_Emblem_US_194th_Armored_Brigade
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: M2_Bradley_IFV_US
+      icon: ifv
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: m2_bradley_leader_us
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: m35_supply_us
+          count: 5
+      - id: mortars
+        name: Mortars
+        hq: false
+        units:
+        - type: mortier_m29_81mm_us_in_m35_trans_us
+          count: 2
+    - id: company_a
+      name: A Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: rifles_half_dragon_us_in_m2_bradley_ifv_us
+          count: 2
+    - id: company_b
+      name: B Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: rifles_half_dragon_us_in_m2_bradley_ifv_us
+          count: 2
+    - id: company_c
+      name: C Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: rifles_half_dragon_us_in_m2_bradley_ifv_us
+          count: 2
+- id: us_tank_02
+  side: nato
+  definition:
+    country: US
+    name: 2nd Armor Battalion
+    organization: Southern Group
+    formation:
+      division_id: oceania_us
+      division_text:
+        en: Oceania Expeditionary Force
+        ru: NA
+      regiment_id: oceania_us_south
+      emblem: Texture_Division_Emblem_US_194th_Armored_Brigade
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: M1_Abrams_US
+      icon: Armor
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: m1_abrams_cmd_us
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: m35_supply_us
+          count: 5
+      - id: scouts
+        name: Scouts
+        hq: false
+        units:
+        - type: m151a2_scout_us
+          count: 2
+    - id: company_a
+      name: A Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: m1_abrams_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: m1_abrams_us
+          count: 3
+    - id: company_b
+      name: B Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: m1_abrams_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: m1_abrams_us
+          count: 3
+    - id: company_c
+      name: C Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: m1_abrams_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: m1_abrams_us
+          count: 3
+- id: us_line_01
+  side: nato
+  definition:
+    country: US
+    name: 1st Line Infantry
+    organization: Southern Group
+    formation:
+      division_id: oceania_us
+      division_text:
+        en: Oceania Expeditionary Force
+        ru: NA
+      regiment_id: oceania_us_south
+      emblem: Texture_Division_Emblem_US_194th_Armored_Brigade
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: Rifles_LAW_US
+      icon: Infantry
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: rifles_cmd_us_in_m35_trans_us
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: m35_supply_us
+          count: 5
+      - id: mortars
+        name: Mortars
+        hq: false
+        units:
+        - type: mortier_m29_81mm_us_in_m35_trans_us
+          count: 2
+    - id: company_a
+      name: A Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_law_us_in_m35_trans_us
+          count: 4
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_law_us_in_m35_trans_us
+          count: 4
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: hmgteam_m60_us_in_m151_mutt_trans_us
+          count: 2
+    - id: company_b
+      name: B Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_law_us_in_m35_trans_us
+          count: 4
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_law_us_in_m35_trans_us
+          count: 4
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: hmgteam_m60_us_in_m151_mutt_trans_us
+          count: 2
+- id: us_line_02
+  side: nato
+  definition:
+    country: US
+    name: 2nd Line Infantry
+    organization: Southern Group
+    formation:
+      division_id: oceania_us
+      division_text:
+        en: Oceania Expeditionary Force
+        ru: NA
+      regiment_id: oceania_us_south
+      emblem: Texture_Division_Emblem_US_194th_Armored_Brigade
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: Rifles_LAW_US
+      icon: Infantry
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: rifles_cmd_us_in_m35_trans_us
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: m35_supply_us
+          count: 5
+      - id: mortars
+        name: Mortars
+        hq: false
+        units:
+        - type: mortier_m29_81mm_us_in_m35_trans_us
+          count: 2
+    - id: company_a
+      name: A Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_law_us_in_m35_trans_us
+          count: 4
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_law_us_in_m35_trans_us
+          count: 4
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: hmgteam_m60_us_in_m151_mutt_trans_us
+          count: 2
+    - id: company_b
+      name: B Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_law_us_in_m35_trans_us
+          count: 4
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_law_us_in_m35_trans_us
+          count: 4
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: hmgteam_m60_us_in_m151_mutt_trans_us
+          count: 2
+- id: us_aa_02
+  side: nato
+  definition:
+    country: US
+    name: 2nd Air Defense
+    organization: Southern Group
+    formation:
+      division_id: oceania_us
+      division_text:
+        en: Oceania Expeditionary Force
+        ru: NA
+      regiment_id: oceania_us_south
+      emblem: Texture_Division_Emblem_US_194th_Armored_Brigade
+    strategic:
+      type: mechanized
+      battle_role: auxiliary_support
+      visual:
+        unit: M163_PIVADS_US
+      icon: AA
+      support:
+        kind: air_defence
+        radius_ap: 12
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: m577_us
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: m35_supply_us
+          count: 5
+    - id: company_a
+      name: A Air Defense
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: m163_pivads_us
+          count: 3
+        - type: m48_chaparral_mim72f_us
+          count: 2
+    - id: company_b
+      name: B Air Defense
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: m163_pivads_us
+          count: 3
+        - type: m48_chaparral_mim72f_us
+          count: 2
+- id: us_tank_03
+  side: nato
+  definition:
+    country: US
+    name: 3rd Armor Battalion
+    organization: Northern Reserve
+    formation:
+      division_id: oceania_us
+      division_text:
+        en: Oceania Expeditionary Force
+        ru: NA
+      regiment_id: oceania_us_north_rear
+      emblem: Texture_Division_Emblem_US_194th_Armored_Brigade
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: M1_Abrams_US
+      icon: Armor
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: m1_abrams_cmd_us
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: m35_supply_us
+          count: 5
+      - id: scouts
+        name: Scouts
+        hq: false
+        units:
+        - type: m151a2_scout_us
+          count: 2
+    - id: company_a
+      name: A Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: m1_abrams_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: m1_abrams_us
+          count: 3
+    - id: company_b
+      name: B Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: m1_abrams_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: m1_abrams_us
+          count: 3
+    - id: company_c
+      name: C Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: m1_abrams_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: m1_abrams_us
+          count: 3
+- id: us_mech_05
+  side: nato
+  definition:
+    country: US
+    name: 5th Mechanized Battalion
+    organization: Northern Reserve
+    formation:
+      division_id: oceania_us
+      division_text:
+        en: Oceania Expeditionary Force
+        ru: NA
+      regiment_id: oceania_us_north_rear
+      emblem: Texture_Division_Emblem_US_194th_Armored_Brigade
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: M2_Bradley_IFV_US
+      icon: ifv
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: m2_bradley_leader_us
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: m35_supply_us
+          count: 5
+      - id: mortars
+        name: Mortars
+        hq: false
+        units:
+        - type: mortier_m29_81mm_us_in_m35_trans_us
+          count: 2
+    - id: company_a
+      name: A Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: rifles_half_dragon_us_in_m2_bradley_ifv_us
+          count: 2
+    - id: company_b
+      name: B Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: rifles_half_dragon_us_in_m2_bradley_ifv_us
+          count: 2
+    - id: company_c
+      name: C Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: rifles_half_dragon_us_in_m2_bradley_ifv_us
+          count: 2
+- id: us_tank_04
+  side: nato
+  definition:
+    country: US
+    name: 4th Armor Battalion
+    organization: Southern Reserve
+    formation:
+      division_id: oceania_us
+      division_text:
+        en: Oceania Expeditionary Force
+        ru: NA
+      regiment_id: oceania_us_south_rear
+      emblem: Texture_Division_Emblem_US_194th_Armored_Brigade
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: M1_Abrams_US
+      icon: Armor
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: m1_abrams_cmd_us
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: m35_supply_us
+          count: 5
+      - id: scouts
+        name: Scouts
+        hq: false
+        units:
+        - type: m151a2_scout_us
+          count: 2
+    - id: company_a
+      name: A Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: m1_abrams_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: m1_abrams_us
+          count: 3
+    - id: company_b
+      name: B Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: m1_abrams_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: m1_abrams_us
+          count: 3
+    - id: company_c
+      name: C Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: m1_abrams_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: m1_abrams_us
+          count: 3
+- id: us_mech_06
+  side: nato
+  definition:
+    country: US
+    name: 6th Mechanized Battalion
+    organization: Southern Reserve
+    formation:
+      division_id: oceania_us
+      division_text:
+        en: Oceania Expeditionary Force
+        ru: NA
+      regiment_id: oceania_us_south_rear
+      emblem: Texture_Division_Emblem_US_194th_Armored_Brigade
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: M2_Bradley_IFV_US
+      icon: ifv
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: m2_bradley_leader_us
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: m35_supply_us
+          count: 5
+      - id: mortars
+        name: Mortars
+        hq: false
+        units:
+        - type: mortier_m29_81mm_us_in_m35_trans_us
+          count: 2
+    - id: company_a
+      name: A Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: rifles_half_dragon_us_in_m2_bradley_ifv_us
+          count: 2
+    - id: company_b
+      name: B Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: rifles_half_dragon_us_in_m2_bradley_ifv_us
+          count: 2
+    - id: company_c
+      name: C Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: rifles_half_law_us_in_m2_bradley_ifv_us
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: rifles_half_dragon_us_in_m2_bradley_ifv_us
+          count: 2
+- id: us_art_02
+  side: nato
+  definition:
+    country: US
+    name: 2nd Field Artillery
+    organization: Southern Reserve
+    formation:
+      division_id: oceania_us
+      division_text:
+        en: Oceania Expeditionary Force
+        ru: NA
+      regiment_id: oceania_us_south_rear
+      emblem: Texture_Division_Emblem_US_194th_Armored_Brigade
+    strategic:
+      type: mechanized
+      battle_role: ground_support
+      visual:
+        unit: M109A2_HOWZ_US
+      icon: howitzer
+      support:
+        kind: artillery
+        radius_ap: 16
+    initial_state:
+      fatigue: 0
+      action_points: 5
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: m577_us
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: m35_supply_us
+          count: 8
+    - id: company_a
+      name: A Battery
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: m109a2_howz_us
+          count: 4
+    - id: company_b
+      name: B Battery
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: m109a2_howz_us
+          count: 4

@@ -26,6 +26,7 @@ from .strategic_map_contract import StrategicMapContract, validate_campaign_grid
 SCHEMA = 1
 SIDES = {"nato", "pact"}
 AI_ORDERS = {"attack", "defend", "counterattack", "hold", "move_to", "reserve", "support", "air_support"}
+MIN_ARTILLERY_SUPPORT_RADIUS_AP = 4.0
 _ID = re.compile(r"[a-z][a-z0-9_]*\Z")
 _GUID_NAMESPACE = uuid.UUID("712f2b7e-6e84-50e5-985d-8929f37b83c7")
 
@@ -210,6 +211,8 @@ def _compile_oob(row, campaign_id, catalog, pack_signatures, map_scale=1):
     if "support" in result["strategic"]:
         support = result["strategic"]["support"]
         support["radius_ap"] = scale_support_radius(support["radius_ap"], map_scale)
+        if support["kind"] == "artillery":
+            support["radius_ap"] = max(support["radius_ap"], MIN_ARTILLERY_SUPPORT_RADIUS_AP)
         validate_strategy(result["strategic"])
     identity = "AGF_" + hashlib.sha256(f"{campaign_id}:{row['id']}".encode()).hexdigest()[:16]
     def token(*parts):

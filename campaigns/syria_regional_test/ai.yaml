@@ -1,0 +1,45 @@
+schema: 1
+orders:
+- unit: dep_bn_1st_armor_battalion
+  type: defend
+  target: flag_aleppo
+  start_turn: 1
+- unit: dep_bn_1st_mechanized_battalion
+  type: defend
+  target: aleppo_southeast
+  start_turn: 1
+- unit: dep_bn_8th_armored_cavalry
+  type: defend
+  target: aleppo_north
+  start_turn: 1
+- unit: dep_bn_1st_artillery_2
+  type: support
+  target: blue_artillery
+  start_turn: 1
+- unit: dep_northern_hawk_site
+  type: support
+  target: blue_air_defence
+  start_turn: 1
+- unit: dep_bn_1st_motor_rifle_battalion
+  type: attack
+  target: flag_aleppo
+  start_turn: 1
+- unit: dep_bn_2nd_motor_rifle_battalion
+  type: attack
+  target: flag_aleppo
+  start_turn: 1
+- unit: dep_bn_3rd_motor_rifle_battalion
+  type: attack
+  target: flag_aleppo
+  start_turn: 1
+  route:
+  - aleppo_east_approach
+  - flag_aleppo
+- unit: dep_bn_1st_artillery
+  type: support
+  target: red_artillery
+  start_turn: 1
+- unit: dep_northern_sa_6_site_1
+  type: support
+  target: red_air_defence
+  start_turn: 1

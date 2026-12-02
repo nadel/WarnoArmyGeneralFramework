@@ -16,9 +16,11 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 import rasterio
 from rasterio.enums import Resampling
+from rasterio.features import rasterize
 from rasterio.transform import from_bounds
 from rasterio.warp import reproject
 from shapely import wkb
+from shapely.geometry import box
 
 
 EARTH_RADIUS = 6378137.0
@@ -250,6 +252,8 @@ _ROAD_TIER_BY_FCLASS = {
     for kind in kinds
 }
 
+_STRATEGIC_ROAD_CLASSES = tuple(kind for kinds, _, _, _ in _ROAD_TIERS[-2:] for kind in kinds)
+
 _ROAD_CLASSES_BY_DETAIL = {
     'major': tuple(
         kind
@@ -292,6 +296,29 @@ def _road_style_for_tier(tier, zoom):
     zoom_bucket = 10 if zoom <= 10 else 11 if zoom == 11 else 12
     width_px, border_width = widths[zoom_bucket]
     return width_px, inside, border, border_width
+
+
+def _replace_strategic_roads(cells, geometries, bounds, dimensions):
+    width, height = dimensions
+    extent = box(*bounds)
+    lines = []
+    for geometry in geometries:
+        clipped = geometry if extent.covers(geometry) else extent.intersection(geometry)
+        lines.extend(part for part in _parts(clipped)
+                     if part.geom_type == 'LineString' and part.length > 0)
+    roads = rasterize(lines, out_shape=(height, width), transform=from_bounds(*bounds, width, height),
+                      all_touched=True, dtype='uint8')
+    road_cells = water_cells_skipped = 0
+    for cell in cells:
+        cell.pop('road', None)
+        if roads[cell['row'], cell['column']]:
+            if cell['terrain'] == 'StrategicWater':
+                water_cells_skipped += 1
+            else:
+                cell['road'] = True
+                road_cells += 1
+    return {'classes': list(_STRATEGIC_ROAD_CLASSES), 'road_cells': road_cells,
+            'water_cells_skipped': water_cells_skipped}
 
 
 def _world_copy(source, src_transform, src_shape, bounds, destination_size):
@@ -427,9 +454,12 @@ def render_osm_tiles(geopackage, geotiff, bounds_wgs84, destination, *, zoom=Non
                 counts['railways'] = counts.get('railways', 0) + 1
         road_count = 0
         roads_by_tier = {}
+        strategic_roads = []
         allowed_roads = _ROAD_CLASSES_BY_DETAIL[resolved_road_detail]
         for database in databases:
             for geometry, kind, _ in _rows(database, 'gis_osm_roads_free', resolved_bounds, fclasses=allowed_roads):
+                if kind in _STRATEGIC_ROAD_CLASSES:
+                    strategic_roads.append(geometry)
                 tier = _ROAD_TIER_BY_FCLASS.get(kind, 0)
                 road_count += 1
                 for part in _parts(geometry):
@@ -517,6 +547,7 @@ def render_osm_tiles(geopackage, geotiff, bounds_wgs84, destination, *, zoom=Non
                     kind = 'StrategicPlain'
                 terrain.append({'row': row, 'column': column, 'terrain': kind})
                 counts_by_terrain[kind] = counts_by_terrain.get(kind, 0) + 1
+        strategic_road_report = _replace_strategic_roads(terrain, strategic_roads, resolved_bounds, grid_dimensions)
         (staged / 'strategic-grid-cells.json').write_text(json.dumps(terrain) + '\n', encoding='utf-8')
         source_hashes = [_sha256(path) for path in geopackages]
         report = {'format': 'agf-osm-raster-tiles/v1',
@@ -532,6 +563,7 @@ def render_osm_tiles(geopackage, geotiff, bounds_wgs84, destination, *, zoom=Non
                   'grid_dimensions': {'width': grid_width, 'height': grid_height},
                   'labels_rendered': render_labels,
                   'road_detail': {'requested': road_detail, 'resolved': resolved_road_detail},
+                  'strategic_roads': strategic_road_report,
                   'source_attribution': 'Map data © OpenStreetMap contributors (ODbL)',
                   'feature_counts': counts, 'terrain_cells': counts_by_terrain,
                   'mountain_forest_cells': mountain_forest_cells,

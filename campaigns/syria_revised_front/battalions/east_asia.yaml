@@ -1,0 +1,2099 @@
+schema: 1
+battalions:
+- id: sov_motor_01
+  side: pact
+  definition:
+    country: SOV
+    name: 1st Motor Rifle Battalion
+    organization: Northern Group
+    formation:
+      division_id: east_asia_sov
+      division_text:
+        en: East Asia Plateau Army
+        ru: NA
+      regiment_id: east_asia_sov_north
+      emblem: Texture_Division_Emblem_SOV_79_gvTD
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: BTR_70_SOV
+      icon: apc
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: motrifles_cmd_sov_in_btr_70_sov
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: ural_4320_sov
+          count: 5
+      - id: mortars
+        name: Mortars
+        hq: false
+        units:
+        - type: mortier_2b9_vasilek_nonpara_sov_in_mtlb_transp_sov
+          count: 2
+    - id: company_a
+      name: A Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: motrifles_btr_sov_in_btr_70_sov
+          count: 4
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: motrifles_btr_sov_in_btr_70_sov
+          count: 4
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: hmgteam_ags17_sov_in_ural_4320_trans_sov
+          count: 2
+    - id: company_b
+      name: B Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: motrifles_btr_sov_in_btr_70_sov
+          count: 4
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: motrifles_btr_sov_in_btr_70_sov
+          count: 4
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: hmgteam_ags17_sov_in_ural_4320_trans_sov
+          count: 2
+- id: sov_motor_02
+  side: pact
+  definition:
+    country: SOV
+    name: 2nd Motor Rifle Battalion
+    organization: Northern Group
+    formation:
+      division_id: east_asia_sov
+      division_text:
+        en: East Asia Plateau Army
+        ru: NA
+      regiment_id: east_asia_sov_north
+      emblem: Texture_Division_Emblem_SOV_79_gvTD
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: BTR_70_SOV
+      icon: apc
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: motrifles_cmd_sov_in_btr_70_sov
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: ural_4320_sov
+          count: 5
+      - id: mortars
+        name: Mortars
+        hq: false
+        units:
+        - type: mortier_2b9_vasilek_nonpara_sov_in_mtlb_transp_sov
+          count: 2
+    - id: company_a
+      name: A Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: motrifles_btr_sov_in_btr_70_sov
+          count: 4
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: motrifles_btr_sov_in_btr_70_sov
+          count: 4
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: hmgteam_ags17_sov_in_ural_4320_trans_sov
+          count: 2
+    - id: company_b
+      name: B Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: motrifles_btr_sov_in_btr_70_sov
+          count: 4
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: motrifles_btr_sov_in_btr_70_sov
+          count: 4
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: hmgteam_ags17_sov_in_ural_4320_trans_sov
+          count: 2
+- id: sov_t72_01
+  side: pact
+  definition:
+    country: SOV
+    name: 1st Tank Battalion
+    organization: Northern Group
+    formation:
+      division_id: east_asia_sov
+      division_text:
+        en: East Asia Plateau Army
+        ru: NA
+      regiment_id: east_asia_sov_north
+      emblem: Texture_Division_Emblem_SOV_79_gvTD
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: T72M1_SOV
+      icon: Armor
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: t72m1_cmd_sov
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: ural_4320_sov
+          count: 5
+      - id: scouts
+        name: Scouts
+        hq: false
+        units:
+        - type: brdm_2_sov
+          count: 2
+    - id: company_a
+      name: A Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+    - id: company_b
+      name: B Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+    - id: company_c
+      name: C Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+- id: sov_recon_01
+  side: pact
+  definition:
+    country: SOV
+    name: 1st Recon Battalion
+    organization: Northern Group
+    formation:
+      division_id: east_asia_sov
+      division_text:
+        en: East Asia Plateau Army
+        ru: NA
+      regiment_id: east_asia_sov_north
+      emblem: Texture_Division_Emblem_SOV_79_gvTD
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: BRDM_2_SOV
+      icon: reco
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: uaz_469_cmd_sov
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: ural_4320_sov
+          count: 5
+    - id: company_a
+      name: A Recon Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: brdm_2_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: scout_sov_in_uaz_469_sov
+          count: 3
+    - id: company_b
+      name: B Recon Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: brdm_2_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: scout_sov_in_uaz_469_sov
+          count: 3
+- id: sov_aa_01
+  side: pact
+  definition:
+    country: SOV
+    name: 1st Air Defense
+    organization: Northern Group
+    formation:
+      division_id: east_asia_sov
+      division_text:
+        en: East Asia Plateau Army
+        ru: NA
+      regiment_id: east_asia_sov_north
+      emblem: Texture_Division_Emblem_SOV_79_gvTD
+    strategic:
+      type: mechanized
+      battle_role: auxiliary_support
+      visual:
+        unit: ZSU_23_Shilka_early_SOV
+      icon: AA
+      support:
+        kind: air_defence
+        radius_ap: 12
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: uaz_469_cmd_sov
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: ural_4320_sov
+          count: 5
+    - id: company_a
+      name: A Air Defense
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: zsu_23_shilka_early_sov
+          count: 3
+        - type: mtlb_strela10_sov
+          count: 2
+    - id: company_b
+      name: B Air Defense
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: zsu_23_shilka_early_sov
+          count: 3
+        - type: mtlb_strela10_sov
+          count: 2
+- id: sov_t80_01
+  side: pact
+  definition:
+    country: SOV
+    name: 2nd Tank Battalion
+    organization: Central Group
+    formation:
+      division_id: east_asia_sov
+      division_text:
+        en: East Asia Plateau Army
+        ru: NA
+      regiment_id: east_asia_sov_center
+      emblem: Texture_Division_Emblem_SOV_79_gvTD
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: T80B_SOV
+      icon: Armor_heavy
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: t80b_cmd_sov
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: ural_4320_sov
+          count: 5
+      - id: scouts
+        name: Scouts
+        hq: false
+        units:
+        - type: brdm_2_sov
+          count: 2
+    - id: company_a
+      name: A Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: t80b_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: t80b_sov
+          count: 3
+    - id: company_b
+      name: B Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: t80b_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: t80b_sov
+          count: 3
+    - id: company_c
+      name: C Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: t80b_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: t80b_sov
+          count: 3
+- id: sov_t80_02
+  side: pact
+  definition:
+    country: SOV
+    name: 3rd Tank Battalion
+    organization: Central Group
+    formation:
+      division_id: east_asia_sov
+      division_text:
+        en: East Asia Plateau Army
+        ru: NA
+      regiment_id: east_asia_sov_center
+      emblem: Texture_Division_Emblem_SOV_79_gvTD
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: T80B_SOV
+      icon: Armor_heavy
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: t80b_cmd_sov
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: ural_4320_sov
+          count: 5
+      - id: scouts
+        name: Scouts
+        hq: false
+        units:
+        - type: brdm_2_sov
+          count: 2
+    - id: company_a
+      name: A Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: t80b_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: t80b_sov
+          count: 3
+    - id: company_b
+      name: B Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: t80b_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: t80b_sov
+          count: 3
+    - id: company_c
+      name: C Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: t80b_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: t80b_sov
+          count: 3
+- id: sov_recon_02
+  side: pact
+  definition:
+    country: SOV
+    name: 2nd Recon Battalion
+    organization: Central Group
+    formation:
+      division_id: east_asia_sov
+      division_text:
+        en: East Asia Plateau Army
+        ru: NA
+      regiment_id: east_asia_sov_center
+      emblem: Texture_Division_Emblem_SOV_79_gvTD
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: BRDM_2_SOV
+      icon: reco
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: uaz_469_cmd_sov
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: ural_4320_sov
+          count: 5
+    - id: company_a
+      name: A Recon Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: brdm_2_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: scout_sov_in_uaz_469_sov
+          count: 3
+    - id: company_b
+      name: B Recon Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: brdm_2_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: scout_sov_in_uaz_469_sov
+          count: 3
+- id: sov_t72_02
+  side: pact
+  definition:
+    country: SOV
+    name: 4th Tank Battalion
+    organization: Central Group
+    formation:
+      division_id: east_asia_sov
+      division_text:
+        en: East Asia Plateau Army
+        ru: NA
+      regiment_id: east_asia_sov_center
+      emblem: Texture_Division_Emblem_SOV_79_gvTD
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: T72M1_SOV
+      icon: Armor
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: t72m1_cmd_sov
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: ural_4320_sov
+          count: 5
+      - id: scouts
+        name: Scouts
+        hq: false
+        units:
+        - type: brdm_2_sov
+          count: 2
+    - id: company_a
+      name: A Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+    - id: company_b
+      name: B Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+    - id: company_c
+      name: C Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+- id: sov_t72_03
+  side: pact
+  definition:
+    country: SOV
+    name: 5th Tank Battalion
+    organization: Central Group
+    formation:
+      division_id: east_asia_sov
+      division_text:
+        en: East Asia Plateau Army
+        ru: NA
+      regiment_id: east_asia_sov_center
+      emblem: Texture_Division_Emblem_SOV_79_gvTD
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: T72M1_SOV
+      icon: Armor
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: t72m1_cmd_sov
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: ural_4320_sov
+          count: 5
+      - id: scouts
+        name: Scouts
+        hq: false
+        units:
+        - type: brdm_2_sov
+          count: 2
+    - id: company_a
+      name: A Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+    - id: company_b
+      name: B Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+    - id: company_c
+      name: C Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+- id: sov_mech_01
+  side: pact
+  definition:
+    country: SOV
+    name: 1st Mechanized Battalion
+    organization: Central Group
+    formation:
+      division_id: east_asia_sov
+      division_text:
+        en: East Asia Plateau Army
+        ru: NA
+      regiment_id: east_asia_sov_center
+      emblem: Texture_Division_Emblem_SOV_79_gvTD
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: BMP_2_SOV
+      icon: ifv
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: bmp_2_cmd_sov
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: ural_4320_sov
+          count: 5
+      - id: mortars
+        name: Mortars
+        hq: false
+        units:
+        - type: mortier_2b9_vasilek_nonpara_sov_in_mtlb_transp_sov
+          count: 2
+    - id: company_a
+      name: A Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: brdm_2_konkurs_sov
+          count: 2
+    - id: company_b
+      name: B Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: brdm_2_konkurs_sov
+          count: 2
+    - id: company_c
+      name: C Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: brdm_2_konkurs_sov
+          count: 2
+- id: sov_mech_02
+  side: pact
+  definition:
+    country: SOV
+    name: 2nd Mechanized Battalion
+    organization: Central Group
+    formation:
+      division_id: east_asia_sov
+      division_text:
+        en: East Asia Plateau Army
+        ru: NA
+      regiment_id: east_asia_sov_center
+      emblem: Texture_Division_Emblem_SOV_79_gvTD
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: BMP_2_SOV
+      icon: ifv
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: bmp_2_cmd_sov
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: ural_4320_sov
+          count: 5
+      - id: mortars
+        name: Mortars
+        hq: false
+        units:
+        - type: mortier_2b9_vasilek_nonpara_sov_in_mtlb_transp_sov
+          count: 2
+    - id: company_a
+      name: A Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: brdm_2_konkurs_sov
+          count: 2
+    - id: company_b
+      name: B Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: brdm_2_konkurs_sov
+          count: 2
+    - id: company_c
+      name: C Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: brdm_2_konkurs_sov
+          count: 2
+- id: sov_mech_03
+  side: pact
+  definition:
+    country: SOV
+    name: 3rd Mechanized Battalion
+    organization: Central Group
+    formation:
+      division_id: east_asia_sov
+      division_text:
+        en: East Asia Plateau Army
+        ru: NA
+      regiment_id: east_asia_sov_center
+      emblem: Texture_Division_Emblem_SOV_79_gvTD
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: BMP_2_SOV
+      icon: ifv
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: bmp_2_cmd_sov
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: ural_4320_sov
+          count: 5
+      - id: mortars
+        name: Mortars
+        hq: false
+        units:
+        - type: mortier_2b9_vasilek_nonpara_sov_in_mtlb_transp_sov
+          count: 2
+    - id: company_a
+      name: A Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: brdm_2_konkurs_sov
+          count: 2
+    - id: company_b
+      name: B Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: brdm_2_konkurs_sov
+          count: 2
+    - id: company_c
+      name: C Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: brdm_2_konkurs_sov
+          count: 2
+- id: sov_art_01
+  side: pact
+  definition:
+    country: SOV
+    name: 1st Self-Propelled Artillery
+    organization: Central Group
+    formation:
+      division_id: east_asia_sov
+      division_text:
+        en: East Asia Plateau Army
+        ru: NA
+      regiment_id: east_asia_sov_center
+      emblem: Texture_Division_Emblem_SOV_79_gvTD
+    strategic:
+      type: mechanized
+      battle_role: ground_support
+      visual:
+        unit: 2S1_Gvozdika_SOV
+      icon: howitzer
+      support:
+        kind: artillery
+        radius_ap: 16
+    initial_state:
+      fatigue: 0
+      action_points: 5
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: uaz_469_cmd_sov
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: ural_4320_sov
+          count: 8
+    - id: company_a
+      name: A Battery
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: 2s1_gvozdika_sov
+          count: 4
+    - id: company_b
+      name: B Battery
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: 2s1_gvozdika_sov
+          count: 4
+- id: sov_aa_02
+  side: pact
+  definition:
+    country: SOV
+    name: 2nd Air Defense
+    organization: Central Group
+    formation:
+      division_id: east_asia_sov
+      division_text:
+        en: East Asia Plateau Army
+        ru: NA
+      regiment_id: east_asia_sov_center
+      emblem: Texture_Division_Emblem_SOV_79_gvTD
+    strategic:
+      type: mechanized
+      battle_role: auxiliary_support
+      visual:
+        unit: ZSU_23_Shilka_early_SOV
+      icon: AA
+      support:
+        kind: air_defence
+        radius_ap: 12
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: uaz_469_cmd_sov
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: ural_4320_sov
+          count: 5
+    - id: company_a
+      name: A Air Defense
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: zsu_23_shilka_early_sov
+          count: 3
+        - type: mtlb_strela10_sov
+          count: 2
+    - id: company_b
+      name: B Air Defense
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: zsu_23_shilka_early_sov
+          count: 3
+        - type: mtlb_strela10_sov
+          count: 2
+- id: sov_motor_03
+  side: pact
+  definition:
+    country: SOV
+    name: 3rd Motor Rifle Battalion
+    organization: Southern Group
+    formation:
+      division_id: east_asia_sov
+      division_text:
+        en: East Asia Plateau Army
+        ru: NA
+      regiment_id: east_asia_sov_south
+      emblem: Texture_Division_Emblem_SOV_79_gvTD
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: BTR_70_SOV
+      icon: apc
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: motrifles_cmd_sov_in_btr_70_sov
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: ural_4320_sov
+          count: 5
+      - id: mortars
+        name: Mortars
+        hq: false
+        units:
+        - type: mortier_2b9_vasilek_nonpara_sov_in_mtlb_transp_sov
+          count: 2
+    - id: company_a
+      name: A Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: motrifles_btr_sov_in_btr_70_sov
+          count: 4
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: motrifles_btr_sov_in_btr_70_sov
+          count: 4
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: hmgteam_ags17_sov_in_ural_4320_trans_sov
+          count: 2
+    - id: company_b
+      name: B Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: motrifles_btr_sov_in_btr_70_sov
+          count: 4
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: motrifles_btr_sov_in_btr_70_sov
+          count: 4
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: hmgteam_ags17_sov_in_ural_4320_trans_sov
+          count: 2
+- id: sov_motor_04
+  side: pact
+  definition:
+    country: SOV
+    name: 4th Motor Rifle Battalion
+    organization: Southern Group
+    formation:
+      division_id: east_asia_sov
+      division_text:
+        en: East Asia Plateau Army
+        ru: NA
+      regiment_id: east_asia_sov_south
+      emblem: Texture_Division_Emblem_SOV_79_gvTD
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: BTR_70_SOV
+      icon: apc
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: motrifles_cmd_sov_in_btr_70_sov
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: ural_4320_sov
+          count: 5
+      - id: mortars
+        name: Mortars
+        hq: false
+        units:
+        - type: mortier_2b9_vasilek_nonpara_sov_in_mtlb_transp_sov
+          count: 2
+    - id: company_a
+      name: A Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: motrifles_btr_sov_in_btr_70_sov
+          count: 4
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: motrifles_btr_sov_in_btr_70_sov
+          count: 4
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: hmgteam_ags17_sov_in_ural_4320_trans_sov
+          count: 2
+    - id: company_b
+      name: B Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: motrifles_btr_sov_in_btr_70_sov
+          count: 4
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: motrifles_btr_sov_in_btr_70_sov
+          count: 4
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: hmgteam_ags17_sov_in_ural_4320_trans_sov
+          count: 2
+- id: sov_t72_04
+  side: pact
+  definition:
+    country: SOV
+    name: 6th Tank Battalion
+    organization: Southern Group
+    formation:
+      division_id: east_asia_sov
+      division_text:
+        en: East Asia Plateau Army
+        ru: NA
+      regiment_id: east_asia_sov_south
+      emblem: Texture_Division_Emblem_SOV_79_gvTD
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: T72M1_SOV
+      icon: Armor
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: t72m1_cmd_sov
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: ural_4320_sov
+          count: 5
+      - id: scouts
+        name: Scouts
+        hq: false
+        units:
+        - type: brdm_2_sov
+          count: 2
+    - id: company_a
+      name: A Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+    - id: company_b
+      name: B Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+    - id: company_c
+      name: C Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+- id: sov_recon_03
+  side: pact
+  definition:
+    country: SOV
+    name: 3rd Recon Battalion
+    organization: Southern Group
+    formation:
+      division_id: east_asia_sov
+      division_text:
+        en: East Asia Plateau Army
+        ru: NA
+      regiment_id: east_asia_sov_south
+      emblem: Texture_Division_Emblem_SOV_79_gvTD
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: BRDM_2_SOV
+      icon: reco
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: uaz_469_cmd_sov
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: ural_4320_sov
+          count: 5
+    - id: company_a
+      name: A Recon Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: brdm_2_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: scout_sov_in_uaz_469_sov
+          count: 3
+    - id: company_b
+      name: B Recon Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: brdm_2_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: scout_sov_in_uaz_469_sov
+          count: 3
+- id: sov_aa_03
+  side: pact
+  definition:
+    country: SOV
+    name: 3rd Air Defense
+    organization: Southern Group
+    formation:
+      division_id: east_asia_sov
+      division_text:
+        en: East Asia Plateau Army
+        ru: NA
+      regiment_id: east_asia_sov_south
+      emblem: Texture_Division_Emblem_SOV_79_gvTD
+    strategic:
+      type: mechanized
+      battle_role: auxiliary_support
+      visual:
+        unit: ZSU_23_Shilka_early_SOV
+      icon: AA
+      support:
+        kind: air_defence
+        radius_ap: 12
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: uaz_469_cmd_sov
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: ural_4320_sov
+          count: 5
+    - id: company_a
+      name: A Air Defense
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: zsu_23_shilka_early_sov
+          count: 3
+        - type: mtlb_strela10_sov
+          count: 2
+    - id: company_b
+      name: B Air Defense
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: zsu_23_shilka_early_sov
+          count: 3
+        - type: mtlb_strela10_sov
+          count: 2
+- id: sov_t72_05
+  side: pact
+  definition:
+    country: SOV
+    name: 7th Tank Battalion
+    organization: Northern Reserve
+    formation:
+      division_id: east_asia_sov
+      division_text:
+        en: East Asia Plateau Army
+        ru: NA
+      regiment_id: east_asia_sov_north_rear
+      emblem: Texture_Division_Emblem_SOV_79_gvTD
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: T72M1_SOV
+      icon: Armor
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: t72m1_cmd_sov
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: ural_4320_sov
+          count: 5
+      - id: scouts
+        name: Scouts
+        hq: false
+        units:
+        - type: brdm_2_sov
+          count: 2
+    - id: company_a
+      name: A Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+    - id: company_b
+      name: B Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+    - id: company_c
+      name: C Tank Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: t72m1_sov
+          count: 3
+- id: sov_mech_04
+  side: pact
+  definition:
+    country: SOV
+    name: 4th Mechanized Battalion
+    organization: Northern Reserve
+    formation:
+      division_id: east_asia_sov
+      division_text:
+        en: East Asia Plateau Army
+        ru: NA
+      regiment_id: east_asia_sov_north_rear
+      emblem: Texture_Division_Emblem_SOV_79_gvTD
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: BMP_2_SOV
+      icon: ifv
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: bmp_2_cmd_sov
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: ural_4320_sov
+          count: 5
+      - id: mortars
+        name: Mortars
+        hq: false
+        units:
+        - type: mortier_2b9_vasilek_nonpara_sov_in_mtlb_transp_sov
+          count: 2
+    - id: company_a
+      name: A Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: brdm_2_konkurs_sov
+          count: 2
+    - id: company_b
+      name: B Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: brdm_2_konkurs_sov
+          count: 2
+    - id: company_c
+      name: C Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: brdm_2_konkurs_sov
+          count: 2
+- id: sov_mech_05
+  side: pact
+  definition:
+    country: SOV
+    name: 5th Mechanized Battalion
+    organization: Southern Reserve
+    formation:
+      division_id: east_asia_sov
+      division_text:
+        en: East Asia Plateau Army
+        ru: NA
+      regiment_id: east_asia_sov_south_rear
+      emblem: Texture_Division_Emblem_SOV_79_gvTD
+    strategic:
+      type: mechanized
+      battle_role: fighter
+      visual:
+        unit: BMP_2_SOV
+      icon: ifv
+    initial_state:
+      fatigue: 0
+      action_points: 12
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: bmp_2_cmd_sov
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: ural_4320_sov
+          count: 5
+      - id: mortars
+        name: Mortars
+        hq: false
+        units:
+        - type: mortier_2b9_vasilek_nonpara_sov_in_mtlb_transp_sov
+          count: 2
+    - id: company_a
+      name: A Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: brdm_2_konkurs_sov
+          count: 2
+    - id: company_b
+      name: B Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: brdm_2_konkurs_sov
+          count: 2
+    - id: company_c
+      name: C Rifle Company
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_2
+        name: Platoon 2
+        hq: false
+        units:
+        - type: motrifles_sov_in_bmp_2_sov
+          count: 3
+      - id: platoon_3
+        name: Platoon 3
+        hq: false
+        units:
+        - type: brdm_2_konkurs_sov
+          count: 2
+- id: sov_art_02
+  side: pact
+  definition:
+    country: SOV
+    name: 2nd Self-Propelled Artillery
+    organization: Southern Reserve
+    formation:
+      division_id: east_asia_sov
+      division_text:
+        en: East Asia Plateau Army
+        ru: NA
+      regiment_id: east_asia_sov_south_rear
+      emblem: Texture_Division_Emblem_SOV_79_gvTD
+    strategic:
+      type: mechanized
+      battle_role: ground_support
+      visual:
+        unit: 2S1_Gvozdika_SOV
+      icon: howitzer
+      support:
+        kind: artillery
+        radius_ap: 16
+    initial_state:
+      fatigue: 0
+      action_points: 5
+    companies:
+    - id: hq
+      name: Headquarters
+      hq: true
+      platoons:
+      - id: command
+        name: Command
+        hq: true
+        units:
+        - type: uaz_469_cmd_sov
+          count: 1
+      - id: supply
+        name: Supply
+        hq: false
+        units:
+        - type: ural_4320_sov
+          count: 8
+    - id: company_a
+      name: A Battery
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: 2s1_gvozdika_sov
+          count: 4
+    - id: company_b
+      name: B Battery
+      hq: false
+      platoons:
+      - id: platoon_1
+        name: Platoon 1
+        hq: false
+        units:
+        - type: 2s1_gvozdika_sov
+          count: 4

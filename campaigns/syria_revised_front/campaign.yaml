@@ -1,0 +1,103 @@
+schema: 1
+id: syria_revised_front
+template: syria_revised_front
+title:
+  en: The Revised Front
+  ru: NA
+summary:
+  en: Hold Al-Safirah, Salamiyah and Ad Dumayr. Control of two districts can win the campaign.
+  ru: NA
+turns: 8
+date:
+- 1984
+- 9
+- 7
+- 2
+score_to_win: 9
+sides:
+  nato:
+    countries:
+    - US
+    - UK
+    - FR
+    - RFA
+    playable: true
+  pact:
+    countries:
+    - SOV
+    playable: true
+ai_policy:
+  attack_radius: 2120
+  cooperate: true
+  refresh_each_turn: true
+  continuous_route: true
+  phase_orders:
+    us_tank_03:
+    - from_turn: 2
+      type: counterattack
+      target: salamiyah
+    us_mech_05:
+    - from_turn: 2
+      type: move_to
+      target: western_screen
+    us_tank_04:
+    - from_turn: 2
+      type: counterattack
+      target: ad_dumayr
+    us_mech_06:
+    - from_turn: 2
+      type: attack
+      target: ad_dumayr
+    us_art_02:
+    - from_turn: 2
+      type: move_to
+      target: damascus_approach
+    sov_t72_05:
+    - from_turn: 2
+      type: counterattack
+      target: al_safirah
+    sov_mech_04:
+    - from_turn: 2
+      type: attack
+      target: al_safirah
+    sov_mech_05:
+    - from_turn: 2
+      type: attack
+      target: ad_dumayr
+    sov_art_02:
+    - from_turn: 2
+      type: move_to
+      target: sayqal_approach
+menu:
+  header:
+    en: '#US #UK #FR #RFA #SOV The Revised Front'
+    ru: NA
+  subtitle:
+    en: Syria Regional 4x, September 1984
+    ru: NA
+  description:
+    en: |-
+      East Asia has crossed the desert and reached the approaches to Salamiyah. Oceania's Ministry of Truth reissued the campaign maps that morning. The new edition dates the alliance with Eurasia to the founding of the Ministry.
+
+      The Eurasian screen is on the western approach. Oceanian formations hold the flanks. Both sides have two rear groups on the map and ready to move.
+
+      Al-Safirah, Salamiyah and Ad Dumayr each award a point per scoring turn under your control. Reach nine points within eight turns.
+    ru: NA
+  side_forces:
+    nato:
+      en: |-
+        #US Oceanian Expeditionary Force
+        #UK #FR #RFA Eurasian screening groups
+      ru: NA
+    pact:
+      en: '#SOV East Asia Plateau Army'
+      ru: NA
+  image: artwork/menu/placeholder.png
+  attacker: pact
+  side_titles:
+    nato:
+      en: Oceania and Eurasia
+      ru: NA
+    pact:
+      en: East Asia
+      ru: NA

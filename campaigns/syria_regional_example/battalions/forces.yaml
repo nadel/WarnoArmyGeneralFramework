@@ -225,15 +225,15 @@ battalions:
     name_text:
       en: 1st Armor Battalion
       ru: NA
-    organization: 1st Armor Regiment
+    organization: Eurasia Northern Group
     organization_text:
-      en: 1st Armor Regiment
+      en: Eurasia Northern Group
       ru: NA
     formation:
-      division_id: bn_1st_armor_battalion
-      regiment_id: bn_1st_armor_battalion
+      division_id: eurasia_north
+      regiment_id: eurasia_north
       division_text:
-        en: 1st Armor Regiment
+        en: Eurasia Northern Group
         ru: NA
       emblem: Texture_Division_Emblem_AGF_DFCP
 - id: bn_1st_mechanized_battalion
@@ -576,15 +576,15 @@ battalions:
     name_text:
       en: 1st Mechanized Battalion
       ru: NA
-    organization: 1st Infantry Regiment
+    organization: Eurasia Southern Group
     organization_text:
-      en: 1st Infantry Regiment
+      en: Eurasia Southern Group
       ru: NA
     formation:
-      division_id: bn_1st_mechanized_battalion
-      regiment_id: bn_1st_mechanized_battalion
+      division_id: eurasia_south
+      regiment_id: eurasia_south
       division_text:
-        en: 1st Infantry Regiment
+        en: Eurasia Southern Group
         ru: NA
       emblem: Texture_Division_Emblem_AGF_DFCP
 - id: bn_1st_motor_rifle_battalion
@@ -916,9 +916,9 @@ battalions:
     name_text:
       en: 1st Motor Rifle Battalion
       ru: NA
-    organization: 1st Army
+    organization: East Asia Northern Group
     organization_text:
-      en: 1st Army
+      en: East Asia Northern Group
       ru: NA
 - id: bn_8th_armored_cavalry
   side: nato
@@ -1181,15 +1181,15 @@ battalions:
     name_text:
       en: 8th Armored Cavalry
       ru: NA
-    organization: New organization
+    organization: Oceanian Expeditionary Force
     organization_text:
-      en: New organization
+      en: Oceanian Expeditionary Force
       ru: NA
     formation:
-      division_id: bn_8th_armored_cavalry
-      regiment_id: bn_8th_armored_cavalry
+      division_id: oceania_expeditionary
+      regiment_id: oceania_expeditionary
       division_text:
-        en: New organization
+        en: Oceanian Expeditionary Force
         ru: NA
       emblem: Texture_Division_Emblem_AGF_DFCP
 - id: bn_2nd_motor_rifle_battalion
@@ -1521,9 +1521,9 @@ battalions:
     name_text:
       en: 2nd Motor Rifle Battalion
       ru: NA
-    organization: 1st Army
+    organization: East Asia Northern Group
     organization_text:
-      en: 1st Army
+      en: East Asia Northern Group
       ru: NA
 - id: bn_3rd_motor_rifle_battalion
   side: pact
@@ -1854,7 +1854,970 @@ battalions:
     name_text:
       en: 3rd Motor Rifle Battalion
       ru: NA
-    organization: 1st Army
+    organization: East Asia Southern Group
     organization_text:
-      en: 1st Army
+      en: East Asia Southern Group
+      ru: NA
+- id: northern_sa_6_site
+  side: pact
+  definition:
+    country: SOV
+    companies:
+    - id: company
+      hq: true
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: BRDM_2_CMD_SOV_1
+          count: 1
+        - type: pawn_atteam_konkurs_ttsko_sov
+          count: 1
+        - type: UAZ_469_SOV_MANPAD_Igla_SOV_1
+          count: 1
+        name: Battery HQ
+        name_text:
+          en: Battery HQ
+          ru: NA
+      name: Battery HQ
+      name_text:
+        en: Battery HQ
+        ru: NA
+    - id: company_2
+      hq: false
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: UAZ_469_CMD_SOV_1
+          count: 1
+        - type: UAZ_469_SOV_MotRifles_HMG_SOV_1
+          count: 1
+        name: Battery HQ
+        name_text:
+          en: Battery HQ
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: UAZ_469_SOV_Scout_SOV_1
+          count: 3
+        name: Recon Group
+        name_text:
+          en: Recon Group
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: 2K12_KUB_SOV_1
+          count: 1
+        name: SAM Battery
+        name_text:
+          en: SAM Battery
+          ru: NA
+      - id: platoon_4
+        hq: false
+        units:
+        - type: UAZ_469_SOV_MANPAD_Igla_SOV_1
+          count: 2
+        name: SHORAD Attachment
+        name_text:
+          en: SHORAD Attachment
+          ru: NA
+      name: 1 Battery
+      name_text:
+        en: 1 Battery
+        ru: NA
+    strategic:
+      type: mechanized
+      battle_role: auxiliary_support
+      visual:
+        unit: 2K12_KUB_SOV
+      support:
+        kind: air_defence
+        radius_ap: 13
+      icon: AA
+    name: Northern SA-6 Site
+    name_text:
+      en: Northern SA-6 Site
+      ru: NA
+    organization: East Asia Northern Group
+    organization_text:
+      en: East Asia Northern Group
+      ru: NA
+- id: northern_sa_11_site
+  side: pact
+  definition:
+    country: SOV
+    companies:
+    - id: company
+      hq: true
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: BRDM_2_CMD_SOV_1
+          count: 1
+        - type: pawn_atteam_konkurs_ttsko_sov
+          count: 1
+        - type: UAZ_469_SOV_MANPAD_Igla_SOV_1
+          count: 1
+        name: Battery HQ
+        name_text:
+          en: Battery HQ
+          ru: NA
+      name: Battery HQ
+      name_text:
+        en: Battery HQ
+        ru: NA
+    - id: company_2
+      hq: false
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: UAZ_469_CMD_SOV_1
+          count: 1
+        - type: UAZ_469_SOV_MotRifles_HMG_SOV_1
+          count: 1
+        name: Battery HQ
+        name_text:
+          en: Battery HQ
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: UAZ_469_SOV_Scout_SOV_1
+          count: 3
+        name: Recon Group
+        name_text:
+          en: Recon Group
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: Buk_9K37M_SOV_1
+          count: 1
+        name: SAM Battery
+        name_text:
+          en: SAM Battery
+          ru: NA
+      - id: platoon_4
+        hq: false
+        units:
+        - type: UAZ_469_SOV_MANPAD_Igla_SOV_1
+          count: 2
+        name: SHORAD Attachment
+        name_text:
+          en: SHORAD Attachment
+          ru: NA
+      name: 1 Battery
+      name_text:
+        en: 1 Battery
+        ru: NA
+    strategic:
+      type: mechanized
+      battle_role: auxiliary_support
+      visual:
+        unit: Buk_9K37M_SOV
+      support:
+        kind: air_defence
+        radius_ap: 25
+      icon: AA
+    name: Northern SA-11 Site
+    name_text:
+      en: Northern SA-11 Site
+      ru: NA
+    organization: East Asia Northern Group
+    organization_text:
+      en: East Asia Northern Group
+      ru: NA
+- id: bn_3rd_air_defense_sa_3
+  side: pact
+  definition:
+    country: SOV
+    companies:
+    - id: company
+      hq: true
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: BRDM_2_CMD_SOV_1
+          count: 1
+        - type: pawn_atteam_konkurs_ttsko_sov
+          count: 1
+        - type: UAZ_469_SOV_MANPAD_Igla_SOV_1
+          count: 1
+        name: Battery HQ
+        name_text:
+          en: Battery HQ
+          ru: NA
+      name: Battery HQ
+      name_text:
+        en: Battery HQ
+        ru: NA
+    - id: company_2
+      hq: false
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: UAZ_469_CMD_SOV_1
+          count: 1
+        - type: UAZ_469_SOV_MotRifles_HMG_SOV_1
+          count: 1
+        name: Battery HQ
+        name_text:
+          en: Battery HQ
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: UAZ_469_SOV_Scout_SOV_1
+          count: 3
+        name: Recon Group
+        name_text:
+          en: Recon Group
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: pawn_dca_s125_quad_neva_sov
+          count: 1
+        name: SAM Battery
+        name_text:
+          en: SAM Battery
+          ru: NA
+      - id: platoon_4
+        hq: false
+        units:
+        - type: UAZ_469_SOV_MANPAD_Igla_SOV_1
+          count: 2
+        name: SHORAD Attachment
+        name_text:
+          en: SHORAD Attachment
+          ru: NA
+      name: 1 Battery
+      name_text:
+        en: 1 Battery
+        ru: NA
+    strategic:
+      type: mechanized
+      battle_role: auxiliary_support
+      visual:
+        unit: DCA_S125_quad_Neva_SOV
+      support:
+        kind: air_defence
+        radius_ap: 7
+      icon: AA
+    name: 3rd Air Defense (SA-3)
+    name_text:
+      en: 3rd Air Defense (SA-3)
+      ru: NA
+    organization: East Asian Rear Air Defense
+    organization_text:
+      en: East Asian Rear Air Defense
+      ru: NA
+- id: bn_2nd_air_defense_sa_2
+  side: pact
+  definition:
+    country: SOV
+    companies:
+    - id: company
+      hq: true
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: BRDM_2_CMD_SOV_1
+          count: 1
+        - type: pawn_atteam_konkurs_ttsko_sov
+          count: 1
+        - type: UAZ_469_SOV_MANPAD_Igla_SOV_1
+          count: 1
+        name: Battery HQ
+        name_text:
+          en: Battery HQ
+          ru: NA
+      name: Battery HQ
+      name_text:
+        en: Battery HQ
+        ru: NA
+    - id: company_2
+      hq: false
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: UAZ_469_CMD_SOV_1
+          count: 1
+        - type: UAZ_469_SOV_MotRifles_HMG_SOV_1
+          count: 1
+        name: Battery HQ
+        name_text:
+          en: Battery HQ
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: UAZ_469_SOV_Scout_SOV_1
+          count: 3
+        name: Recon Group
+        name_text:
+          en: Recon Group
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: pawn_dca_s125_twin_neva_sov
+          count: 1
+        name: SAM Battery
+        name_text:
+          en: SAM Battery
+          ru: NA
+      - id: platoon_4
+        hq: false
+        units:
+        - type: UAZ_469_SOV_MANPAD_Igla_SOV_1
+          count: 2
+        name: SHORAD Attachment
+        name_text:
+          en: SHORAD Attachment
+          ru: NA
+      name: 1 Battery
+      name_text:
+        en: 1 Battery
+        ru: NA
+    strategic:
+      type: mechanized
+      battle_role: auxiliary_support
+      visual:
+        unit: DCA_S125_twin_Neva_SOV
+      support:
+        kind: air_defence
+        radius_ap: 21
+      icon: AA
+    name: 2nd Air Defense (SA-2)
+    name_text:
+      en: 2nd Air Defense (SA-2)
+      ru: NA
+    organization: East Asian Rear Air Defense
+    organization_text:
+      en: East Asian Rear Air Defense
+      ru: NA
+- id: bn_1st_artillery
+  side: pact
+  definition:
+    country: SOV
+    companies:
+    - id: company
+      hq: true
+      platoons:
+      - id: platoon
+        hq: false
+        units:
+        - type: MTLB_CMD_SOV_1
+          count: 3
+        name: Battery HQ
+        name_text:
+          en: Battery HQ
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: KrAZ_255B_supply_SOV_1
+          count: 10
+        name: Logistics Group
+        name_text:
+          en: Logistics Group
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: GAZ_66_SOV_MotRifles_HMG_SOV_1
+          count: 9
+        - type: pawn_atteam_fagot_sov
+          count: 3
+        name: Security Detatchment
+        name_text:
+          en: Security Detatchment
+          ru: NA
+      - id: platoon_6
+        hq: false
+        units:
+        - type: FOB_SOV_2
+          count: 1
+        name: Supply Group
+        name_text:
+          en: Supply Group
+          ru: NA
+      name: Battery HQ
+      name_text:
+        en: Battery HQ
+        ru: NA
+    - id: company_2
+      hq: false
+      platoons:
+      - id: platoon
+        hq: false
+        units:
+        - type: MTLB_transp_SOV_Howz_D20_152mm_SOV_1
+          count: 6
+        - type: MTLB_supply_SOV_1
+          count: 3
+        name: 1 Battery
+        name_text:
+          en: 1 Battery
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: MTLB_transp_SOV_Howz_D20_152mm_SOV_1
+          count: 6
+        - type: MTLB_supply_SOV_1
+          count: 3
+        name: 2 Battery
+        name_text:
+          en: 2 Battery
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: MTLB_transp_SOV_Howz_D20_152mm_SOV_1
+          count: 6
+        - type: MTLB_supply_SOV_1
+          count: 3
+        name: 3 Battery
+        name_text:
+          en: 3 Battery
+          ru: NA
+      name: A Battery
+      name_text:
+        en: A Battery
+        ru: NA
+    - id: company_3
+      hq: false
+      platoons:
+      - id: platoon
+        hq: false
+        units:
+        - type: BRM_1_SOV_1
+          count: 2
+        name: 1st Platoon
+        name_text:
+          en: 1st Platoon
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: UAZ_469_SOV_Scout_SOV_1
+          count: 3
+        name: 2nd Platoon
+        name_text:
+          en: 2nd Platoon
+          ru: NA
+      - id: platoon_2_2
+        hq: false
+        units:
+        - type: UAZ_469_SOV_Scout_SOV_1
+          count: 3
+        name: 3rd Platoon
+        name_text:
+          en: 3rd Platoon
+          ru: NA
+      name: Recon Detatchment
+      name_text:
+        en: Recon Detatchment
+        ru: NA
+    - id: company_2_2
+      hq: false
+      platoons:
+      - id: platoon
+        hq: false
+        units:
+        - type: MTLB_transp_SOV_Howz_D20_152mm_SOV_1
+          count: 6
+        - type: MTLB_supply_SOV_1
+          count: 3
+        name: 1 Battery
+        name_text:
+          en: 1 Battery
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: MTLB_transp_SOV_Howz_D20_152mm_SOV_1
+          count: 6
+        - type: MTLB_supply_SOV_1
+          count: 3
+        name: 2 Battery
+        name_text:
+          en: 2 Battery
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: MTLB_transp_SOV_Howz_D20_152mm_SOV_1
+          count: 6
+        - type: MTLB_supply_SOV_1
+          count: 3
+        name: 3 Battery
+        name_text:
+          en: 3 Battery
+          ru: NA
+      name: B Battery
+      name_text:
+        en: B Battery
+        ru: NA
+    - id: company_2_3
+      hq: false
+      platoons:
+      - id: platoon
+        hq: false
+        units:
+        - type: MTLB_transp_SOV_Howz_D20_152mm_SOV_1
+          count: 6
+        - type: MTLB_supply_SOV_1
+          count: 3
+        name: 1 Battery
+        name_text:
+          en: 1 Battery
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: MTLB_transp_SOV_Howz_D20_152mm_SOV_1
+          count: 6
+        - type: MTLB_supply_SOV_1
+          count: 3
+        name: 2 Battery
+        name_text:
+          en: 2 Battery
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: MTLB_transp_SOV_Howz_D20_152mm_SOV_1
+          count: 6
+        - type: MTLB_supply_SOV_1
+          count: 3
+        name: 3 Battery
+        name_text:
+          en: 3 Battery
+          ru: NA
+      name: C Battery
+      name_text:
+        en: C Battery
+        ru: NA
+    strategic:
+      type: mechanized
+      battle_role: ground_support
+      visual:
+        unit: Howz_D20_152mm_SOV
+      icon: howitzer
+      support:
+        kind: artillery
+        radius_ap: 12
+    name: 1st Artillery
+    name_text:
+      en: 1st Artillery
+      ru: NA
+    organization: East Asia Southern Group
+    organization_text:
+      en: East Asia Southern Group
+      ru: NA
+- id: northern_hawk_site
+  side: nato
+  definition:
+    country: US
+    companies:
+    - id: company
+      hq: true
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: v5_894d7bd5a424
+          count: 3
+        name: Platoon HQ
+        name_text:
+          en: Platoon HQ
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: pawn_engineers_us
+          count: 5
+        - type: pawn_hmgteam_m60_us_2
+          count: 2
+        name: Security Detatchment
+        name_text:
+          en: Security Detatchment
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: pawn_manpad_stinger_c_us_2
+          count: 2
+        name: Air Defense Group
+        name_text:
+          en: Air Defense Group
+          ru: NA
+      - id: platoon_4
+        hq: false
+        units:
+        - type: pawn_hemtt_us
+          count: 12
+        name: Logistics Group
+        name_text:
+          en: Logistics Group
+          ru: NA
+      - id: platoon_6
+        hq: false
+        units:
+        - type: FOB_US_2
+          count: 1
+        name: Supply Group
+        name_text:
+          en: Supply Group
+          ru: NA
+      name: HQ
+      name_text:
+        en: HQ
+        ru: NA
+    - id: company_2
+      hq: false
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: v5_894d7bd5a424
+          count: 1
+        name: Battery HQ
+        name_text:
+          en: Battery HQ
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: pawn_dca_i_hawk_us
+          count: 3
+        name: Battery
+        name_text:
+          en: Battery
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: pawn_manpad_stinger_c_us_2
+          count: 3
+        name: SHORAD
+        name_text:
+          en: SHORAD
+          ru: NA
+      name: 1 Battery
+      name_text:
+        en: 1 Battery
+        ru: NA
+    strategic:
+      type: mechanized
+      battle_role: auxiliary_support
+      visual:
+        unit: DCA_I_Hawk_US
+      icon: AA
+      support:
+        kind: air_defence
+        radius_ap: 12
+    name: Northern HAWK Site
+    name_text:
+      en: Northern HAWK Site
+      ru: NA
+    organization: Eurasian Rear Air Defense
+    organization_text:
+      en: Eurasian Rear Air Defense
+      ru: NA
+- id: bn_1st_artillery_2
+  side: nato
+  definition:
+    country: US
+    companies:
+    - id: company
+      hq: true
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: M577_US_1
+          count: 3
+        name: Platoon HQ
+        name_text:
+          en: Platoon HQ
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: pawn_rifles_us
+          count: 5
+        - type: pawn_hmgteam_m60_us_2
+          count: 2
+        name: Security Detatchment
+        name_text:
+          en: Security Detatchment
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: pawn_manpad_stinger_c_us_2
+          count: 2
+        name: Air Defense Group
+        name_text:
+          en: Air Defense Group
+          ru: NA
+      - id: platoon_4
+        hq: false
+        units:
+        - type: M35_supply_US_1
+          count: 12
+        name: Logistics Group
+        name_text:
+          en: Logistics Group
+          ru: NA
+      - id: platoon_6
+        hq: false
+        units:
+        - type: FOB_US_2
+          count: 3
+        name: Supply Group
+        name_text:
+          en: Supply Group
+          ru: NA
+      name: HQ
+      name_text:
+        en: HQ
+        ru: NA
+    - id: company_2
+      hq: false
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: M577_US_1
+          count: 2
+        name: Battery HQ
+        name_text:
+          en: Battery HQ
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: pawn_m109a2_howz_us
+          count: 2
+        name: 1st Battery
+        name_text:
+          en: 1st Battery
+          ru: NA
+      - id: platoon_2_2
+        hq: false
+        units:
+        - type: pawn_m109a2_howz_us
+          count: 2
+        name: 2nd Battery
+        name_text:
+          en: 2nd Battery
+          ru: NA
+      - id: platoon_2_3
+        hq: false
+        units:
+        - type: pawn_m109a2_howz_us
+          count: 2
+        name: 3rd Battery
+        name_text:
+          en: 3rd Battery
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: pawn_m981_fistv_us
+          count: 1
+        name: Recon Attachment
+        name_text:
+          en: Recon Attachment
+          ru: NA
+      name: A
+      name_text:
+        en: A
+        ru: NA
+    - id: company_2_2
+      hq: false
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: M577_US_1
+          count: 2
+        name: Battery HQ
+        name_text:
+          en: Battery HQ
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: pawn_m109a2_howz_us
+          count: 2
+        name: 1st Battery
+        name_text:
+          en: 1st Battery
+          ru: NA
+      - id: platoon_2_2
+        hq: false
+        units:
+        - type: pawn_m109a2_howz_us
+          count: 2
+        name: 2nd Battery
+        name_text:
+          en: 2nd Battery
+          ru: NA
+      - id: platoon_2_3
+        hq: false
+        units:
+        - type: pawn_m109a2_howz_us
+          count: 2
+        name: 3rd Battery
+        name_text:
+          en: 3rd Battery
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: pawn_m981_fistv_us
+          count: 1
+        name: Recon Attachment
+        name_text:
+          en: Recon Attachment
+          ru: NA
+      name: B
+      name_text:
+        en: B
+        ru: NA
+    - id: company_2_3
+      hq: false
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: M577_US_1
+          count: 2
+        name: Battery HQ
+        name_text:
+          en: Battery HQ
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: pawn_m109a2_howz_us
+          count: 2
+        name: 1st Battery
+        name_text:
+          en: 1st Battery
+          ru: NA
+      - id: platoon_2_2
+        hq: false
+        units:
+        - type: pawn_m109a2_howz_us
+          count: 2
+        name: 2nd Battery
+        name_text:
+          en: 2nd Battery
+          ru: NA
+      - id: platoon_2_3
+        hq: false
+        units:
+        - type: pawn_m109a2_howz_us
+          count: 2
+        name: 3rd Battery
+        name_text:
+          en: 3rd Battery
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: pawn_m981_fistv_us
+          count: 1
+        name: Recon Attachment
+        name_text:
+          en: Recon Attachment
+          ru: NA
+      name: C
+      name_text:
+        en: C
+        ru: NA
+    - id: company_2_4
+      hq: false
+      platoons:
+      - id: platoon
+        hq: true
+        units:
+        - type: M577_US_1
+          count: 2
+        name: Battery HQ
+        name_text:
+          en: Battery HQ
+          ru: NA
+      - id: platoon_2
+        hq: false
+        units:
+        - type: pawn_m109a2_howz_us
+          count: 2
+        name: 1st Battery
+        name_text:
+          en: 1st Battery
+          ru: NA
+      - id: platoon_2_2
+        hq: false
+        units:
+        - type: pawn_m109a2_howz_us
+          count: 2
+        name: 2nd Battery
+        name_text:
+          en: 2nd Battery
+          ru: NA
+      - id: platoon_2_3
+        hq: false
+        units:
+        - type: pawn_m109a2_howz_us
+          count: 2
+        name: 3rd Battery
+        name_text:
+          en: 3rd Battery
+          ru: NA
+      - id: platoon_3
+        hq: false
+        units:
+        - type: pawn_m981_fistv_us
+          count: 1
+        name: Recon Attachment
+        name_text:
+          en: Recon Attachment
+          ru: NA
+      name: D
+      name_text:
+        en: D
+        ru: NA
+    strategic:
+      type: mechanized
+      battle_role: ground_support
+      visual:
+        unit: M109A2_HOWZ_US
+      support:
+        kind: artillery
+        radius_ap: 12
+      icon: howitzer
+    name: 1st Artillery
+    name_text:
+      en: 1st Artillery
+      ru: NA
+    organization: Oceanian Expeditionary Force
+    organization_text:
+      en: Oceanian Expeditionary Force
       ru: NA

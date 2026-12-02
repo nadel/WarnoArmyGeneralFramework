@@ -652,6 +652,18 @@
       "26cadb5c4fd5b695dbd1695d17136d8b63bbb315d1ea62db22ba8cb5d779ad66",
       "1b1aba1818b9fb8ea1b5a6b9745da17754416060024a742dbe4c99375e53d470"
     ],
+    "strategic_roads": {
+      "classes": [
+        "primary",
+        "primary_link",
+        "motorway",
+        "motorway_link",
+        "trunk",
+        "trunk_link"
+      ],
+      "road_cells": 2295,
+      "water_cells_skipped": 124
+    },
     "surface_size": [
       4096,
       4096

@@ -316,7 +316,7 @@ class SupportRadiusScaleTests(unittest.TestCase):
                 'type': 'mechanized',
                 'battle_role': 'ground_support',
                 'visual': 'west_german_armor',
-                'support': {'kind': 'artillery', 'radius_ap': 6.5},
+                'support': {'kind': 'artillery', 'radius_ap': 3.5},
             }),
         ]
         self._write_yaml('battalions/forces.yaml', {'schema': 1, 'battalions': battalions})
@@ -367,7 +367,11 @@ class SupportRadiusScaleTests(unittest.TestCase):
             'nato_aa': ('air_defence', 'AirDenyRadiusInAPCase', 12, 12),
             'pact_sa11': ('air_defence', 'AirDenyRadiusInAPCase', 25, 12),
             'pact_arty': ('artillery', 'BattleSupportRadiusInAPCase', 12, 5),
-            'nato_arty': ('artillery', 'BattleSupportRadiusInAPCase', 6.5, 5),
+            'nato_arty': ('artillery', 'BattleSupportRadiusInAPCase', 3.5, 5),
+        }
+        artillery_radii_by_scale = {
+            'pact_arty': (12, 6.0, 4.0, 4.0, 4.0, 4.0),
+            'nato_arty': (4.0,) * 6,
         }
         for scale in range(1, 7):
             with self.subTest(scale=scale):
@@ -383,17 +387,19 @@ class SupportRadiusScaleTests(unittest.TestCase):
                 fighter = by_id['nato_armor']
                 self.assertNotIn('support', fighter['oob']['strategic'])
                 self.assertEqual(fighter['oob']['state']['action_points'], {'initial': 12, 'recovery': 12})
+                expected_radii = {}
                 for battalion_id, (kind, field_name, authored_radius, expected_ap) in expected_authored.items():
                     row = by_id[battalion_id]
                     self.assertEqual(row['definition']['strategic']['support']['radius_ap'], authored_radius)
                     support = row['oob']['strategic']['support']
                     self.assertEqual(set(support), {'kind', 'radius_ap'})
                     self.assertEqual(support['kind'], kind)
-                    if scale == 1:
-                        self.assertEqual(support['radius_ap'], authored_radius)
-                        self.assertIs(type(support['radius_ap']), type(authored_radius))
-                    else:
-                        self.assertEqual(support['radius_ap'], float(authored_radius) / scale)
+                    expected_radius = authored_radius if scale == 1 else authored_radius / scale
+                    if kind == 'artillery':
+                        expected_radius = artillery_radii_by_scale[battalion_id][scale - 1]
+                    self.assertEqual(support['radius_ap'], expected_radius)
+                    self.assertIs(type(support['radius_ap']), type(expected_radius))
+                    expected_radii[battalion_id] = (field_name, float(expected_radius))
                     self.assertEqual(
                         row['oob']['state']['action_points'],
                         {'initial': expected_ap, 'recovery': expected_ap},
@@ -402,9 +408,8 @@ class SupportRadiusScaleTests(unittest.TestCase):
                     graph, blocks = _pawn_graph_from_authored_blocks(compiled, namespace, layout=layout)
                     self.assertNotIn('AirDenyRadiusInAPCase', blocks['nato_armor'])
                     self.assertNotIn('BattleSupportRadiusInAPCase', blocks['nato_armor'])
-                    for battalion_id, (_, field_name, authored_radius, _) in expected_authored.items():
-                        expected_float = float(authored_radius) if scale == 1 else float(authored_radius) / scale
-                        self.assertIn(f'{field_name} = {expected_float} ', blocks[battalion_id])
+                    for battalion_id, (field_name, expected_radius) in expected_radii.items():
+                        self.assertIn(f'{field_name} = {expected_radius} ', blocks[battalion_id])
                     with patch('warno_ag.cndf.decode', return_value=(None, graph)):
                         contract_report = pawn_strategy_contract(b'', compiled, layout=layout)
                     self.assertEqual(set(contract_report), set(by_id))
@@ -430,7 +435,7 @@ class SupportRadiusScaleTests(unittest.TestCase):
                             with self.assertRaisesRegex(ValueError, 'Mismatched strategic pawn behavior'):
                                 pawn_strategy_contract(b'', compiled, layout=layout)
 
-    def test_legacy_campaigns_without_world_or_scale_keep_unscaled_radii(self):
+    def test_legacy_campaigns_without_world_or_scale_use_scale_one(self):
         world_path = self.source / 'world.yaml'
         cases = (
             ('no_world_yaml', None),
@@ -459,7 +464,7 @@ class SupportRadiusScaleTests(unittest.TestCase):
                 self.assertIs(type(by_id['pact_sa11']['oob']['strategic']['support']['radius_ap']), int)
                 self.assertEqual(by_id['pact_arty']['oob']['strategic']['support']['radius_ap'], 12)
                 self.assertIs(type(by_id['pact_arty']['oob']['strategic']['support']['radius_ap']), int)
-                self.assertEqual(by_id['nato_arty']['oob']['strategic']['support']['radius_ap'], 6.5)
+                self.assertEqual(by_id['nato_arty']['oob']['strategic']['support']['radius_ap'], 4.0)
                 self.assertIs(type(by_id['nato_arty']['oob']['strategic']['support']['radius_ap']), float)
 
     def test_compile_campaign_rejects_invalid_world_georeference_scale(self):

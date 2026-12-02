@@ -66,11 +66,108 @@ translations:
     : 'NA #US #US #US'
     Recon Group: NA
     Recon Platoon: NA
-    Six-turn regional 4x ground example in the Ghabagheb, Jabab, As Sanamayn, and Jasim corridor within verified DCS Syria coverage.: NA
+    ? Six-turn regional 4x ground example in the Ghabagheb, Jabab, As Sanamayn, and
+      Jasim corridor within verified DCS Syria coverage.
+    : NA
     Supply Group: NA
     Support Group: NA
     Syria Regional 4x Example: NA
     Troop HQ: NA
+    Abu al-Duhur: NA
+    Al Qusayr: NA
+    Al Tabqah: NA
+    Al-Dumayr: NA
+    Aleppo: NA
+    An Nasiriyah: NA
+    Antakya: NA
+    Bassel Al-Assad: NA
+    Beirut: NA
+    Damascus: NA
+    Deir ez-Zor: NA
+    H3: NA
+    H3 Northwest: NA
+    H3 Southwest: NA
+    H4: NA
+    Haifa: NA
+    Hama: NA
+    Homs: NA
+    Irbid: NA
+    Jirah: NA
+    Khalkalah: NA
+    King Hussein Air College: NA
+    Kuweires: NA
+    Latakia: NA
+    Marj Ruhayyil: NA
+    Megiddo: NA
+    Mezzeh: NA
+    'NATO: capture Deir ez-Zor': NA
+    'PACT: capture Haifa': NA
+    Palmyra: NA
+    Prince Hassan: NA
+    Ramat David: NA
+    Raqqa: NA
+    Rayak: NA
+    Rene Mouawad: NA
+    Rutba: NA
+    Ruwayshid: NA
+    Shayrat: NA
+    Tartus: NA
+    Tha'lah: NA
+    Tiyas: NA
+    Tripoli: NA
+    1 Battery: NA
+    1st Artillery: NA
+    1st Battery: NA
+    2 Battery: NA
+    2nd Air Defense (SA-2): NA
+    2nd Battery: NA
+    3 Battery: NA
+    3rd Air Defense (SA-3): NA
+    3rd Battery: NA
+    47th Border Guards: NA
+    4th Motor Rifle Battalion: NA
+    A Battery: NA
+    B Battery: NA
+    Battery: NA
+    Battery HQ: NA
+    C Battery: NA
+    Central Border Guards: NA
+    East Asia Northern Group: NA
+    East Asia Southern Group: NA
+    East Asian Border Guard: NA
+    East Asian Rear Air Defense: NA
+    Eurasia Northern Group: NA
+    Eurasia Southern Group: NA
+    Eurasian Border Guard: NA
+    Eurasian Rear Air Defense: NA
+    North Border Guards: NA
+    Northern HAWK Site: NA
+    Northern Mechanized Bn: NA
+    Northern SA-11 Site: NA
+    Northern SA-6 Site 1: NA
+    Northern SA-6 Site 2: NA
+    Oceanian Armor Battalion: NA
+    Oceanian Expeditionary Force: NA
+    Oceanian Mechanized Bn: NA
+    Recon Attachment: NA
+    Recon Detatchment: NA
+    SAM Battery: NA
+    SHORAD: NA
+    SHORAD Attachment: NA
+    Security Detatchment: NA
+    South Border Guards: NA
+    Southern Armor Battalion: NA
+    Southern HAWK Site: NA
+    Southern SA-11 Site: NA
+    Southern SA-6 Site 1: NA
+    Southern SA-6 Site 2: NA
+    17th Border Guard: NA
+    47th Border Guard: NA
+    8th Border Guard: NA
+    1st Territorial Guard: NA
+    3rd Territorial Guard: NA
+    9th Territorial Guard: NA
+    Northern SA-6 Site: NA
   de:
     Ankhul: NA
     As Sanamayn: NA
@@ -135,11 +232,108 @@ translations:
     : 'NA #US #US #US'
     Recon Group: NA
     Recon Platoon: NA
-    Six-turn regional 4x ground example in the Ghabagheb, Jabab, As Sanamayn, and Jasim corridor within verified DCS Syria coverage.: NA
+    ? Six-turn regional 4x ground example in the Ghabagheb, Jabab, As Sanamayn, and
+      Jasim corridor within verified DCS Syria coverage.
+    : NA
     Supply Group: NA
     Support Group: NA
     Syria Regional 4x Example: NA
     Troop HQ: NA
+    Abu al-Duhur: NA
+    Al Qusayr: NA
+    Al Tabqah: NA
+    Al-Dumayr: NA
+    Aleppo: NA
+    An Nasiriyah: NA
+    Antakya: NA
+    Bassel Al-Assad: NA
+    Beirut: NA
+    Damascus: NA
+    Deir ez-Zor: NA
+    H3: NA
+    H3 Northwest: NA
+    H3 Southwest: NA
+    H4: NA
+    Haifa: NA
+    Hama: NA
+    Homs: NA
+    Irbid: NA
+    Jirah: NA
+    Khalkalah: NA
+    King Hussein Air College: NA
+    Kuweires: NA
+    Latakia: NA
+    Marj Ruhayyil: NA
+    Megiddo: NA
+    Mezzeh: NA
+    'NATO: capture Deir ez-Zor': NA
+    'PACT: capture Haifa': NA
+    Palmyra: NA
+    Prince Hassan: NA
+    Ramat David: NA
+    Raqqa: NA
+    Rayak: NA
+    Rene Mouawad: NA
+    Rutba: NA
+    Ruwayshid: NA
+    Shayrat: NA
+    Tartus: NA
+    Tha'lah: NA
+    Tiyas: NA
+    Tripoli: NA
+    1 Battery: NA
+    1st Artillery: NA
+    1st Battery: NA
+    2 Battery: NA
+    2nd Air Defense (SA-2): NA
+    2nd Battery: NA
+    3 Battery: NA
+    3rd Air Defense (SA-3): NA
+    3rd Battery: NA
+    47th Border Guards: NA
+    4th Motor Rifle Battalion: NA
+    A Battery: NA
+    B Battery: NA
+    Battery: NA
+    Battery HQ: NA
+    C Battery: NA
+    Central Border Guards: NA
+    East Asia Northern Group: NA
+    East Asia Southern Group: NA
+    East Asian Border Guard: NA
+    East Asian Rear Air Defense: NA
+    Eurasia Northern Group: NA
+    Eurasia Southern Group: NA
+    Eurasian Border Guard: NA
+    Eurasian Rear Air Defense: NA
+    North Border Guards: NA
+    Northern HAWK Site: NA
+    Northern Mechanized Bn: NA
+    Northern SA-11 Site: NA
+    Northern SA-6 Site 1: NA
+    Northern SA-6 Site 2: NA
+    Oceanian Armor Battalion: NA
+    Oceanian Expeditionary Force: NA
+    Oceanian Mechanized Bn: NA
+    Recon Attachment: NA
+    Recon Detatchment: NA
+    SAM Battery: NA
+    SHORAD: NA
+    SHORAD Attachment: NA
+    Security Detatchment: NA
+    South Border Guards: NA
+    Southern Armor Battalion: NA
+    Southern HAWK Site: NA
+    Southern SA-11 Site: NA
+    Southern SA-6 Site 1: NA
+    Southern SA-6 Site 2: NA
+    17th Border Guard: NA
+    47th Border Guard: NA
+    8th Border Guard: NA
+    1st Territorial Guard: NA
+    3rd Territorial Guard: NA
+    9th Territorial Guard: NA
+    Northern SA-6 Site: NA
   es:
     Ankhul: NA
     As Sanamayn: NA
@@ -204,11 +398,108 @@ translations:
     : 'NA #US #US #US'
     Recon Group: NA
     Recon Platoon: NA
-    Six-turn regional 4x ground example in the Ghabagheb, Jabab, As Sanamayn, and Jasim corridor within verified DCS Syria coverage.: NA
+    ? Six-turn regional 4x ground example in the Ghabagheb, Jabab, As Sanamayn, and
+      Jasim corridor within verified DCS Syria coverage.
+    : NA
     Supply Group: NA
     Support Group: NA
     Syria Regional 4x Example: NA
     Troop HQ: NA
+    Abu al-Duhur: NA
+    Al Qusayr: NA
+    Al Tabqah: NA
+    Al-Dumayr: NA
+    Aleppo: NA
+    An Nasiriyah: NA
+    Antakya: NA
+    Bassel Al-Assad: NA
+    Beirut: NA
+    Damascus: NA
+    Deir ez-Zor: NA
+    H3: NA
+    H3 Northwest: NA
+    H3 Southwest: NA
+    H4: NA
+    Haifa: NA
+    Hama: NA
+    Homs: NA
+    Irbid: NA
+    Jirah: NA
+    Khalkalah: NA
+    King Hussein Air College: NA
+    Kuweires: NA
+    Latakia: NA
+    Marj Ruhayyil: NA
+    Megiddo: NA
+    Mezzeh: NA
+    'NATO: capture Deir ez-Zor': NA
+    'PACT: capture Haifa': NA
+    Palmyra: NA
+    Prince Hassan: NA
+    Ramat David: NA
+    Raqqa: NA
+    Rayak: NA
+    Rene Mouawad: NA
+    Rutba: NA
+    Ruwayshid: NA
+    Shayrat: NA
+    Tartus: NA
+    Tha'lah: NA
+    Tiyas: NA
+    Tripoli: NA
+    1 Battery: NA
+    1st Artillery: NA
+    1st Battery: NA
+    2 Battery: NA
+    2nd Air Defense (SA-2): NA
+    2nd Battery: NA
+    3 Battery: NA
+    3rd Air Defense (SA-3): NA
+    3rd Battery: NA
+    47th Border Guards: NA
+    4th Motor Rifle Battalion: NA
+    A Battery: NA
+    B Battery: NA
+    Battery: NA
+    Battery HQ: NA
+    C Battery: NA
+    Central Border Guards: NA
+    East Asia Northern Group: NA
+    East Asia Southern Group: NA
+    East Asian Border Guard: NA
+    East Asian Rear Air Defense: NA
+    Eurasia Northern Group: NA
+    Eurasia Southern Group: NA
+    Eurasian Border Guard: NA
+    Eurasian Rear Air Defense: NA
+    North Border Guards: NA
+    Northern HAWK Site: NA
+    Northern Mechanized Bn: NA
+    Northern SA-11 Site: NA
+    Northern SA-6 Site 1: NA
+    Northern SA-6 Site 2: NA
+    Oceanian Armor Battalion: NA
+    Oceanian Expeditionary Force: NA
+    Oceanian Mechanized Bn: NA
+    Recon Attachment: NA
+    Recon Detatchment: NA
+    SAM Battery: NA
+    SHORAD: NA
+    SHORAD Attachment: NA
+    Security Detatchment: NA
+    South Border Guards: NA
+    Southern Armor Battalion: NA
+    Southern HAWK Site: NA
+    Southern SA-11 Site: NA
+    Southern SA-6 Site 1: NA
+    Southern SA-6 Site 2: NA
+    17th Border Guard: NA
+    47th Border Guard: NA
+    8th Border Guard: NA
+    1st Territorial Guard: NA
+    3rd Territorial Guard: NA
+    9th Territorial Guard: NA
+    Northern SA-6 Site: NA
   pl:
     Ankhul: NA
     As Sanamayn: NA
@@ -273,11 +564,108 @@ translations:
     : 'NA #US #US #US'
     Recon Group: NA
     Recon Platoon: NA
-    Six-turn regional 4x ground example in the Ghabagheb, Jabab, As Sanamayn, and Jasim corridor within verified DCS Syria coverage.: NA
+    ? Six-turn regional 4x ground example in the Ghabagheb, Jabab, As Sanamayn, and
+      Jasim corridor within verified DCS Syria coverage.
+    : NA
     Supply Group: NA
     Support Group: NA
     Syria Regional 4x Example: NA
     Troop HQ: NA
+    Abu al-Duhur: NA
+    Al Qusayr: NA
+    Al Tabqah: NA
+    Al-Dumayr: NA
+    Aleppo: NA
+    An Nasiriyah: NA
+    Antakya: NA
+    Bassel Al-Assad: NA
+    Beirut: NA
+    Damascus: NA
+    Deir ez-Zor: NA
+    H3: NA
+    H3 Northwest: NA
+    H3 Southwest: NA
+    H4: NA
+    Haifa: NA
+    Hama: NA
+    Homs: NA
+    Irbid: NA
+    Jirah: NA
+    Khalkalah: NA
+    King Hussein Air College: NA
+    Kuweires: NA
+    Latakia: NA
+    Marj Ruhayyil: NA
+    Megiddo: NA
+    Mezzeh: NA
+    'NATO: capture Deir ez-Zor': NA
+    'PACT: capture Haifa': NA
+    Palmyra: NA
+    Prince Hassan: NA
+    Ramat David: NA
+    Raqqa: NA
+    Rayak: NA
+    Rene Mouawad: NA
+    Rutba: NA
+    Ruwayshid: NA
+    Shayrat: NA
+    Tartus: NA
+    Tha'lah: NA
+    Tiyas: NA
+    Tripoli: NA
+    1 Battery: NA
+    1st Artillery: NA
+    1st Battery: NA
+    2 Battery: NA
+    2nd Air Defense (SA-2): NA
+    2nd Battery: NA
+    3 Battery: NA
+    3rd Air Defense (SA-3): NA
+    3rd Battery: NA
+    47th Border Guards: NA
+    4th Motor Rifle Battalion: NA
+    A Battery: NA
+    B Battery: NA
+    Battery: NA
+    Battery HQ: NA
+    C Battery: NA
+    Central Border Guards: NA
+    East Asia Northern Group: NA
+    East Asia Southern Group: NA
+    East Asian Border Guard: NA
+    East Asian Rear Air Defense: NA
+    Eurasia Northern Group: NA
+    Eurasia Southern Group: NA
+    Eurasian Border Guard: NA
+    Eurasian Rear Air Defense: NA
+    North Border Guards: NA
+    Northern HAWK Site: NA
+    Northern Mechanized Bn: NA
+    Northern SA-11 Site: NA
+    Northern SA-6 Site 1: NA
+    Northern SA-6 Site 2: NA
+    Oceanian Armor Battalion: NA
+    Oceanian Expeditionary Force: NA
+    Oceanian Mechanized Bn: NA
+    Recon Attachment: NA
+    Recon Detatchment: NA
+    SAM Battery: NA
+    SHORAD: NA
+    SHORAD Attachment: NA
+    Security Detatchment: NA
+    South Border Guards: NA
+    Southern Armor Battalion: NA
+    Southern HAWK Site: NA
+    Southern SA-11 Site: NA
+    Southern SA-6 Site 1: NA
+    Southern SA-6 Site 2: NA
+    17th Border Guard: NA
+    47th Border Guard: NA
+    8th Border Guard: NA
+    1st Territorial Guard: NA
+    3rd Territorial Guard: NA
+    9th Territorial Guard: NA
+    Northern SA-6 Site: NA
   zh:
     Ankhul: NA
     As Sanamayn: NA
@@ -342,8 +730,105 @@ translations:
     : 'NA #US #US #US'
     Recon Group: NA
     Recon Platoon: NA
-    Six-turn regional 4x ground example in the Ghabagheb, Jabab, As Sanamayn, and Jasim corridor within verified DCS Syria coverage.: NA
+    ? Six-turn regional 4x ground example in the Ghabagheb, Jabab, As Sanamayn, and
+      Jasim corridor within verified DCS Syria coverage.
+    : NA
     Supply Group: NA
     Support Group: NA
     Syria Regional 4x Example: NA
     Troop HQ: NA
+    Abu al-Duhur: NA
+    Al Qusayr: NA
+    Al Tabqah: NA
+    Al-Dumayr: NA
+    Aleppo: NA
+    An Nasiriyah: NA
+    Antakya: NA
+    Bassel Al-Assad: NA
+    Beirut: NA
+    Damascus: NA
+    Deir ez-Zor: NA
+    H3: NA
+    H3 Northwest: NA
+    H3 Southwest: NA
+    H4: NA
+    Haifa: NA
+    Hama: NA
+    Homs: NA
+    Irbid: NA
+    Jirah: NA
+    Khalkalah: NA
+    King Hussein Air College: NA
+    Kuweires: NA
+    Latakia: NA
+    Marj Ruhayyil: NA
+    Megiddo: NA
+    Mezzeh: NA
+    'NATO: capture Deir ez-Zor': NA
+    'PACT: capture Haifa': NA
+    Palmyra: NA
+    Prince Hassan: NA
+    Ramat David: NA
+    Raqqa: NA
+    Rayak: NA
+    Rene Mouawad: NA
+    Rutba: NA
+    Ruwayshid: NA
+    Shayrat: NA
+    Tartus: NA
+    Tha'lah: NA
+    Tiyas: NA
+    Tripoli: NA
+    1 Battery: NA
+    1st Artillery: NA
+    1st Battery: NA
+    2 Battery: NA
+    2nd Air Defense (SA-2): NA
+    2nd Battery: NA
+    3 Battery: NA
+    3rd Air Defense (SA-3): NA
+    3rd Battery: NA
+    47th Border Guards: NA
+    4th Motor Rifle Battalion: NA
+    A Battery: NA
+    B Battery: NA
+    Battery: NA
+    Battery HQ: NA
+    C Battery: NA
+    Central Border Guards: NA
+    East Asia Northern Group: NA
+    East Asia Southern Group: NA
+    East Asian Border Guard: NA
+    East Asian Rear Air Defense: NA
+    Eurasia Northern Group: NA
+    Eurasia Southern Group: NA
+    Eurasian Border Guard: NA
+    Eurasian Rear Air Defense: NA
+    North Border Guards: NA
+    Northern HAWK Site: NA
+    Northern Mechanized Bn: NA
+    Northern SA-11 Site: NA
+    Northern SA-6 Site 1: NA
+    Northern SA-6 Site 2: NA
+    Oceanian Armor Battalion: NA
+    Oceanian Expeditionary Force: NA
+    Oceanian Mechanized Bn: NA
+    Recon Attachment: NA
+    Recon Detatchment: NA
+    SAM Battery: NA
+    SHORAD: NA
+    SHORAD Attachment: NA
+    Security Detatchment: NA
+    South Border Guards: NA
+    Southern Armor Battalion: NA
+    Southern HAWK Site: NA
+    Southern SA-11 Site: NA
+    Southern SA-6 Site 1: NA
+    Southern SA-6 Site 2: NA
+    17th Border Guard: NA
+    47th Border Guard: NA
+    8th Border Guard: NA
+    1st Territorial Guard: NA
+    3rd Territorial Guard: NA
+    9th Territorial Guard: NA
+    Northern SA-6 Site: NA
